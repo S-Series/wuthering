@@ -11,7 +11,7 @@ export type CropMetadata = {
   sourceHeight?: number;
 };
 
-export async function prepareOcrImage(file: File, signal: AbortSignal, options: { splitHeader?: boolean } = {}): Promise<{ file: File; metadata: CropMetadata }> {
+export async function prepareOcrImage(file: File, signal: AbortSignal, options: { splitHeader?: boolean; source?: "window" | "upload" } = {}): Promise<{ file: File; metadata: CropMetadata }> {
   signal.throwIfAborted();
   if (typeof Worker === "undefined" || typeof OffscreenCanvas === "undefined") {
     throw new Error("이 브라우저는 이미지 전처리를 지원하지 않습니다. 최신 브라우저를 이용해주세요.");
@@ -37,7 +37,7 @@ export async function prepareOcrImage(file: File, signal: AbortSignal, options: 
       }
       resolve({ file: new File([event.data.blob], "echo-regions.png", { type: "image/png" }), metadata: event.data.metadata });
     };
-    worker.postMessage({ file, splitHeader: options.splitHeader === true, cvUrl: new URL(cvUrl, location.href).href,
+    worker.postMessage({ file, splitHeader: options.splitHeader === true, source: options.source, cvUrl: new URL(cvUrl, location.href).href,
       assetBase: new URL(`${import.meta.env.BASE_URL}ocr/`, location.href).href });
   });
 }

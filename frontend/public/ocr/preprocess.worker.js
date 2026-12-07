@@ -65,7 +65,9 @@ self.onmessage = async ({ data }) => {
     hits.sort((a,b) => b.score-a.score);
     const best = hits[0];
     if (!best || hits.some(hit => hit.score > best.score-0.025 && Math.abs(hit.y-best.y) > best.unit)) {
-      throw new Error("에코 영역을 찾지 못했습니다. COST와 옵션이 보이도록 오른쪽 상세 패널을 잘라 다시 올려주세요.");
+      throw new Error(data.source === "window"
+        ? "에코 영역을 찾지 못했습니다. 게임 창에서 COST와 옵션이 보이는 에코 상세 화면을 열어주세요."
+        : "에코 영역을 찾지 못했습니다. COST와 옵션이 보이도록 오른쪽 상세 패널을 잘라 다시 올려주세요.");
     }
     const clamp = (box) => [Math.max(0, Math.min(w-1, Math.floor(box[0]))), Math.max(0, Math.min(h-1, Math.floor(box[1]))),
       Math.max(1, Math.min(w, Math.ceil(box[2]))), Math.max(1, Math.min(h, Math.ceil(box[3])))];
