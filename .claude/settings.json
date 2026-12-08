@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git add *)",
+      "Bash(git rm *)",
+      "Bash(git commit *)",
+      "PowerShell(*git.exe status*)",
+      "PowerShell(*git.exe diff*)",
+      "PowerShell(*git.exe log*)",
+      "PowerShell(*git.exe add*)",
+      "PowerShell(*git.exe rm*)",
+      "PowerShell(*git.exe commit*)"
+    ],
+    "deny": [
+      "Bash(git push *)",
+      "PowerShell(*git.exe push*)",
+      "PowerShell(*git push*)"
+    ]
+  }
+}
