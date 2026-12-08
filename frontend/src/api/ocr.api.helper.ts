@@ -38,7 +38,6 @@ export function normalizeOcrTexts(res: OcrApiResponse): string[] {
 }
 
 export function retouchOcrTexts(texts: string[], lang: LangType) {
-  console.log(texts);
 
   const rules = RETOUCH_LIST[lang] ?? []
 
@@ -64,7 +63,6 @@ export function retouchOcrTexts(texts: string[], lang: LangType) {
     joined.push(retouched.slice(indexes[i], indexes[i + 1]));
   }
 
-  console.log(joined);
 
   return joined;
 }
@@ -82,9 +80,6 @@ export function textsToStats(texts: string[][], lang: LangType):{
     const tail = item[item.length - 1];
     return [head, tail];
   })
-  console.log(data);
-  console.log(filtered);
-  console.log(merged);
   const startIdx:number = merged.findIndex((item) => item[0].toLowerCase().includes("cost"))
   const head = startIdx === -1 ? [] : merged.slice(0, startIdx).flat();
   const body = startIdx === -1 ? [""] : merged[startIdx];
@@ -120,9 +115,6 @@ export function textsToStats(texts: string[][], lang: LangType):{
         echoCandidates.map((c) => c.text)
       )
     : [];
-  console.log("E: ", bestEcho);
-  console.log("B: ", body)
-  console.log("T: ", tail)
 
   const tempCost = (/\d/.test(body[0])
       ? Number(body[0].replace(/\D/g, ""))
