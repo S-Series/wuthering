@@ -5,12 +5,10 @@ import { type CharacterId } from "@/datas/characterStats";
 import { type CharacterData, type CharacterStat, type ScoreList } from "@/types/character.type";
 import { createDefaultCharacterData } from "@/runtime/characterDefaults";
 import { resolveCharacterWeaponId } from "@/datas/characterWeapons";
-import { calcAllEchoScore, calcBaseStat, calcFinalScore, calcCharacterStatDetails, type StatContribution, setEchoDataIndexes } from "@/runtime/characterData.helpers";
-import { getCharacterScore } from "@/datas/characterScoreSheet";
-import { FixedStats } from "@/datas/stats";
+import { calcAllEchoScore, calcBaseStat, calcFinalScore, calcCharacterStatDetails, type StatContribution } from "@/runtime/characterData.helpers";
 import { saveCharacterScore } from "@/summaryData/storage";
 import { refreshScoresForNotice } from "@/summaryData/noticeScoreRefresh";
-import { harmony, type HarmonyId } from "@/datas/harmonies";
+import { calcHarmonySet, type HarmonySet } from "@/runtime/harmonySet";
 import {
   CHARACTER_DATA_STORAGE_KEY,
   type CharacterDataSnapshot,
@@ -38,7 +36,7 @@ type ContextType = {
   equipmentScore: ScoreList;
   finalScore: [number, number];
   refreshAllScoresForNotice: (noticeId: number) => boolean;
-  harmonySet: Partial<Record<HarmonyId, number>>;
+  harmonySet: HarmonySet;
   statColors: string[][];
   setStatColors: React.Dispatch<React.SetStateAction<string[][]>>;
 };
@@ -201,39 +199,7 @@ export function CharacterProvider({ children }: { children: React.ReactNode }) {
     return ALL_CHARACTERS[characterId] ?? createDefaultCharacterData(characterId);
   }, [ALL_CHARACTERS, characterId]);
 
-  const harmonySet = useMemo<Partial<Record<HarmonyId, number>>>(() => {
-    const echoData = characterData.echoData;
-
-    const values = Object.fromEntries(
-      Object.values(harmony).map((item) => [item.id, 0])
-    ) as Record<HarmonyId, number>;
-
-    for (const idx of characterData.echoDataIndex.slice(0, 5)) {
-      const item = echoData[idx];
-      if (!item?.setId) continue;
-      if (!Object.prototype.hasOwnProperty.call(values, item.setId)) continue;
-      values[item.setId] += 1;
-    }
-
-    const adjusted = Object.fromEntries(
-      Object.entries(values)
-        .map(([id, count]) => {
-          const harmonyId = id as HarmonyId;
-          const optionCounts = harmony[harmonyId].option.map((opt) => opt.count);
-
-          const activeCount = optionCounts
-            .filter((requiredCount) => count >= requiredCount)
-            .sort((a, b) => b - a)[0] ?? 0;
-
-          return [harmonyId, activeCount] as const;
-        })
-        .filter(([_, activeCount]) => activeCount > 0)
-    ) as Partial<Record<HarmonyId, number>>;
-
-    console.log(adjusted);
-
-    return adjusted;
-  }, [characterData]);
+  const harmonySet = useMemo<HarmonySet>(() => calcHarmonySet(characterData), [characterData]);
 
   const characterBaseStat = useMemo<CharacterStat | null>(() => {
     return calcBaseStat(characterData);
@@ -243,101 +209,6 @@ export function CharacterProvider({ children }: { children: React.ReactNode }) {
     return calcCharacterStatDetails(characterData, characterData.echoDataIndex, harmonySet);
   }, [characterData, harmonySet]);
 
-  const [compensation, setCompensation] = useState(0);
-  /*
-  const equipmentScore = useMemo<ScoreList>(() => {
-    const echoData = characterData.echoData;
-    const scoreData = getCharacterScore(
-      characterData.characterId,
-      characterData.weaponId ?? null,
-      characterData.constell[0],
-      [
-        characterData.echoData[characterData.echoDataIndex[0]],
-        characterData.echoData[characterData.echoDataIndex[1]],
-        characterData.echoData[characterData.echoDataIndex[2]],
-        characterData.echoData[characterData.echoDataIndex[3]],
-        characterData.echoData[characterData.echoDataIndex[4]],
-      ]
-    );
-
-    if (!scoreData || !echoData) return [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]];
-    
-    setCompensation(scoreData.scoreComp ?? 0);
-
-    let resList: ScoreList = [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]];
-    let ret: ScoreList = [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]];
-
-    for (let i = 0; i < 10; i++) {
-      const loopData = echoData[i].subOptions;
-      const score: [number, number] = [
-        (() => {
-          let temp = 0;
-          const idx_A = loopData.findIndex((item) => item.statId === FixedStats.critRate.id);
-          if (idx_A !== -1) { temp += loopData[idx_A].statValue * 2 };
-          const idx_B = loopData.findIndex((item) => item.statId === FixedStats.critDmg.id);
-          if (idx_B !== -1) { temp += loopData[idx_B].statValue };
-          return temp;
-        })(),
-        (() => {
-          let temp = 0;
-          for (let j = 0; j < loopData.length; j++) {
-            if (loopData[j].statId === FixedStats.resonanceBns.id) {
-              resList[i] = [i, loopData[j].statValue];
-              continue;
-            }
-            const multiply = scoreData[loopData[j].statId] ?? 0;
-            temp += loopData[j].statValue * multiply;
-          }
-          return temp;
-        })(),
-      ]
-      ret[i] = score;
-    }
-    
-    const resonanceBns = scoreData.resonanceBns ?? 0;
-    const pickedList = characterData.echoDataIndex.slice(0, 5);
-    const unPickedList = characterData.echoDataIndex.slice(5);
-
-    const picked = pickedList
-      .map(i => resList[i])
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, scoreData.maxResCount);
-
-    const unpicked = unPickedList.map(i => resList[i]);
-
-    for (const [index, value] of [...picked, ...unpicked]) {
-      ret[index][1] += resonanceBns * value;
-    }
-
-    const scoreList = [
-      // higest value * score value = maxScore
-      11.6 * (scoreData.hpPct ?? 0),
-      11.6 * (scoreData.atkPct ?? 0),
-      14.7 * (scoreData.defPct ?? 0),
-      10.5 * (scoreData.critRate ?? 0),
-      21.0 * (scoreData.critDmg ?? 0),
-      11.6 * (scoreData.basicBns ?? 0),
-      11.6 * (scoreData.heavyBns ?? 0),
-      11.6 * (scoreData.skillBns ?? 0),
-      11.6 * (scoreData.liberationBns ?? 0),
-    ];
-     
-    const score = [...scoreList].sort((a, b) => b - a)
-      .slice(0, 5).reduce((sum, value) => sum + value, 0);
-
-    const scoreWithRes = [...scoreList, 12.4 * (scoreData.resonanceBns ?? 0)]
-      .sort((a, b) => b - a).slice(0, 5)
-      .reduce((sum, value) => sum + value, 0);
-
-    const magicNumber = 100 / ((score * (5 - scoreData.maxResCount) + scoreWithRes * scoreData.maxResCount) / 5);
-
-    for (let i = 0; i < 10; i++) {
-      ret[i][1] = Math.ceil(ret[i][1] * 10 * magicNumber) / 10;
-    }
-
-    return ret;
-  }, [characterId, characterData.echoData, characterData.echoDataIndex])
-  */
   const equipmentScore = useMemo(() => {
     return calcAllEchoScore(characterData);
   }, [characterData.characterId, characterData.echoData]);
@@ -357,7 +228,6 @@ export function CharacterProvider({ children }: { children: React.ReactNode }) {
     localStorage.setItem("selectedCharacterId", characterId);
   }, [characterId])
 
-  useEffect(() => console.log(statColors), [statColors]);
 
   const values = {
     characterId,
