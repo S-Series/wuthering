@@ -11,19 +11,17 @@ import { getClientKey } from "./utils/clientKey.js";
 import { internalHeaders } from "./lib/internalAuth.js";
 import { registerRenderRoutes } from "./routes/render.js";
 import { registerOcrBatchRoute } from "./routes/ocrBatch.js";
+import { registerOcrRoute } from "./routes/ocr.js";
 import { registerClientEventRoutes } from "./routes/clientEvent.js";
 import { registerUserRoutes } from "./routes/users.js";
 import { registerCharacterDataRoutes } from "./routes/characterData.js";
 import { registerBoardRoutes } from "./routes/board.js";
 import { registerDevAnalyticsRoutes } from "./routes/devAnalytics.js";
 import { startDevAnalyticsCollector } from "./services/devAnalyticsDaily.js";
-import { getClientIp } from "./lib/getClientIp.js";
-import { safeLogEvent, flushEventLogs } from "./lib/logEvent.js";
+import { flushEventLogs } from "./lib/logEvent.js";
 import { getErrorMessage, isAbortError } from "./lib/errors.js";
-import { getOptionalSupabaseUserId } from "./services/supabaseUsers.js";
 
 import {
-  ALLOWED_MIME,
   CORS_ORIGINS,
   MAX_BYTES,
   OCR_CONCURRENCY,
@@ -32,7 +30,6 @@ import {
   PORT,
   RENDER_UPSTREAM,
   YOUTUBE_PLAYLISTS,
-  hasAllowedExt,
   normalizeLang,
   normalizeType,
   validateEnv,
@@ -40,7 +37,6 @@ import {
 
 import {
   cacheStore,
-  createOcrCacheKey,
   createYoutubeLatestCacheKey,
   type YoutubeLatestCacheValue,
 } from "./services/cacheStore.js";
@@ -246,288 +242,7 @@ async function main() {
 
   registerOcrBatchRoute(app, limitOcr, ocrAdmission);
 
-  app.post("/api/ocr", ocrAdmission.wrap(async (req, reply, signal) => {
-    const startedAt = Date.now();
-    const supabaseUserId = await getOptionalSupabaseUserId(req);
-    const part = await req.file();
-
-    if (!part) {
-      safeLogEvent({
-        service: "gateway",
-        feature: "ocr",
-        eventName: "ocr_request",
-        result: "fail",
-        statusCode: 400,
-        durationMs: Date.now() - startedAt,
-        userId: supabaseUserId,
-        ip: getClientIp(req),
-        message: "file missing",
-      });
-      return reply.code(400).send({ error: "file missing" });
-    }
-
-    if (!part.mimetype || !ALLOWED_MIME.has(part.mimetype)) {
-      safeLogEvent({
-        service: "gateway",
-        feature: "ocr",
-        eventName: "ocr_request",
-        result: "fail",
-        statusCode: 415,
-        durationMs: Date.now() - startedAt,
-        userId: supabaseUserId,
-        ip: getClientIp(req),
-        message: "unsupported file type",
-        meta: { mimetype: part.mimetype ?? null },
-      });
-      return reply
-        .code(415)
-        .send({ error: "unsupported file type", mimetype: part.mimetype });
-    }
-
-    if (!hasAllowedExt(part.filename)) {
-      safeLogEvent({
-        service: "gateway",
-        feature: "ocr",
-        eventName: "ocr_request",
-        result: "fail",
-        statusCode: 415,
-        durationMs: Date.now() - startedAt,
-        userId: supabaseUserId,
-        ip: getClientIp(req),
-        message: "unsupported file extension",
-        meta: { filename: part.filename ?? null },
-      });
-      return reply
-        .code(415)
-        .send({ error: "unsupported file extension", filename: part.filename });
-    }
-
-    const buf = await part.toBuffer();
-
-    if (buf.length === 0) {
-      safeLogEvent({
-        service: "gateway",
-        feature: "ocr",
-        eventName: "ocr_request",
-        result: "fail",
-        statusCode: 400,
-        durationMs: Date.now() - startedAt,
-        userId: supabaseUserId,
-        ip: getClientIp(req),
-        message: "empty file",
-        meta: { mimetype: part.mimetype, size: buf.length },
-      });
-      return reply.code(400).send({ error: "empty file" });
-    }
-
-    if (buf.length > MAX_BYTES) {
-      safeLogEvent({
-        service: "gateway",
-        feature: "ocr",
-        eventName: "ocr_request",
-        result: "fail",
-        statusCode: 413,
-        durationMs: Date.now() - startedAt,
-        userId: supabaseUserId,
-        ip: getClientIp(req),
-        message: "file too large",
-        meta: { mimetype: part.mimetype, size: buf.length },
-      });
-      return reply.code(413).send({ error: "file too large", size: buf.length });
-    }
-
-    const langRaw =
-      (part.fields?.lang && "value" in part.fields.lang
-        ? String(part.fields.lang.value)
-        : undefined) ?? "unknown";
-
-    const langValue = normalizeLang(langRaw);
-
-    const preprocessingField = part.fields?.preprocessing;
-    const preprocessing = preprocessingField && "value" in preprocessingField
-      ? String(preprocessingField.value) : undefined;
-    if (preprocessing && preprocessing.length > 16_384) {
-      return reply.code(400).send({ error: "preprocessing metadata too large" });
-    }
-
-    req.log.info(
-      { lang: langValue, filename: part.filename, mimetype: part.mimetype, size: buf.length },
-      "ocr request"
-    );
-
-    const ocrCacheKey = createOcrCacheKey({
-      preprocessing,
-      lang: langValue,
-      mimetype: part.mimetype,
-      buffer: buf,
-    });
-
-    const cachedOcr = cacheStore.ocr.get(ocrCacheKey);
-
-    if (cachedOcr !== undefined) {
-      safeLogEvent({
-        service: "gateway",
-        feature: "ocr",
-        eventName: "ocr_request",
-        result: "success",
-        statusCode: 200,
-        durationMs: Date.now() - startedAt,
-        userId: supabaseUserId,
-        ip: getClientIp(req),
-        meta: {
-          cache: "HIT",
-          lang: langValue,
-          mimetype: part.mimetype,
-          size: buf.length,
-        },
-      });
-
-      if (cachedOcr.contentType.includes("application/json")) {
-        try {
-          return reply
-            .header("content-type", "application/json; charset=utf-8")
-            .header("x-cache", "HIT")
-            .send(JSON.parse(cachedOcr.body));
-        } catch {
-          return reply
-            .header("content-type", cachedOcr.contentType)
-            .header("x-cache", "HIT")
-            .send(cachedOcr.body);
-        }
-      }
-
-      return reply
-        .header("content-type", cachedOcr.contentType)
-        .header("x-cache", "HIT")
-        .send(cachedOcr.body);
-    }
-
-    const form = new FormData();
-
-    form.set(
-      "file",
-      new File([new Uint8Array(buf)], part.filename ?? "upload.png", {
-        type: part.mimetype ?? "application/octet-stream",
-      })
-    );
-
-    form.set("lang", langValue);
-    if (preprocessing) form.set("preprocessing", preprocessing);
-
-    const upstreamUrl = new URL(
-      "/ocr",
-      OCR_UPSTREAM[langValue] ?? OCR_UPSTREAM.kr
-    ).toString();
-
-    let upstreamRes: Response;
-    let text: string;
-
-    try {
-      const result = await limitOcr(async () => {
-        signal.throwIfAborted();
-        const response = await fetch(upstreamUrl, { method: "POST", body: form, signal, headers: internalHeaders("ocr"), redirect: "error" });
-        // Hold both the concurrency slot and timeout through body consumption.
-        return { response, text: await response.text() };
-      });
-      upstreamRes = result.response;
-      text = result.text;
-    } catch (e: unknown) {
-      const msg = isAbortError(e)
-        ? "upstream timeout"
-        : "upstream fetch failed";
-
-      safeLogEvent({
-        service: "gateway",
-        feature: "ocr",
-        eventName: "ocr_request",
-        result: "fail",
-        statusCode: 504,
-        durationMs: Date.now() - startedAt,
-        userId: supabaseUserId,
-        ip: getClientIp(req),
-        message: msg,
-        meta: {
-          cache: "MISS",
-          lang: langValue,
-          mimetype: part.mimetype,
-          size: buf.length,
-        },
-      });
-
-      return reply
-        .code(504)
-        .send({ error: msg, detail: getErrorMessage(e) });
-    }
-
-    const contentType = upstreamRes.headers.get("content-type") ?? "";
-
-    if (!upstreamRes.ok) {
-      safeLogEvent({
-        service: "gateway",
-        feature: "ocr",
-        eventName: "ocr_request",
-        result: "fail",
-        statusCode: 502,
-        durationMs: Date.now() - startedAt,
-        userId: supabaseUserId,
-        ip: getClientIp(req),
-        message: "upstream error",
-        meta: {
-          cache: "MISS",
-          lang: langValue,
-          mimetype: part.mimetype,
-          size: buf.length,
-          upstreamStatus: upstreamRes.status,
-        },
-      });
-
-      return reply.code(502).send({
-        error: "upstream error",
-        upstreamStatus: upstreamRes.status,
-        upstreamBody: text.slice(0, 2000),
-      });
-    }
-
-    const safeContentType = contentType || "text/plain; charset=utf-8";
-
-    cacheStore.ocr.set(ocrCacheKey, {
-      contentType: safeContentType,
-      body: text,
-    });
-
-    safeLogEvent({
-      service: "gateway",
-      feature: "ocr",
-      eventName: "ocr_request",
-      result: "success",
-      statusCode: 200,
-      durationMs: Date.now() - startedAt,
-      userId: supabaseUserId,
-      ip: getClientIp(req),
-      meta: {
-        cache: "MISS",
-        lang: langValue,
-        mimetype: part.mimetype,
-        size: buf.length,
-      },
-    });
-
-    if (contentType.includes("application/json")) {
-      try {
-        return reply
-          .header("content-type", "application/json; charset=utf-8")
-          .header("x-cache", "MISS")
-          .send(JSON.parse(text));
-      } catch {
-        // JSON ?뚯떛 ?ㅽ뙣 ??raw 諛섑솚
-      }
-    }
-
-    return reply
-      .header("content-type", safeContentType)
-      .header("x-cache", "MISS")
-      .send(text);
-  }));
+  registerOcrRoute(app, limitOcr, ocrAdmission);
 
   await registerRenderRoutes(app);
   await registerClientEventRoutes(app);
