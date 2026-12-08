@@ -337,6 +337,17 @@ export type LocaleSchema = {
     batchEmptySlot: string;
     batchRetry: string;
     batchChooseSlot: string;
+    shareWindow: string;
+    shareStop: string;
+    shareCapture: string;
+    shareRequesting: string;
+    sharePaused: string;
+    shareHint: string;
+    shareUnsupported: string;
+    shareDenied: string;
+    shareFailed: string;
+    shareEmpty: string;
+    shareBlack: string;
   }
 };
 

@@ -14,7 +14,16 @@ import type { HarmonyId } from "@/datas/harmonies";
 import { recognizeEchoImage } from "./echoOcr.helpers";
 import "./EchoOcrPanel.css";
 import { useElevatedOverlay } from "@/contexts/useElevatedOverlay";
+import { isDisplayCaptureSupported, useDisplayCapture, type DisplayCaptureError } from "@/hooks/useDisplayCapture";
 import EchoBatchOcrDialog from "./EchoBatchOcrDialog";
+
+const SHARE_ERROR_KEYS = {
+  unsupported: "shareUnsupported",
+  denied: "shareDenied",
+  failed: "shareFailed",
+  empty: "shareEmpty",
+  black: "shareBlack",
+} as const satisfies Record<DisplayCaptureError, string>;
 
 export type EchoOcrResult = {
   echoId: EchoId | null;
@@ -58,6 +67,11 @@ export default function EchoOcrPanel({
   const [activeImageId, setActiveImageId] = useState<string | null>(null);
   const [isHealthy, setHealthy] = useState<boolean | null>(null);
   const [isFocused, setFocused] = useState(false);
+  const share = useDisplayCapture();
+  const shareVideoRef = useRef<HTMLVideoElement | null>(null);
+  const [isCapturing, setCapturing] = useState(false);
+  const canShare = useMemo(() => isDisplayCaptureSupported(), []);
+  const isSharing = share.status === "sharing" || share.status === "paused";
 
   const localeText = useMemo(() => locale(lang).ocr, [lang]);
   const activeImage = images.find(image => image.id === activeImageId) ?? null;
@@ -150,6 +164,24 @@ export default function EchoOcrPanel({
     }
 
   }, [cancelActiveOcrRequest, images, lang, updateImage, openElevatedOverlay, selectIdx, localeText.batchTitle, selectImage]);
+
+  const captureGameWindow = useCallback(async () => {
+    if (isCapturing || images.length >= MAX_OCR_IMAGES) return;
+    setCapturing(true);
+    try {
+      const file = await share.captureFrame(shareVideoRef.current);
+      if (file) queueFile([file]);
+    } finally {
+      setCapturing(false);
+    }
+  }, [isCapturing, images.length, share, queueFile]);
+
+  useEffect(() => {
+    const video = shareVideoRef.current;
+    if (!video) return;
+    video.srcObject = share.stream;
+    if (share.stream) void video.play().catch(() => {});
+  }, [share.stream, isSharing]);
 
   const removeImage = useCallback((id: string) => {
     const targetIndex = images.findIndex((image) => image.id === id);
@@ -295,7 +327,12 @@ export default function EchoOcrPanel({
                     queueFile(selectedFiles);
                   }}
                 />
-                {!activeImage ? (
+                {isSharing ? (
+                  <div className="ocr-share-preview">
+                    <video ref={shareVideoRef} muted playsInline autoPlay />
+                    <span className="ocr-share-preview__count">{images.length}/{MAX_OCR_IMAGES}</span>
+                  </div>
+                ) : !activeImage ? (
                   <button
                     type="button"
                     className="ocr-file-slot__empty"
@@ -364,14 +401,51 @@ export default function EchoOcrPanel({
                     </button>
                   </article>
                 )}
-                <button
-                  type="button"
-                  className="ocr-file-slot__request"
-                  disabled={!hasPendingImages || isProcessing}
-                  onClick={() => void runOcr()}
-                >
-                  {localeText.request}
-                </button>
+                {(share.status !== "idle" || share.error) && (
+                  <p className="ocr-share-status" role={share.error ? "alert" : "status"}>
+                    {share.error
+                      ? localeText[SHARE_ERROR_KEYS[share.error]]
+                      : share.status === "requesting"
+                        ? localeText.shareRequesting
+                        : share.status === "paused"
+                          ? localeText.sharePaused
+                          : localeText.shareHint}
+                  </p>
+                )}
+                <div className="ocr-file-slot__actions">
+                  {isSharing ? (
+                    <>
+                      <button
+                        type="button"
+                        className="ocr-file-slot__request ocr-file-slot__request--accent"
+                        disabled={isCapturing || isProcessing || share.status === "paused" || images.length >= MAX_OCR_IMAGES}
+                        onClick={() => void captureGameWindow()}
+                      >
+                        {localeText.shareCapture}
+                      </button>
+                      <button type="button" className="ocr-file-slot__request" onClick={share.stop}>
+                        {localeText.shareStop}
+                      </button>
+                    </>
+                  ) : canShare && (
+                    <button
+                      type="button"
+                      className="ocr-file-slot__request"
+                      disabled={share.status === "requesting" || isProcessing}
+                      onClick={() => void share.start()}
+                    >
+                      {localeText.shareWindow}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="ocr-file-slot__request"
+                    disabled={!hasPendingImages || isProcessing}
+                    onClick={() => void runOcr()}
+                  >
+                    {localeText.request}
+                  </button>
+                </div>
                 {activeImage?.error && (
                   <p className="ocr-file-slot__error" role="alert">{activeImage.error}</p>
                 )}
