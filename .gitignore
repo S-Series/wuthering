@@ -48,6 +48,3 @@ pnpm-lock.yaml
 
 .vscode/
 .idea/
-
-# local server logs
-log.txt

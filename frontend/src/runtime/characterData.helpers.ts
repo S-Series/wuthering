@@ -127,62 +127,34 @@ export const patchEchoAt = (
   }));
 };
 
-const createEmptyCharacterStat = (): CharacterStat => ({
-  hp: 0,
-  atk: 0,
-  def: 0,
-  resonanceBns: 0,
-  critRate: 0,
-  critDmg: 0,
-
-  aero: 0,
-  fusion: 0,
-  glacio: 0,
-  electro: 0,
-  havoc: 0,
-  spectro: 0,
-
-  basic: 0,
-  heavy: 0,
-  skill: 0,
-  liberation: 0,
-  heal: 0,
-
-  dummy: 0,
-});
-
-const createEmptyStatTotals = () =>
-  Object.fromEntries(
-    Object.values(FixedStats).map((stat) => [stat.id, 0])
-  ) as Record<StatId, number>;
-
-/** Flat main stat every echo gets from its cost. */
-const ECHO_COST_FIXED_STAT: Partial<Record<number, { statId: "atk" | "hp"; value: number }>> = {
-  4: { statId: "atk", value: 150 },
-  3: { statId: "atk", value: 100 },
-  1: { statId: "hp", value: 2280 },
-};
-
-/**
- * Empirical offsets that make the rounded totals match the in-game stat panel.
- * The reason for the exact values is undocumented; keep them until verified against the game.
- */
-const DISPLAY_ROUNDING_OFFSET = { hp: -1, atk: -1, def: +1 } as const;
-
-const INNATE_CRIT_RATE = 5;
-const INNATE_CRIT_DMG = 150;
-const EQUIPPED_ECHO_COUNT = 5;
-const SUB_OPTION_COUNT = 5;
-
-/** -1 marks an empty option slot. */
-const optionValue = (value: number) => (value !== -1 ? value : 0);
-
 export const calcBaseStat = (data: CharacterData) => {
   const id = data.characterId;
   const characterData = character[id];
   const C_baseStat = characterStat[id];
   const W_baseStat = weaponStat[data?.weaponId || "dummy"];
-  const stats = createEmptyCharacterStat();
+  const stats: CharacterStat = {
+    hp: 0,
+    atk: 0,
+    def: 0,
+    resonanceBns: 0,
+    critRate: 0,
+    critDmg: 0,
+
+    aero: 0,
+    fusion: 0,
+    glacio: 0,
+    electro: 0,
+    havoc: 0,
+    spectro: 0,
+
+    basic: 0,
+    heavy: 0,
+    skill: 0,
+    liberation: 0,
+    heal: 0,
+
+    dummy: 0,
+  };
 
   stats.hp = C_baseStat.baseHp;
   stats.atk = C_baseStat.baseAtk + W_baseStat.atk;
@@ -211,12 +183,6 @@ export type StatContribution = {
   level?: number;
 };
 
-type ContributionSource = Omit<StatContribution, "statId" | "value">;
-
-/**
- * Final character stats plus a per-source breakdown (for the stat gauges).
- * Every bonus goes through add(), which both sums it and records where it came from.
- */
 export const calcCharacterStatDetails = (
   data: CharacterData,
   echoIdx: number[],
@@ -227,125 +193,255 @@ export const calcCharacterStatDetails = (
   const characterEchoData = data.echoData;
   const C_baseStat = characterStat[id];
   const W_baseStat = weaponStat[data?.weaponId || "dummy"];
-  const baseAtk = C_baseStat.baseAtk + W_baseStat.atk;
-  const percentBase = { hp: C_baseStat.baseHp, atk: baseAtk, def: C_baseStat.baseDef };
   const contributions: StatContribution[] = [];
-
-  /** Gauges only show hp/atk/def/resonance/crit; % stats are converted to flat values of their base. */
-  const record = (statId: StatId, value: number, source: ContributionSource) => {
+  const record = (statId: StatId, value: number, source: Omit<StatContribution, "statId" | "value">) => {
     if (value === 0) return;
     const percentStat = statId === "hpPct" ? "hp" : statId === "atkPct" ? "atk" : statId === "defPct" ? "def" : null;
     if (percentStat) {
-      const multiplierBase = percentBase[percentStat];
+      const multiplierBase = percentStat === "hp" ? C_baseStat.baseHp : percentStat === "atk" ? C_baseStat.baseAtk + W_baseStat.atk : C_baseStat.baseDef;
       contributions.push({ ...source, statId: percentStat, value: multiplierBase * value / 100, percent: value, multiplierBase });
     } else if (statId === "resonanceBns" || statId === "critRate" || statId === "critDmg" || statId === "hp" || statId === "atk" || statId === "def") {
       contributions.push({ ...source, statId, value });
     }
   };
-
-  const bonus = createEmptyStatTotals();
-  const add = (statId: StatId, value: number, source: ContributionSource) => {
-    bonus[statId] += value;
-    record(statId, value, source);
-  };
-
-  //* Character base (already part of the base values below, so record only)
   record("hp", C_baseStat.baseHp, { kind: "base" });
   record("atk", C_baseStat.baseAtk, { kind: "base" });
   record("def", C_baseStat.baseDef, { kind: "base" });
   record("atk", W_baseStat.atk, { kind: "weaponBase", name: data.weaponId ? weaponDict[data.weaponId] : undefined });
   record("resonanceBns", C_baseStat.ResonanceBns, { kind: "base" });
-  // The table stores innate crit together with unlocked skill nodes.
-  record("critRate", INNATE_CRIT_RATE, { kind: "base" });
-  record("critRate", C_baseStat.CritRate - INNATE_CRIT_RATE, { kind: "nodes" });
-  record("critDmg", INNATE_CRIT_DMG, { kind: "base" });
-  record("critDmg", C_baseStat.CritDmg - INNATE_CRIT_DMG, { kind: "nodes" });
+  // The table stores innate 5% crit rate together with unlocked skill nodes.
+  record("critRate", 5, { kind: "base" });
+  record("critRate", C_baseStat.CritRate - 5, { kind: "nodes" });
+  record("critDmg", 150, { kind: "base" });
+  record("critDmg", C_baseStat.CritDmg - 150, { kind: "nodes" });
+  const stats: CharacterStat = {
+    hp: 0,
+    atk: 0,
+    def: 0,
+    resonanceBns: 0,
+    critRate: 0,
+    critDmg: 0,
 
-  //* Skill nodes
-  add("hpPct", C_baseStat.hpPct, { kind: "nodes" });
-  add("atkPct", C_baseStat.atkPct, { kind: "nodes" });
-  add("defPct", C_baseStat.defPct, { kind: "nodes" });
-  add("healBns", C_baseStat.healBns, { kind: "nodes" });
-  bonus[`${characterData.element}Bns`] += C_baseStat.typeBns[0];
-  bonus[`${characterData.type}Bns`] += C_baseStat.typeBns[1];
+    aero: 0,
+    fusion: 0,
+    glacio: 0,
+    electro: 0,
+    havoc: 0,
+    spectro: 0,
 
-  //* Resonance chain
-  for (const chainBonus of getCharacterConstellStatBonuses(id, data.constell[0])) {
-    add(chainBonus.statId, chainBonus.value, { kind: "chain", level: data.constell[0] });
+    basic: 0,
+    heavy: 0,
+    skill: 0,
+    liberation: 0,
+    heal: 0,
+
+    dummy: 0,
+  };
+
+  const equipmentStats: Record<StatId, number> = {
+    dummy: 0,
+    hp: 0,
+    hpPct: 0,
+    atk: 0,
+    atkPct: 0,
+    def: 0,
+    defPct: 0,
+
+    resonanceBns: 0,
+    critRate: 0,
+    critDmg: 0,
+    healBns: 0,
+
+    typeBns: 0, // All Element Bonus
+    aeroBns: 0,
+    fusionBns: 0,
+    glacioBns: 0,
+    electroBns: 0,
+    spectroBns: 0,
+    havocBns: 0,
+
+    basicBns: 0,
+    heavyBns: 0,
+    skillBns: 0,
+    liberationBns: 0,
+  };
+
+  equipmentStats.hpPct += C_baseStat.hpPct;
+  equipmentStats.atkPct += C_baseStat.atkPct;
+  equipmentStats.defPct += C_baseStat.defPct;
+  equipmentStats.healBns += C_baseStat.healBns;
+  record("hpPct", C_baseStat.hpPct, { kind: "nodes" });
+  record("atkPct", C_baseStat.atkPct, { kind: "nodes" });
+  record("defPct", C_baseStat.defPct, { kind: "nodes" });
+  record("healBns", C_baseStat.healBns, { kind: "nodes" });
+
+  equipmentStats[`${characterData.element}Bns`] += C_baseStat.typeBns[0];
+  equipmentStats[`${characterData.type}Bns`] += C_baseStat.typeBns[1];
+
+  const constellStatBonuses = getCharacterConstellStatBonuses(
+    id,
+    data.constell[0]
+  );
+
+  for (const bonus of constellStatBonuses) {
+    equipmentStats[bonus.statId] += bonus.value;
+    record(bonus.statId, bonus.value, { kind: "chain", level: data.constell[0] });
   }
 
-  //* Weapon
   const weaponName = data.weaponId ? weaponDict[data.weaponId] : undefined;
-  const weaponRank = Math.max(1, data.constell[1]);
-  add(W_baseStat.statType[0], W_baseStat.value[0], { kind: "weaponPrimary", name: weaponName });
-  // Each refinement above R1 adds 25% of the base passive value.
-  const weaponEffectValue = W_baseStat.value[1] * (1 + (weaponRank - 1) * 0.25);
-  add(W_baseStat.statType[1], weaponEffectValue, { kind: "weaponEffect", name: weaponName, level: weaponRank });
+  equipmentStats[W_baseStat.statType[0]] += W_baseStat.value[0];
+  record(W_baseStat.statType[0], W_baseStat.value[0], { kind: "weaponPrimary", name: weaponName });
+  const weaponEffectValue = W_baseStat.value[1] * (1 + (Math.max(1, data.constell[1]) - 1) * 0.25);
+  equipmentStats[W_baseStat.statType[1]] += weaponEffectValue;
+  record(W_baseStat.statType[1], weaponEffectValue, { kind: "weaponEffect", name: weaponName, level: Math.max(1, data.constell[1]) });
+  
+  // Should i remove magic number 5?
+  for (let i = 0; i < 5; i++) {
+    const loopData = characterEchoData[echoIdx[i]];
 
-  //* Equipped echoes
-  for (let i = 0; i < EQUIPPED_ECHO_COUNT; i++) {
-    const echo = characterEchoData[echoIdx[i]];
-    const slot = i + 1;
+    if (loopData.cost === 4) equipmentStats.atk += 150;
+    if (loopData.cost === 3) equipmentStats.atk += 100;
+    if (loopData.cost === 1) equipmentStats.hp += 2280;
+    if (loopData.cost === 4) record("atk", 150, { kind: "echoFixed", slot: i + 1 });
+    if (loopData.cost === 3) record("atk", 100, { kind: "echoFixed", slot: i + 1 });
+    if (loopData.cost === 1) record("hp", 2280, { kind: "echoFixed", slot: i + 1 });
 
-    const fixed = ECHO_COST_FIXED_STAT[echo.cost];
-    if (fixed) add(fixed.statId, fixed.value, { kind: "echoFixed", slot });
+    equipmentStats[loopData.mainOption.statId] +=
+      loopData.mainOption.statValue !== -1 ? loopData.mainOption.statValue : 0;
+    record(loopData.mainOption.statId, loopData.mainOption.statValue !== -1 ? loopData.mainOption.statValue : 0, { kind: "echoMain", slot: i + 1 });
 
-    add(echo.mainOption.statId, optionValue(echo.mainOption.statValue), { kind: "echoMain", slot });
-
-    for (let j = 0; j < SUB_OPTION_COUNT; j++) {
-      const sub = echo.subOptions[j];
-      add(sub.statId, optionValue(sub.statValue), { kind: "echoSub", slot });
+    for (let j = 0; j < 5; j++) {
+      equipmentStats[loopData.subOptions[j].statId] +=
+        loopData.subOptions[j].statValue !== -1
+          ? loopData.subOptions[j].statValue
+          : 0;
+      record(loopData.subOptions[j].statId, loopData.subOptions[j].statValue !== -1 ? loopData.subOptions[j].statValue : 0, { kind: "echoSub", slot: i + 1 });
     }
   }
 
-  //* Main echo skill bonus
   const mainSlot = characterEchoData[echoIdx[0]];
-  const costKey: EchoCostKey | null = mainSlot.echoId ? getEchoCostKey(mainSlot.cost) : null;
-  const mainEcho: Omit<EchoData, "id"> | null =
-    costKey && mainSlot.echoId ? echoDict[costKey][mainSlot.echoId] : null;
+  const cost = mainSlot.cost;
+  const mainEchoId = mainSlot.echoId;
 
-  if (mainEcho) {
-    for (const stat of mainEcho.getStats(id)) {
-      add(stat.statId, stat.value, { kind: "mainEcho", name: mainEcho });
+  console.log(mainEchoId);
+
+  if (mainEchoId) {
+    const costKey: EchoCostKey | null = getEchoCostKey(cost);
+    if (costKey){
+      const mainEcho: Omit<EchoData, "id"> | null  = echoDict[costKey][mainEchoId];
+
+      if (mainEcho) {
+        const mainEchoStats = mainEcho.getStats(id);
+        for (const stat of mainEchoStats) {
+          equipmentStats[stat.statId] += stat.value;
+          record(stat.statId, stat.value, { kind: "mainEcho", name: mainEcho });
+        }
+      }
     }
   }
 
-  //* Harmony sets
-  for (const [harmonyId, activeCount] of Object.entries(harmonySet) as [HarmonyId, number | undefined][]) {
+  /// ======================================================
+
+  const harmonyStats: Record<StatId, number> = {
+    dummy: 0,
+    hp: 0,
+    hpPct: 0,
+    atk: 0,
+    atkPct: 0,
+    def: 0,
+    defPct: 0,
+
+    resonanceBns: 0,
+    critRate: 0,
+    critDmg: 0,
+    healBns: 0,
+
+    typeBns: 0, // All Element Bonus
+    aeroBns: 0,
+    fusionBns: 0,
+    glacioBns: 0,
+    electroBns: 0,
+    spectroBns: 0,
+    havocBns: 0,
+
+    basicBns: 0,
+    heavyBns: 0,
+    skillBns: 0,
+    liberationBns: 0,
+  };
+
+  for (const [id, activeCount] of Object.entries(harmonySet)) {
+    const harmonyId = id as HarmonyId;
     if (!activeCount) continue;
 
     const harmonyData = harmony[harmonyId];
     if (!harmonyData) continue;
 
-    for (const option of harmonyData.option) {
-      if (activeCount < option.count) continue;
+    const activeOptions = harmonyData.option.filter(
+      (opt) => activeCount >= opt.count
+    );
+
+    for (const option of activeOptions) {
       for (const stat of option.options) {
-        add(stat.statId, stat.value, { kind: "harmony", name: harmonyData, level: option.count });
+        harmonyStats[stat.statId] += stat.value;
+        record(stat.statId, stat.value, { kind: "harmony", name: harmonyData, level: option.count });
       }
     }
   }
 
-  //* Totals
-  const stats = createEmptyCharacterStat();
-  const withPercent = (base: number, flat: number, pct: number) =>
-    Math.round(base + flat + (base * pct) / 100);
+  /// ======================================================
 
-  stats.hp = DISPLAY_ROUNDING_OFFSET.hp + withPercent(percentBase.hp, bonus.hp, bonus.hpPct);
-  stats.atk = DISPLAY_ROUNDING_OFFSET.atk + withPercent(percentBase.atk, bonus.atk, bonus.atkPct);
-  stats.def = DISPLAY_ROUNDING_OFFSET.def + withPercent(percentBase.def, bonus.def, bonus.defPct);
 
-  stats.resonanceBns = C_baseStat.ResonanceBns + bonus.resonanceBns;
-  stats.critRate = C_baseStat.CritRate + bonus.critRate;
-  stats.critDmg = C_baseStat.CritDmg + bonus.critDmg;
 
-  // NOTE: C_baseStat.typeBns is already in `bonus` (skill nodes above) and is added again here.
-  // This looks like double counting but is kept so displayed numbers don't change; verify in-game.
-  // typeBns (all-element damage) only applies to the element bonus.
+  /// ======================================================
+
+  stats.hp =
+    -1 +
+    Math.round(
+      C_baseStat.baseHp +
+        equipmentStats.hp +
+        (C_baseStat.baseHp * equipmentStats.hpPct) / 100 +
+        (C_baseStat.baseHp * harmonyStats.hpPct) / 100
+    );
+  stats.atk =
+    -1 +
+    Math.round(
+      C_baseStat.baseAtk +
+        W_baseStat.atk +
+        equipmentStats.atk +
+        ((C_baseStat.baseAtk + W_baseStat.atk) * equipmentStats.atkPct) / 100 +
+        ((C_baseStat.baseAtk + W_baseStat.atk) * harmonyStats.atkPct) / 100
+    );
+  stats.def =
+    +1 +
+    Math.round(
+      C_baseStat.baseDef +
+        equipmentStats.def +
+        (C_baseStat.baseDef * equipmentStats.defPct) / 100 +
+        (C_baseStat.baseDef * harmonyStats.defPct) / 100
+    );
+
+  stats.resonanceBns =
+    C_baseStat.ResonanceBns +
+    equipmentStats.resonanceBns +
+    harmonyStats.resonanceBns;
+  stats.critRate =
+    C_baseStat.CritRate + equipmentStats.critRate + harmonyStats.critRate;
+  stats.critDmg =
+    C_baseStat.CritDmg + equipmentStats.critDmg + harmonyStats.critDmg;
+
   stats[characterData.element] =
-    C_baseStat.typeBns[0] + bonus[`${characterData.element}Bns`] + bonus.typeBns;
-  stats[characterData.type] = C_baseStat.typeBns[1] + bonus[`${characterData.type}Bns`];
+    C_baseStat.typeBns[0] +
+    equipmentStats[`${characterData.element}Bns`] +
+    +harmonyStats[`${characterData.element}Bns`] +
+    equipmentStats.typeBns +
+    harmonyStats.typeBns;
+  stats[characterData.type] =
+    C_baseStat.typeBns[1] +
+    equipmentStats[`${characterData.type}Bns`] +
+    harmonyStats[`${characterData.type}Bns`];
   if (characterData.type !== "heal") {
-    stats.heal = bonus.healBns;
+    stats.heal = equipmentStats.healBns + harmonyStats.healBns;
   }
 
   for (const statId of ["hp", "atk", "def"] as const) {
@@ -394,6 +490,7 @@ export const calcEchoScore = (
 
       const standard = baseValue / 100;
       const retValue = value / standard;
+      console.log(standard, retValue);
       av += retValue;
     }
   }
@@ -544,6 +641,7 @@ export const calcFinalScore = (
     }
   }
 
+  console.log("Score Comp.", cSheet.scoreComp ?? 0);
   av += cSheet.scoreComp ?? 0;
 
   av = Math.min(500, Math.max(av , 0));

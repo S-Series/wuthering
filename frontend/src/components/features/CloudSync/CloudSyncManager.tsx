@@ -9,6 +9,7 @@ import { useElevatedOverlay } from "@/contexts/useElevatedOverlay";
 import { useOverlay } from "@/contexts/PopupContext";
 import { character, characterIds } from "@/datas/characters";
 import type { CharacterId } from "@/datas/characterStats";
+import { harmony, type HarmonyId } from "@/datas/harmonies";
 import { weaponDict } from "@/datas/weapon";
 import { locale } from "@/locales/locale";
 import { calcAllEchoScore, calcFinalScore, calcFinalStat } from "@/runtime/characterData.helpers";
@@ -25,8 +26,6 @@ import { useCharacter } from "@/stores/characterDataStore";
 import type { CharacterData } from "@/types/character.type";
 
 import "./CloudSyncManager.css";
-import { OPEN_CLOUD_SYNC_EVENT } from "./openCloudSync";
-import { calcHarmonySet } from "@/runtime/harmonySet";
 
 type CardLocaleText = ReturnType<typeof locale>["card"];
 
@@ -82,9 +81,36 @@ function countConfiguredEcho(data: CharacterData) {
   }).length;
 }
 
+function getHarmonySetFromData(data: CharacterData) {
+  const values = Object.fromEntries(
+    Object.values(harmony).map((item) => [item.id, 0])
+  ) as Record<HarmonyId, number>;
+
+  for (const idx of data.echoDataIndex.slice(0, 5)) {
+    const item = data.echoData[idx];
+    if (!item?.setId) continue;
+    if (!Object.prototype.hasOwnProperty.call(values, item.setId)) continue;
+    values[item.setId] += 1;
+  }
+
+  return Object.fromEntries(
+    Object.entries(values)
+      .map(([id, count]) => {
+        const harmonyId = id as HarmonyId;
+        const optionCounts = harmony[harmonyId].option.map((opt) => opt.count);
+        const activeCount = optionCounts
+          .filter((requiredCount) => count >= requiredCount)
+          .sort((a, b) => b - a)[0] ?? 0;
+
+        return [harmonyId, activeCount] as const;
+      })
+      .filter(([, activeCount]) => activeCount > 0)
+  ) as Partial<Record<HarmonyId, number>>;
+}
+
 function getCharacterDataScore(data: CharacterData) {
   const prepared = withDefaultCharacterWeapon(data);
-  const dataHarmonySet = calcHarmonySet(prepared);
+  const dataHarmonySet = getHarmonySetFromData(prepared);
   const finalStat = calcFinalStat(prepared, prepared.echoDataIndex, dataHarmonySet);
   const scoreList = calcAllEchoScore(prepared);
   return calcFinalScore(prepared, finalStat, prepared.weaponId, scoreList)[1];
@@ -594,13 +620,13 @@ export default function CloudSyncManager() {
 
     const uploadAllCharacters =
       !selectedCharacterId || options?.uploadAllCharacters === true;
-    const snapshot = uploadAllCharacters ? readCharacterDataSnapshot() : null;
+    const data = uploadAllCharacters ? readCharacterDataSnapshot() : characterData;
 
     let result;
 
     try {
       result = await uploadCharacterCloudData(
-        snapshot ?? characterData,
+        data,
         uploadAllCharacters ? undefined : selectedCharacterId
       );
     } catch {
@@ -615,9 +641,8 @@ export default function CloudSyncManager() {
 
     alert(localeText.cloudSyncSuccess);
 
-    // snapshot is always set when no character is selected; the second check narrows the type.
-    if (snapshot || !selectedCharacterId) {
-      if (snapshot) setCloudCharacterDataSnapshot(snapshot, result.updatedAt);
+    if (uploadAllCharacters) {
+      setCloudCharacterDataSnapshot(data, result.updatedAt);
       return;
     }
 
@@ -723,6 +748,7 @@ export default function CloudSyncManager() {
       }
     );
   }, [
+    cloudCharacterData,
     currentData,
     handleCloudDownload,
     handleCloudUpload,
@@ -736,10 +762,10 @@ export default function CloudSyncManager() {
   useEffect(() => {
     const handleOpenCloudSync = () => openCloudSyncManager();
 
-    window.addEventListener(OPEN_CLOUD_SYNC_EVENT, handleOpenCloudSync);
+    window.addEventListener("wuthering:open-cloud-sync", handleOpenCloudSync);
 
     return () => {
-      window.removeEventListener(OPEN_CLOUD_SYNC_EVENT, handleOpenCloudSync);
+      window.removeEventListener("wuthering:open-cloud-sync", handleOpenCloudSync);
     };
   }, [openCloudSyncManager]);
 
