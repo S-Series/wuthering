@@ -50,7 +50,7 @@ export default function App() {
           <Route path="/board/:postId/edit" element={<BoardEditor />} />
           <Route path="/board/:postId" element={<BoardDetail />} />
 
-          <Route path="/debug" element={<DragDebugPage />} />
+          {import.meta.env.DEV && <Route path="/debug" element={<DragDebugPage />} />}
           <Route path="/dev" element={<Dev />}>
             <Route path="test" element={<Navigate to="/dev/ocr" replace />} />
             <Route path="ocr" element={<OcrCropTest />} />

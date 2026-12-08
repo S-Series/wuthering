@@ -323,7 +323,6 @@ export const calcCharacterStatDetails = (
   const cost = mainSlot.cost;
   const mainEchoId = mainSlot.echoId;
 
-  console.log(mainEchoId);
 
   if (mainEchoId) {
     const costKey: EchoCostKey | null = getEchoCostKey(cost);
@@ -490,7 +489,6 @@ export const calcEchoScore = (
 
       const standard = baseValue / 100;
       const retValue = value / standard;
-      console.log(standard, retValue);
       av += retValue;
     }
   }
@@ -641,7 +639,6 @@ export const calcFinalScore = (
     }
   }
 
-  console.log("Score Comp.", cSheet.scoreComp ?? 0);
   av += cSheet.scoreComp ?? 0;
 
   av = Math.min(500, Math.max(av , 0));
