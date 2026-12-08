@@ -6,6 +6,7 @@ import { locale } from "@/locales/locale";
 
 import { useAppStore, type LangType } from "@/stores/appStore";
 import { useAuthStore } from "@/stores/authStore";
+import { openCloudSync } from "@/components/features/CloudSync/openCloudSync";
 import "@/components/_Layout/Navbar.css"
 
 type LangOption = { value: LangType; label: ReactNode };
@@ -268,7 +269,7 @@ export default function Navbar() {
             className="sidebar-cloud-sync-slot"
             onClick={() => {
               setIsActive(false);
-              window.dispatchEvent(new CustomEvent("wuthering:open-cloud-sync"));
+              openCloudSync();
             }}
           >
             <img
