@@ -49,7 +49,9 @@ updated: 2026-12-09
 ## Next
 - [ ] 마스터 리뷰 후 develop에 merge (push는 마스터)
 - [ ] Lily 테스트 기대값 결정 (위 참고)
-- [ ] `fix/vercel-json`은 이 merge에 포함됨 → 별도 merge 불필요
+- [ ] `fix/vercel-json`은 이 merge에 포함됨(vercel.json 바이트 동일) → 코드는 별도 merge 불필요. 남는 건 `handoff/vercel-json.md`뿐 (`fix/vercel-json-on-sync`에 sync 위로 rebase한 복사본: 이 파일 하나만 추가)
+- [ ] data-types는 원본 대신 `refactor/data-types-on-sync`(이 브랜치 위로 rebase, 릴리를 새 데이터 형태로 변환)를 merge. 상세는 그 브랜치의 `handoff/data-types.md` "3차"
+- 권장 merge 순서: ① `sync/main-into-develop` → develop ② `refactor/data-types-on-sync` (6147146f 위에 있음, 이 handoff 커밋과 파일 안 겹침) ③ (선택) `fix/vercel-json-on-sync`로 handoff 기록만
 
 ## Blockers
 없음. 애매한(양쪽이 다르게 동작을 바꾼) 충돌은 없었음.
