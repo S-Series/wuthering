@@ -47,7 +47,7 @@ export interface EchoData {
 
 export type EchoCostKey = "Cost1" | "Cost3" | "Cost4"
 
-export const echoDict: Record<EchoCostKey, Record<string, Omit<EchoData, "id">>> = {
+export const echoDict = {
   /*
     asdf: {
       en: "",
@@ -1695,9 +1695,9 @@ export const echoDict: Record<EchoCostKey, Record<string, Omit<EchoData, "id">>>
       getStats: (_) => [],
     },
   },
-};
+} satisfies Record<EchoCostKey, Record<string, Omit<EchoData, "id">>>;
 
-export type EchoId = keyof (typeof echoDict)[keyof typeof echoDict];
+export type EchoId = { [K in EchoCostKey]: keyof (typeof echoDict)[K] }[EchoCostKey];
 
 export const ECHO_CANDIDATES: Record<LangType, { echoId: EchoId; text: string }[]> =
   {

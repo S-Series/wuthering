@@ -20,7 +20,7 @@ type Props = {
 };
 
 function getEchoData(echoId: string): Omit<EchoData, "id"> | null {
-  for (const echoes of Object.values(echoDict)) {
+  for (const echoes of Object.values<Record<string, Omit<EchoData, "id">>>(echoDict)) {
     if (echoId in echoes) return echoes[echoId];
   }
 

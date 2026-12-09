@@ -301,8 +301,9 @@ export const calcCharacterStatDetails = (
   //* Main echo skill bonus
   const mainSlot = characterEchoData[echoIdx[0]];
   const costKey: EchoCostKey | null = mainSlot.echoId ? getEchoCostKey(mainSlot.cost) : null;
+  const costEchoes: Record<string, Omit<EchoData, "id">> | null = costKey ? echoDict[costKey] : null;
   const mainEcho: Omit<EchoData, "id"> | null =
-    costKey && mainSlot.echoId ? echoDict[costKey][mainSlot.echoId] : null;
+    costEchoes && mainSlot.echoId ? costEchoes[mainSlot.echoId] : null;
 
   if (mainEcho) {
     for (const stat of mainEcho.getStats(id)) {

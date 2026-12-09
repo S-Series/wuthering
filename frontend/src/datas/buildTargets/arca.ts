@@ -2,6 +2,7 @@
 import snapshot from './arca-snapshot.json';
 import { character } from '../characters';
 import type { CharacterId } from '../characterStats';
+import type { EchoId } from '../echos';
 import { weaponDict, type WeaponId } from '../weapon';
 import { harmony, type HarmonyId } from '../harmonies';
 import type { StatId } from '../stats';
@@ -142,7 +143,7 @@ function variants(source: SourceRecord, primary: 'atk' | 'hp' | 'def'): BuildTar
         const damage = number(critText.match(/크피\s*([\d.]+)%/)?.[1]);
         if (rate !== undefined) baseline.critRate = rate;
         if (damage !== undefined) baseline.critDmg = damage;
-        const requiredMainEcho: Partial<Record<CharacterId, string>> = {
+        const requiredMainEcho: Partial<Record<CharacterId, EchoId>> = {
           cartethyia: 'Z02', qingxiao: 'X81', galbrena: 'H56', jingran: 'R71', lucilla: 'R68', suisui: 'R70', verina: 'X78',
         };
         result.push({ id: `${layout}-${label}`, label, costs, main4, main4Exact,
@@ -157,7 +158,7 @@ function variants(source: SourceRecord, primary: 'atk' | 'hp' | 'def'): BuildTar
     }
   }
   // The source gives the lower ER target only when Fallacy is equipped.
-  if (id === 'shorekeeper') result.push(...result.map(variant => ({ ...variant, id: `${variant.id}-fallacy`, label: '오류', mainEchoId: 'X78', baseline: { ...variant.baseline, resonanceBns: 230 } })));
+  if (id === 'shorekeeper') result.push(...result.map((variant): BuildTargetVariant => ({ ...variant, id: `${variant.id}-fallacy`, label: '오류', mainEchoId: 'X78', baseline: { ...variant.baseline, resonanceBns: 230 } })));
   return result;
 }
 

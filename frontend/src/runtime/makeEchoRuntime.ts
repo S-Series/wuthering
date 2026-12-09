@@ -1,4 +1,4 @@
-import { echoDict, type EchoId } from "@/datas/echos";
+import { echoDict, type EchoData, type EchoId } from "@/datas/echos";
 import { createEmptyEchoRuntime, type EchoRuntime } from "@/runtime/echo.runtime";
 
 type CostKey = "Cost4" | "Cost3" | "Cost1";
@@ -13,7 +13,8 @@ export const makeEchoRuntime = (echoId: EchoId): EchoRuntime => {
   const keys: CostKey[] = ["Cost4", "Cost3", "Cost1"];
 
   for (const k of keys) {
-    const leaf = echoDict[k]?.[echoId];
+    const costEchoes: Record<string, Omit<EchoData, "id">> | undefined = echoDict[k];
+    const leaf = costEchoes?.[echoId];
     if (!leaf) continue;
 
     const cost = costFromKey(k);
