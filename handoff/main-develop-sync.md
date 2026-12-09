@@ -43,12 +43,13 @@ updated: 2026-12-09
 - `npm run build` (vite build + prerender): 성공. dist: index/about/guide/privacy/terms/card/app/private/404 html (+guide/scoring). "Pre-rendered 7 public pages, application shells and 404 page." prerender 중 vite dep-scan "server is being restarted or closed" 로그가 나오지만 exit 0 (추측: prerender가 끝나고 `server.close()` 할 때 나오는 소음, main에서도 동일).
 - `node --test tests/`: 121개 중 120 통과, 1 실패:
   `stat-contributions.test.cjs` "Lily equips Lullaby, recommends Formrender..." — `guideMainEcho` 기대값 `A04`, 실제 `X78`. main 2431843이 릴리 메인 에코를 X78로 바꿨는데 ee486ee의 테스트를 안 고침 → **main에서도 실패하는 기존 문제**. 고치지 않음 (마스터 결정: 테스트를 X78/새 harmonySets 순서로 맞출지).
+  - 후속(2026-12-09): 마스터 결정대로 테스트 기대값만 main 2431843에 맞춤 (데이터는 그대로). `guideMainEcho` `X78`("Fallacy of No Return", Cost4), `harmonySets` `[Rejuvent, Yearning]`, X78 type이 첫 세트(Rejuvent) 포함, `subResReq` 50. 재실행 `node --test tests/`: **121/121 통과**.
 - `seo.test.mjs`: 통과 (live-ocr 포함).
 - gateway: `npx tsc --noEmit` 통과, `npm run test:security` 통과, `npm run test:board` 통과.
 
 ## Next
 - [ ] 마스터 리뷰 후 develop에 merge (push는 마스터)
-- [ ] Lily 테스트 기대값 결정 (위 참고)
+- [x] Lily 테스트 기대값 결정 → X78 기준으로 갱신함 (위 참고)
 - [ ] `fix/vercel-json`은 이 merge에 포함됨(vercel.json 바이트 동일) → 코드는 별도 merge 불필요. 남는 건 `handoff/vercel-json.md`뿐 (`fix/vercel-json-on-sync`에 sync 위로 rebase한 복사본: 이 파일 하나만 추가)
 - [ ] data-types는 원본 대신 `refactor/data-types-on-sync`(이 브랜치 위로 rebase, 릴리를 새 데이터 형태로 변환)를 merge. 상세는 그 브랜치의 `handoff/data-types.md` "3차"
 - 권장 merge 순서: ① `sync/main-into-develop` → develop ② `refactor/data-types-on-sync` (6147146f 위에 있음, 이 handoff 커밋과 파일 안 겹침) ③ (선택) `fix/vercel-json-on-sync`로 handoff 기록만

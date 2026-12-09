@@ -35,9 +35,12 @@ test('Lily equips Lullaby, recommends Formrender and keeps chain effects off her
   const data = createEmptyCharacterData('lily');
   data.weaponId = getDefaultCharacterWeaponId('lily');
   assert.equal(data.weaponId, 'pistol009');
-  assert.equal(characterGuideData.lily.guideMainEcho, 'A04');
-  assert.ok(echoDict.Cost3.A04.type.includes(characterMeta.lily.harmonySets[0]));
+  assert.equal(characterGuideData.lily.guideMainEcho, 'X78');
+  assert.equal(echoDict.Cost4.X78.en, 'Fallacy of No Return');
+  assert.deepEqual([...characterMeta.lily.harmonySets], [harmony.Rejuvent.id, harmony.Yearning.id]);
+  assert.ok(echoDict.Cost4.X78.type.includes(characterMeta.lily.harmonySets[0]));
   assert.equal(characterMeta.lily.resReq, 260);
+  assert.equal(characterMeta.lily.subResReq, 50);
   const s0 = calcCharacterStatDetails(data, data.echoDataIndex, {});
   close(s0.stats.resonanceBns, 177.04);
   close(s0.stats.heal, 12);
