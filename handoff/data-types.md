@@ -42,8 +42,20 @@ updated: 2026-12-09
   - `npm run gen:arca -- --check`: 최신.
   - 스냅샷: 기준과 동일. 예외 두 가지만 확인 후 제외: (a) `weapons.*.raw`(weaponStat 원본 형태 자체, 10번에서 값 전수 대조), (b) arca variant의 값이 `undefined`인 키 315개(`main4Exact`, `main3Options`, `mainEchoId`, `weaponId`, `setRules`)가 JSON이라 빠짐. 이 필드들은 속성 접근으로만 읽고 baseline에는 undefined 값이 없어서 동작 동일.
 
+### 3차: sync 위로 시험 rebase (2026-12-09, claude, 브랜치 `refactor/data-types-on-sync`)
+- 원본 `refactor/data-types`(21164529)는 그대로 두고, 복사 브랜치를 `sync/main-into-develop`(6147146f, main 동기화 merge) 위로 **rebase**(merge 아님). 15개 커밋 모두 적용.
+- rebase 중 충돌/수정 (해당 커밋 안에서 해결):
+  - 80634de6 (CharacterStat 키): `characterData.helpers.ts` 3곳 — main의 `healBns` 노드/`stats.heal` 추가 + 리팩터의 `elementBns`/`attackTypeBns` 둘 다 반영. `characterStats.ts`의 lily 항목(자동 merge, 옛 형태)을 `critRate/critDmg/resonanceBns/elementBns/attackTypeBns`로 변환(값 동일).
+  - ffd6667e (ids.ts): `CHARACTER_IDS`에 `"lily"` 추가(characterStats 순서대로 맨 앞). main이 새로 만든 `characterWeapons.ts`, `runtime/characterDefaults.ts`, `buildTargets/baselines.ts`의 `CharacterId` import를 `ids`로 변경. `characterDataStore.tsx` import 충돌은 `ids` + main의 `createDefaultCharacterData`/`resolveCharacterWeaponId`.
+  - 7e3fb24a (switch → 테이블): `characterScoreSheet.ts` 충돌은 테이블 루프 선택. main 2ff6271(10-30)이 수수 6돌 점수 보정 case를 지웠으므로 `characterScoreRules.suisui`도 삭제. lily 점수 시트의 `maxResCount: 2` 삭제(6a4bd979에서 필드 자체가 제거됨). meta override 테이블은 main 변경 없음(lily는 일반 항목만 추가).
+  - 12ae0950 (arca 생성): `build-targets.test.cjs` 충돌은 리팩터의 sha 테스트 + main의 provisional(lily) 테스트 제목 둘 다 유지.
+- 별도 커밋(fix): `weaponStats.ts` pistol009(main이 추가, 옛 value/statType) → `subStats`. `characterWeapons.isUsableCharacterWeapon`을 `subStats.length >= 1` + 값 finite 검사로 변경(0 채우기 칸이 빠져 1칸 무기가 생기므로 `>= 2`는 틀림). `character-favorites.test.cjs`가 `weaponStat.sword009.subStats = []`로 망가뜨리게 수정.
+- `npm run gen:arca -- --check`: 최신(main이 arca 입력을 바꾸지 않음, lily는 provisional이라 arca 밖).
+- 테스트(sync 머리 대비): tsc 22개 동일, lint 196/5 동일, build+prerender 성공, `node --test tests/` 121/122 — 실패 1개는 sync에도 있는 lily `guideMainEcho` A04/X78 기존 문제.
+- 스냅샷(이 세션 하네스 = 이전 하네스 + 무기 94개×R1/R5, 61명×돌파 0~6 meta/점수, 캐릭터별 기본 무기·사용 가능 무기 목록): before = sync 머리, after = 이 브랜치. `--normalize-names` 후 차이는 arca variant의 undefined 키 990개(`main4Exact`/`main3Options`/`mainEchoId`/`weaponId`/`setRules`)뿐. 메인 에코 기여도 이름의 `id`/`cost`는 normalize로 제외. **lily 관련 차이 0**.
+
 ## Next
-- [ ] 마스터 리뷰 후 develop에 merge (`fix/vercel-json`과는 파일이 겹치지 않음)
+- [ ] 마스터 리뷰 후 develop에 merge (`fix/vercel-json`과는 파일이 겹치지 않음). sync를 먼저 merge한다면 원본 대신 `refactor/data-types-on-sync`를 merge
 - [ ] 마스터 결정: item 4 리포트의 필드별 소유권 제안 → 정해지면 일관성 테스트부터 추가
 - [ ] (별도 작업 후보) characterData.helpers.ts의 elementBns/attackTypeBns 이중 합산 여부를 게임 내에서 확인
 - [ ] (별도 작업 후보) arca-snapshot.json을 고치면 `npm run gen:arca`를 꼭 돌릴 것. CI에 `npm run gen:arca -- --check` 추가 고려
