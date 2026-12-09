@@ -22,6 +22,13 @@ export type BuildTargetVariant = {
   mainEchoId?: EchoId;
   weaponId?: WeaponId;
   setRules?: { id: HarmonyId; count: number }[][];
+  /** Set only on resolved variants: the untouched source variant, used for reference-gear projections. */
+  source?: BuildTargetVariant;
+};
+/** A source profile with the characterMeta / guide overlay applied (runtime/buildTargets.ts resolveBuildTarget). */
+export type ResolvedBuildTarget = BuildTargetBaseline & {
+  /** Guide weapons; any of them satisfies the weapon condition. `weaponId` stays the source reference weapon. */
+  weapons: WeaponId[];
 };
 export type BuildTargetBaseline = {
   primary: 'atk' | 'hp' | 'def';
