@@ -73,6 +73,14 @@ updated: 2026-12-09
   - `npm run build`: 성공(prerender 포함). `npm run gen:arca -- --check`: 최신.
   - 스냅샷(임시 하네스, 레포 밖): 61명 × 돌파 0~6 × (4코 주옵 5종 × 3코 주옵 10종)으로 getCharacterMeta, getStatOptionBase(cost 1/3/4), calcAllEchoScore, calcFinalScore(공효 충분/부족), 무효 주옵 개수를 변경 전(7fbbd0d0)·후 비교 → 차이는 `cartethyia@6`의 meta.cost3MainStats, 3코 드롭다운, 3코 주옵 hpPct/aeroBns 조합의 점수뿐. 다른 캐릭터·카르티시아 0~5돌은 동일.
 
+### 5차: 카르티시아 기준 6돌 → 3돌 (2026-12-09, claude, 브랜치 `refactor/data-types-on-sync`)
+- 마스터 결정 변경: 3코 주옵(hpPct, aeroBns)은 **3돌부터** 유효. `characterMetaOverrides.cartethyia`의 `minConstell` 6 → 3, 기본 항목 주석도 "3돌 미만은 3코 비추천"으로 수정. 4차 기록의 "6돌"/"6돌 미만"은 이제 "3돌"/"3돌 미만"으로 읽을 것(소비처 점검·arca 관계 내용은 그대로 유효).
+- 테스트 수정: `tests/echo-main-option.test.cjs` — 0·2돌 hpPct/aeroBns/atkPct 무효, 3·6돌 hpPct/aeroBns 유효(2돌 대비 점수 +10)·atkPct 무효.
+  - `node --test tests/`: 123/123 통과.
+  - `npx tsc -p tsconfig.app.json --noEmit`: 22개 그대로.
+  - `npm run build`: 성공(prerender 포함). `npm run gen:arca -- --check`: 최신.
+  - lint·스냅샷 하네스는 이번에는 돌리지 않음.
+
 ## Next
 - [ ] 마스터 리뷰 후 develop에 merge (`fix/vercel-json`과는 파일이 겹치지 않음). sync를 먼저 merge한다면 원본 대신 `refactor/data-types-on-sync`를 merge
 - [ ] 마스터 결정: item 4 리포트의 필드별 소유권 제안 → 정해지면 일관성 테스트부터 추가

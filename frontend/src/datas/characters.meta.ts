@@ -315,7 +315,7 @@ FixedStats.atkPct.id],
   cartethyia: {
     ...baseMeta,
     harmonySets: [harmony.Pilgrimage.id],
-    // 의도된 빈 배열: 6돌 미만은 3코 비추천. 6돌부터는 characterMetaOverrides에서 채움.
+    // 의도된 빈 배열: 3돌 미만은 3코 비추천. 3돌부터는 characterMetaOverrides에서 채움.
     cost3MainStats: [],
     statType: "hp",
     resReq: 120,
@@ -630,8 +630,8 @@ export const characterMetaOverrides: Partial<Record<CharacterId, ConstellMetaOve
   yinlin: [{ minConstell: 2, patch: { resReq: 110, subResReq: 10 } }],
   // 카카루 1돌
   calcharo: [{ minConstell: 2, patch: { resReq: 110, subResReq: 10 } }],
-  // 카르티시아 6돌: 3코 주옵 유효
-  cartethyia: [{ minConstell: 6, patch: { cost3MainStats: [FixedStats.hpPct.id, FixedStats.aeroBns.id] } }],
+  // 카르티시아 3돌: 3코 주옵 유효
+  cartethyia: [{ minConstell: 3, patch: { cost3MainStats: [FixedStats.hpPct.id, FixedStats.aeroBns.id] } }],
 };
 
 export function getCharacterMeta(

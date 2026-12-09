@@ -68,28 +68,31 @@ test('all characters use the same accepted main stats in dropdowns and scoring',
     }
   }
 });
-test('Cartethyia accepts cost-3 HP% and Aero mains only from Chain 6', () => {
+test('Cartethyia accepts cost-3 HP% and Aero mains only from Chain 3', () => {
   const { calcAllEchoScore } = load('runtime/characterData.helpers.ts');
   const tier = (constell, statId) => getStatOptionBase('kr', 'cartethyia', 3, constell).find(o => o.value === statId).relevanceTier;
   const scoreOf = (constell, statId) => calcAllEchoScore({ characterId: 'cartethyia', weaponId: null, constell: [constell, 1],
     echoData: Array.from({ length: 10 }, () => echo(3, statId)), echoDataIndex: [0, 1, 2, 3, 4] })[0][1];
-  for (const constell of [0, 5]) {
+  for (const constell of [0, 2]) {
     const meta = getCharacterMeta('cartethyia', constell);
     for (const statId of ['hpPct', 'aeroBns', 'atkPct']) {
       assert.equal(isValidEchoMainOption(meta, 3, statId), false, constell + '/' + statId);
       assert.equal(tier(constell, statId), 'invalid', constell + '/' + statId);
     }
   }
-  const meta = getCharacterMeta('cartethyia', 6);
-  for (const statId of ['hpPct', 'aeroBns']) {
-    assert.equal(isValidEchoMainOption(meta, 3, statId), true, statId);
-    assert.equal(tier(6, statId), 'valid', statId);
-    assert.equal(scoreOf(6, statId) - scoreOf(5, statId), 10, statId);
-    assert.equal(scoreOf(5, statId), scoreOf(0, statId), statId);
+  for (const constell of [3, 6]) {
+    const validMeta = getCharacterMeta('cartethyia', constell);
+    for (const statId of ['hpPct', 'aeroBns']) {
+      assert.equal(isValidEchoMainOption(validMeta, 3, statId), true, constell + '/' + statId);
+      assert.equal(tier(constell, statId), 'valid', constell + '/' + statId);
+      assert.equal(scoreOf(constell, statId) - scoreOf(2, statId), 10, constell + '/' + statId);
+    }
+    assert.equal(isValidEchoMainOption(validMeta, 3, 'atkPct'), false, constell + '/atkPct');
+    assert.equal(tier(constell, 'atkPct'), 'invalid', constell + '/atkPct');
+    assert.equal(scoreOf(constell, 'atkPct'), scoreOf(0, 'atkPct'), constell + '/atkPct');
   }
-  assert.equal(isValidEchoMainOption(meta, 3, 'atkPct'), false);
-  assert.equal(tier(6, 'atkPct'), 'invalid');
-  assert.equal(scoreOf(6, 'atkPct'), scoreOf(0, 'atkPct'));
+  for (const statId of ['hpPct', 'aeroBns']) assert.equal(scoreOf(2, statId), scoreOf(0, statId), statId);
+  const meta = getCharacterMeta('cartethyia', 6);
   assert.deepEqual(Array.from(characterMeta.cartethyia.cost3MainStats), []);
   assert.equal(isValidEchoMainOption(meta, 4, 'critRate'), true);
   assert.equal(isValidEchoMainOption(meta, 1, 'hpPct'), true);
