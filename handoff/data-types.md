@@ -54,6 +54,25 @@ updated: 2026-12-09
 - 테스트(sync 머리 대비): tsc 22개 동일, lint 196/5 동일, build+prerender 성공, `node --test tests/` 121/122 — 실패 1개는 sync에도 있는 lily `guideMainEcho` A04/X78 기존 문제.
 - 스냅샷(이 세션 하네스 = 이전 하네스 + 무기 94개×R1/R5, 61명×돌파 0~6 meta/점수, 캐릭터별 기본 무기·사용 가능 무기 목록): before = sync 머리, after = 이 브랜치. `--normalize-names` 후 차이는 arca variant의 undefined 키 990개(`main4Exact`/`main3Options`/`mainEchoId`/`weaponId`/`setRules`)뿐. 메인 에코 기여도 이름의 `id`/`cost`는 normalize로 제외. **lily 관련 차이 0**.
 
+### 4차: 카르티시아 6돌 3코 주옵 (2026-12-09, claude, 브랜치 `refactor/data-types-on-sync`)
+- 마스터 결정: 카르티시아는 6돌 미만이면 3코 비추천. 기본 `characterMeta.cartethyia.cost3MainStats: []`는 의도된 값(주석 추가). `characterMetaOverrides.cartethyia = [{ minConstell: 6, patch: { cost3MainStats: [hpPct, aeroBns] } }]` 추가.
+- 소비처 점검:
+  - 바꾼 곳 1개: `runtime/characterData.helpers.ts` `calcAllEchoScore`가 `characterMeta[cId]`(기본 meta)를 `calcEchoScore` → `isValidEchoMainOption`에 넘기고 있었음 → `getCharacterMeta(cId, character.constell[0])`로 변경. 이게 없으면 6돌이어도 3코 주옵 -10점이 그대로 남음. `calcEchoScore`가 meta에서 읽는 것은 `statType`/`isNeedCrit`/주옵 목록뿐이고 기존 override는 `resReq`/`subResReq`만 바꾸므로 다른 캐릭터 점수는 그대로.
+  - 이미 실제 돌파를 쓰는 곳(변경 없음): `getStatOptionBase(lang, id, cost, constell)`의 `mainMeta`(호출부 EchoEditor·EchoOcrResultEditor가 `characterData.constell[0]` 전달), `pages/Card/Detail.tsx`(Cost 3 목록), `CardStatGauges.tsx`, `calcFinalScore`, `tooltipContent`(보는 캐릭터 본인은 `chain`, 다른 캐릭터 툴팁은 0 — 그 캐릭터의 돌파를 알 수 없음. `statType`/`resReq`만 읽음).
+  - 기본 meta를 직접 읽지만 그대로 둔 곳: `getEchoScoreMultiplier`(`subResReq`; 돌파를 넘기면 lynae·iuno·encore·zhezhi·yinlin·calcharo 점수가 바뀜), `getStatOptionBase`의 `flatRelevantStat`(`statType`만), `scoreSetEffects.ts`(`harmonySets[0]`만). 모두 `cost3MainStats`와 무관.
+  - `countInvalidEquippedMainOptions`는 src에서 호출하는 곳이 없음(테스트만).
+- arca 빌드 타깃과의 관계(변경 없음, 보고만): `runtime/buildTargets.ts`는 meta도 돌파도 읽지 않음. 카르티시아 variant는 `44111-권장`(allowed3 없음, 기본 무기 sword006, hp 50000/공효 120/크확 70/크피 260)과 `43111-권장`(main3 `[aeroBns]` 고정, `weaponId: sword003`, baseline은 공효 120뿐). 43111은 돌파가 아니라 무기(sword003)에 묶여 있음. 결과:
+  - 6돌 미만 + 43111(3코 기류): 빌드 타깃은 43111 variant로 맞지만 점수·드롭다운은 3코 주옵 무효(-10).
+  - 6돌 + 3코 체력%: meta는 유효지만 arca 43111은 `aeroBns`만 허용 → `matchesMainOptions` false, 추천 variant는 44111로 떨어지고 주옵 조건 불일치.
+  - 6돌 + 3코 기류 + sword003 아님: 주옵은 맞지만 무기 조건 불일치.
+- 6돌 미만 카르티시아의 상세 페이지 Cost 3 줄은 스탯 없이 비어 보임(기존과 동일).
+- 테스트: `tests/echo-main-option.test.cjs`에 1개 추가(0·5돌 hpPct/aeroBns/atkPct 무효, 6돌 hpPct/aeroBns 유효·atkPct 무효, 드롭다운 tier와 `calcAllEchoScore` 점수 +10 확인).
+  - `npx tsc -p tsconfig.app.json --noEmit`: 22개 그대로.
+  - `npm run lint`: 196 errors / 5 warnings 그대로.
+  - `node --test tests/`: 123/123 통과.
+  - `npm run build`: 성공(prerender 포함). `npm run gen:arca -- --check`: 최신.
+  - 스냅샷(임시 하네스, 레포 밖): 61명 × 돌파 0~6 × (4코 주옵 5종 × 3코 주옵 10종)으로 getCharacterMeta, getStatOptionBase(cost 1/3/4), calcAllEchoScore, calcFinalScore(공효 충분/부족), 무효 주옵 개수를 변경 전(7fbbd0d0)·후 비교 → 차이는 `cartethyia@6`의 meta.cost3MainStats, 3코 드롭다운, 3코 주옵 hpPct/aeroBns 조합의 점수뿐. 다른 캐릭터·카르티시아 0~5돌은 동일.
+
 ## Next
 - [ ] 마스터 리뷰 후 develop에 merge (`fix/vercel-json`과는 파일이 겹치지 않음). sync를 먼저 merge한다면 원본 대신 `refactor/data-types-on-sync`를 merge
 - [ ] 마스터 결정: item 4 리포트의 필드별 소유권 제안 → 정해지면 일관성 테스트부터 추가

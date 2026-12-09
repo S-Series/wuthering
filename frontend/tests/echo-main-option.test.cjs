@@ -23,7 +23,7 @@ function load(relative) {
   } });
   return result;
 }
-const { characterMeta } = load('datas/characters.meta.ts');
+const { characterMeta, getCharacterMeta } = load('datas/characters.meta.ts');
 const { FixedStats } = load('datas/stats.ts');
 const { isValidEchoMainOption, countInvalidEquippedMainOptions } = load('runtime/echoMainOption.helpers.ts');
 const { getStatOptionBase, getSubStatOptions } = load('components/features/Card/Echo/echoOptions.helpers.tsx');
@@ -67,6 +67,32 @@ test('all characters use the same accepted main stats in dropdowns and scoring',
       }
     }
   }
+});
+test('Cartethyia accepts cost-3 HP% and Aero mains only from Chain 6', () => {
+  const { calcAllEchoScore } = load('runtime/characterData.helpers.ts');
+  const tier = (constell, statId) => getStatOptionBase('kr', 'cartethyia', 3, constell).find(o => o.value === statId).relevanceTier;
+  const scoreOf = (constell, statId) => calcAllEchoScore({ characterId: 'cartethyia', weaponId: null, constell: [constell, 1],
+    echoData: Array.from({ length: 10 }, () => echo(3, statId)), echoDataIndex: [0, 1, 2, 3, 4] })[0][1];
+  for (const constell of [0, 5]) {
+    const meta = getCharacterMeta('cartethyia', constell);
+    for (const statId of ['hpPct', 'aeroBns', 'atkPct']) {
+      assert.equal(isValidEchoMainOption(meta, 3, statId), false, constell + '/' + statId);
+      assert.equal(tier(constell, statId), 'invalid', constell + '/' + statId);
+    }
+  }
+  const meta = getCharacterMeta('cartethyia', 6);
+  for (const statId of ['hpPct', 'aeroBns']) {
+    assert.equal(isValidEchoMainOption(meta, 3, statId), true, statId);
+    assert.equal(tier(6, statId), 'valid', statId);
+    assert.equal(scoreOf(6, statId) - scoreOf(5, statId), 10, statId);
+    assert.equal(scoreOf(5, statId), scoreOf(0, statId), statId);
+  }
+  assert.equal(isValidEchoMainOption(meta, 3, 'atkPct'), false);
+  assert.equal(tier(6, 'atkPct'), 'invalid');
+  assert.equal(scoreOf(6, 'atkPct'), scoreOf(0, 'atkPct'));
+  assert.deepEqual(Array.from(characterMeta.cartethyia.cost3MainStats), []);
+  assert.equal(isValidEchoMainOption(meta, 4, 'critRate'), true);
+  assert.equal(isValidEchoMainOption(meta, 1, 'hpPct'), true);
 });
 test('invalid count follows equipped order and ignores spare echoes', () => {
   const echoes = [echo(4, 'critRate'), echo(3, 'electroBns'), echo(3, 'fusionBns'), echo(1, 'atkPct'), echo(1, 'hpPct'), echo(3, 'atkPct')];

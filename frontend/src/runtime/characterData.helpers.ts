@@ -452,8 +452,9 @@ export const calcAllEchoScore = (
   const cId = character.characterId;
   if (!cId) return fallback;
   const sheet = characterScoreSheet[cId];
-  const cMeta = characterMeta[cId];
-  if (!sheet || !cMeta) return fallback;
+  if (!sheet || !characterMeta[cId]) return fallback;
+  // 주옵 유효 판정이 돌파에 따라 달라지므로 실제 돌파 단계의 meta를 사용
+  const cMeta = getCharacterMeta(cId, character.constell[0]);
   const magicNumber = getEchoScoreMultiplier(cId);
 
   const ret: ScoreList = [...fallback];
