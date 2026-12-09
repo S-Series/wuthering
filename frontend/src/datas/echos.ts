@@ -1,4 +1,4 @@
-import type { LangType } from "@/stores/appStore";
+import type { LangType, LocaleText } from "@/stores/appStore";
 import { FixedStats, type StatId } from "./stats";
 import { harmony, type HarmonyId } from "./harmonies";
 import type { CharacterId } from "./ids";
@@ -9,12 +9,8 @@ export interface EchoStat {
   value: number;
 }
 
-export interface EchoData {
+export interface EchoData extends LocaleText {
   id: string;
-  en: string;
-  kr: string;
-  jp: string;
-  zh: string;
   type: HarmonyId[];
   getStats: (characterId: CharacterId) => EchoStat[];
 }

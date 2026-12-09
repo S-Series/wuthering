@@ -1,3 +1,4 @@
+import type { LocaleText } from "@/stores/appStore";
 import { FixedStats, type StatId } from "./stats";
 
 export type HarmonyStatOption = {
@@ -9,12 +10,8 @@ type HarmonyOptionEntry = {
   options: HarmonyStatOption[];
 };
 
-export interface HarmonyOption {
+export interface HarmonyOption extends LocaleText {
   id: string;
-  en: string;
-  kr: string;
-  jp: string;
-  zh: string;
   option: HarmonyOptionEntry[];
   colorCode: string;
 }

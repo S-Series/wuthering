@@ -1,14 +1,11 @@
+import type { LocaleText } from "@/stores/appStore";
 import { type WeaponType } from "./characters";
 import type { weaponStat } from "./weaponStats";
 
 export type WeaponId = keyof typeof weaponStat
 
-export interface Weapon {
+export interface Weapon extends LocaleText {
     id: WeaponId,
-    en: string,
-    kr: string,
-    jp: string,
-    zh: string,
     imgKey: string,
 }
 

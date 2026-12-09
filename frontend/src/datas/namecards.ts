@@ -1,9 +1,7 @@
-export interface Namecard {
+import type { LocaleText } from "@/stores/appStore";
+
+export interface Namecard extends LocaleText {
   id: string;
-  en: string;
-  kr: string;
-  jp: string;
-  zh: string;
 }
 
 export const namecards = {
