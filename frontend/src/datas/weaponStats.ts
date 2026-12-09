@@ -455,8 +455,10 @@ export const weaponStat = {
   },
   pistol009: {
     atk: 412,
-    value: [77.04, 12],
-    statType: [FixedStats.resonanceBns.id, FixedStats.hpPct.id],
+    subStats: [
+      { statId: FixedStats.resonanceBns.id, value: 77.04 },
+      { statId: FixedStats.hpPct.id, value: 12 },
+    ],
   },
   //$ -------------------------------------------
   pistol101: {

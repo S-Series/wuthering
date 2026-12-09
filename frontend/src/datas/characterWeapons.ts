@@ -8,8 +8,9 @@ export function isUsableCharacterWeapon(id: CharacterId, weaponId: unknown): wea
   if (typeof weaponId !== "string" || !Object.prototype.hasOwnProperty.call(weaponStat, weaponId)) return false;
   if (!Object.prototype.hasOwnProperty.call(weapon[character[id].weapon], weaponId)) return false;
   const stats = weaponStat[weaponId as WeaponId];
-  return Number.isFinite(stats.atk) && stats.atk > 0 && stats.value.length >= 2 &&
-    stats.value.length === stats.statType.length && stats.value.every(Number.isFinite);
+  // subStats dropped the zero-value filler slots, so a single entry is a valid weapon.
+  return Number.isFinite(stats.atk) && stats.atk > 0 && stats.subStats.length >= 1 &&
+    stats.subStats.every(stat => Number.isFinite(stat.value));
 }
 
 /** Every character has an explicit, equipable first recommendation. */
