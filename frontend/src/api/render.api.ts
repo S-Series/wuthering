@@ -161,11 +161,11 @@ export function createPayloadData(
       (cStat.hp - cBase.baseHp).toString(),
       (cStat.atk - cBase.baseAtk - wStat.atk).toString(),
       (cStat.def - cBase.baseDef).toString(),
-      (cStat.resonanceBns - cBase.ResonanceBns).toFixed(1) + "%",
-      (cStat.critRate - cBase.CritRate).toFixed(1) + "%",
-      (cStat.critDmg - cBase.CritDmg).toFixed(1) + "%",
-      (cStat[cData.element] - cBase.typeBns[0]).toFixed(1) + "%",
-      (cStat[cData.type] - cBase.typeBns[1]).toFixed(1) + "%",
+      (cStat.resonanceBns - cBase.resonanceBns).toFixed(1) + "%",
+      (cStat.critRate - cBase.critRate).toFixed(1) + "%",
+      (cStat.critDmg - cBase.critDmg).toFixed(1) + "%",
+      (cStat[cData.element] - cBase.elementBns).toFixed(1) + "%",
+      (cStat[cData.type] - cBase.attackTypeBns).toFixed(1) + "%",
     ],
     harmony: Object.entries(harmonySet).map(([id, count]) => {
       const harmonyId = id as HarmonyId;

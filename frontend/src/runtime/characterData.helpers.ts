@@ -188,12 +188,12 @@ export const calcBaseStat = (data: CharacterData) => {
   stats.atk = C_baseStat.baseAtk + W_baseStat.atk;
   stats.def = C_baseStat.baseDef;
 
-  stats.resonanceBns = C_baseStat.ResonanceBns;
-  stats.critRate = C_baseStat.CritRate;
-  stats.critDmg = C_baseStat.CritDmg;
+  stats.resonanceBns = C_baseStat.resonanceBns;
+  stats.critRate = C_baseStat.critRate;
+  stats.critDmg = C_baseStat.critDmg;
 
-  stats[characterData.element] = C_baseStat.typeBns[0];
-  stats[characterData.type] = C_baseStat.typeBns[1];
+  stats[characterData.element] = C_baseStat.elementBns;
+  stats[characterData.type] = C_baseStat.attackTypeBns;
   stats.heal += C_baseStat.healBns;
 
   return stats;
@@ -254,20 +254,20 @@ export const calcCharacterStatDetails = (
   record("atk", C_baseStat.baseAtk, { kind: "base" });
   record("def", C_baseStat.baseDef, { kind: "base" });
   record("atk", W_baseStat.atk, { kind: "weaponBase", name: data.weaponId ? weaponDict[data.weaponId] : undefined });
-  record("resonanceBns", C_baseStat.ResonanceBns, { kind: "base" });
+  record("resonanceBns", C_baseStat.resonanceBns, { kind: "base" });
   // The table stores innate crit together with unlocked skill nodes.
   record("critRate", INNATE_CRIT_RATE, { kind: "base" });
-  record("critRate", C_baseStat.CritRate - INNATE_CRIT_RATE, { kind: "nodes" });
+  record("critRate", C_baseStat.critRate - INNATE_CRIT_RATE, { kind: "nodes" });
   record("critDmg", INNATE_CRIT_DMG, { kind: "base" });
-  record("critDmg", C_baseStat.CritDmg - INNATE_CRIT_DMG, { kind: "nodes" });
+  record("critDmg", C_baseStat.critDmg - INNATE_CRIT_DMG, { kind: "nodes" });
 
   //* Skill nodes
   add("hpPct", C_baseStat.hpPct, { kind: "nodes" });
   add("atkPct", C_baseStat.atkPct, { kind: "nodes" });
   add("defPct", C_baseStat.defPct, { kind: "nodes" });
   add("healBns", C_baseStat.healBns, { kind: "nodes" });
-  bonus[`${characterData.element}Bns`] += C_baseStat.typeBns[0];
-  bonus[`${characterData.type}Bns`] += C_baseStat.typeBns[1];
+  bonus[`${characterData.element}Bns`] += C_baseStat.elementBns;
+  bonus[`${characterData.type}Bns`] += C_baseStat.attackTypeBns;
 
   //* Resonance chain
   for (const chainBonus of getCharacterConstellStatBonuses(id, data.constell[0])) {
@@ -333,16 +333,16 @@ export const calcCharacterStatDetails = (
   stats.atk = DISPLAY_ROUNDING_OFFSET.atk + withPercent(percentBase.atk, bonus.atk, bonus.atkPct);
   stats.def = DISPLAY_ROUNDING_OFFSET.def + withPercent(percentBase.def, bonus.def, bonus.defPct);
 
-  stats.resonanceBns = C_baseStat.ResonanceBns + bonus.resonanceBns;
-  stats.critRate = C_baseStat.CritRate + bonus.critRate;
-  stats.critDmg = C_baseStat.CritDmg + bonus.critDmg;
+  stats.resonanceBns = C_baseStat.resonanceBns + bonus.resonanceBns;
+  stats.critRate = C_baseStat.critRate + bonus.critRate;
+  stats.critDmg = C_baseStat.critDmg + bonus.critDmg;
 
-  // NOTE: C_baseStat.typeBns is already in `bonus` (skill nodes above) and is added again here.
+  // NOTE: C_baseStat.elementBns/attackTypeBns are already in `bonus` (skill nodes above) and are added again here.
   // This looks like double counting but is kept so displayed numbers don't change; verify in-game.
   // typeBns (all-element damage) only applies to the element bonus.
   stats[characterData.element] =
-    C_baseStat.typeBns[0] + bonus[`${characterData.element}Bns`] + bonus.typeBns;
-  stats[characterData.type] = C_baseStat.typeBns[1] + bonus[`${characterData.type}Bns`];
+    C_baseStat.elementBns + bonus[`${characterData.element}Bns`] + bonus.typeBns;
+  stats[characterData.type] = C_baseStat.attackTypeBns + bonus[`${characterData.type}Bns`];
   if (characterData.type !== "heal") {
     stats.heal = bonus.healBns;
   }
