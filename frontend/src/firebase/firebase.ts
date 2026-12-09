@@ -2,7 +2,7 @@ import { initializeApp } from "firebase/app";
 import { getAuth, type Auth } from "firebase/auth";
 import { getFirestore, type Firestore } from "firebase/firestore";
 import type { GameServer } from "./user";
-import type { CharacterId } from "@/datas/characterStats";
+import type { CharacterId } from "@/datas/ids";
 
 export type UserProfile = {
   uid: string;

@@ -1,5 +1,5 @@
 import type { EchoRuntime } from "@/runtime/echo.runtime";
-import type { CharacterId } from "./characterStats";
+import type { CharacterId } from "./ids";
 import { FixedStats, type StatId } from "./stats";
 import type { WeaponId } from "./weapon";
 

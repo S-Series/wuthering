@@ -1,4 +1,4 @@
-import { type CharacterId } from "@/datas/characterStats";
+import type { CharacterId } from "@/datas/ids";
 import { type WeaponId } from "@/datas/weapon";
 import { createEmptyEchoRuntime, type EchoRuntime } from "@/runtime/echo.runtime";
 

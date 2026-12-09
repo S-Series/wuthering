@@ -1,4 +1,4 @@
-﻿import type { CharacterId } from "./characterStats";
+﻿import type { CharacterId } from "./ids";
 
 export const WeaponTypes = [
   "sword",

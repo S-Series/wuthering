@@ -1,7 +1,7 @@
 // Frozen user-supplied Arca wiki snapshot. No network access or external supplementation.
 import snapshot from './arca-snapshot.json';
 import { character } from '../characters';
-import type { CharacterId } from '../characterStats';
+import type { CharacterId } from '../ids';
 import type { EchoId } from '../echos';
 import { weaponDict, type WeaponId } from '../weapon';
 import { harmony, type HarmonyId } from '../harmonies';

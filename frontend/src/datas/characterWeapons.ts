@@ -1,6 +1,6 @@
 import { characterGuideData } from "./characters.guide";
 import { character } from "./characters";
-import type { CharacterId } from "./characterStats";
+import type { CharacterId } from "./ids";
 import { weapon, type WeaponId } from "./weapon";
 import { weaponStat } from "./weaponStats";
 

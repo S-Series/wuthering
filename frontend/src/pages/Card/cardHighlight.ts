@@ -1,5 +1,5 @@
 import { character } from "@/datas/characters";
-import { type CharacterId } from "@/datas/characterStats";
+import type { CharacterId } from "@/datas/ids";
 import { harmony, type HarmonyId, type HarmonyOption } from "@/datas/harmonies";
 import { FixedStats, type StatId } from "@/datas/stats";
 

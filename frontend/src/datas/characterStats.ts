@@ -1,3 +1,5 @@
+import type { CharacterId } from "./ids";
+
 export interface CharacterStat {
   baseHp: number;
   baseAtk: number;
@@ -1083,5 +1085,4 @@ export const characterStat = {
     elementBns: 0,
     attackTypeBns: 0.0,
   },
-} as const;
-export type CharacterId = keyof typeof characterStat;
+} as const satisfies Record<CharacterId, CharacterStat>;

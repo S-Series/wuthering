@@ -1,4 +1,4 @@
-import type { CharacterId } from "./characterStats";
+import type { CharacterId } from "./ids";
 import { harmony, type HarmonyId } from "./harmonies";
 import { FixedStats, type StatId } from "./stats";
 

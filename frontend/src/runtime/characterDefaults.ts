@@ -1,4 +1,4 @@
-import type { CharacterId } from "@/datas/characterStats";
+import type { CharacterId } from "@/datas/ids";
 import { getDefaultCharacterWeaponId, resolveCharacterWeaponId } from "@/datas/characterWeapons";
 import { createEmptyCharacterData, type CharacterData } from "@/types/character.type";
 

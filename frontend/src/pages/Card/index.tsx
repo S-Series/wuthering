@@ -28,7 +28,7 @@ import CardGuideOverlay from "@/components/features/Card/Guide/CardGuideOverlay"
 
 import { character } from "@/datas/characters"
 import { type Character } from "@/datas/characters"
-import { type CharacterId } from "@/datas/characterStats";
+import type { CharacterId } from "@/datas/ids";
 import { weaponDict } from "@/datas/weapon";
 import { weaponStat } from "@/datas/weaponStats";
 import { harmony, type HarmonyId } from "@/datas/harmonies";

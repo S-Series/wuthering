@@ -1,4 +1,4 @@
-import type { CharacterId } from "./characterStats";
+import type { CharacterId } from "./ids";
 import type { StatId } from "./stats";
 
 export type CharacterConstell = 1 | 2 | 3 | 4 | 5 | 6;

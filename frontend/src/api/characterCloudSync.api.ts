@@ -1,6 +1,6 @@
 import { auth } from "@/firebase/firebase";
 import type { UserProfile } from "@/firebase/firebase";
-import type { CharacterId } from "@/datas/characterStats";
+import type { CharacterId } from "@/datas/ids";
 import type { CharacterData } from "@/types/character.type";
 import type { CharacterDataSnapshot } from "@/stores/characterDataStorage";
 

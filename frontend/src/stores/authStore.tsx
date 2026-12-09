@@ -14,7 +14,7 @@ import { logClientEvent } from "@/api/logger";
 import { syncGatewayUser } from "@/api/user.api";
 import { downloadCharacterCloudData } from "@/api/characterCloudSync.api";
 import type { CharacterDataSnapshot } from "@/stores/characterDataStorage";
-import type { CharacterId } from "@/datas/characterStats";
+import type { CharacterId } from "@/datas/ids";
 
 import { type UserProfile, type GameProfile } from "@/firebase/firebase"
 

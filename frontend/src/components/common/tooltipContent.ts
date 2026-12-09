@@ -1,7 +1,7 @@
 import { character } from "@/datas/characters";
 import { getCharacterMeta } from "@/datas/characters.meta";
 import { characterConstellStats, type CharacterConstell } from "@/datas/characterConstellStats";
-import type { CharacterId } from "@/datas/characterStats";
+import type { CharacterId } from "@/datas/ids";
 import { getEcho } from "@/datas/echos";
 import { harmony } from "@/datas/harmonies";
 import { FixedStats, type StatId } from "@/datas/stats";

@@ -9,7 +9,8 @@ import {
   type ScoreList,
 } from "@/types/character.type";
 import { character as cDict } from "@/datas/characters";
-import { characterStat, type CharacterId } from "@/datas/characterStats";
+import { characterStat } from "@/datas/characterStats";
+import type { CharacterId } from "@/datas/ids";
 import { weaponDict, type WeaponId } from "@/datas/weapon";
 import { weaponStat } from "@/datas/weaponStats";
 import { FixedStats, type StatId } from "@/datas/stats";

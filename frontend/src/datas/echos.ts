@@ -1,7 +1,7 @@
 import type { LangType } from "@/stores/appStore";
 import { FixedStats, type StatId } from "./stats";
 import { harmony, type HarmonyId } from "./harmonies";
-import type { CharacterId } from "./characterStats";
+import type { CharacterId } from "./ids";
 import { character } from "./characters";
 
 export interface EchoStat {

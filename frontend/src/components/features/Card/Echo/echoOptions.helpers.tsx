@@ -3,7 +3,7 @@ import type { SelectOptionWithImage, SelectOptionStatOriginal, SelectOriginalOpt
 import { type StylesConfig } from "react-select";
 import type { LangType } from "@/stores/appStore";
 import { characterScoreSheet } from "@/datas/characterScoreSheet";
-import type { CharacterId } from "@/datas/characterStats";
+import type { CharacterId } from "@/datas/ids";
 import { FixedStats, type StatId } from "@/datas/stats";
 import { harmony } from "@/datas/harmonies";
 import { characterMeta, getCharacterMeta } from "@/datas/characters.meta";

@@ -1,6 +1,7 @@
 import { buildTargetBaselines } from '@/datas/buildTargets/baselines';
 import type { BuildTargetBaseline, BuildTargetVariant, BuildTier, TargetStatId, TargetStats } from '@/datas/buildTargets/types';
-import { characterStat, type CharacterId } from '@/datas/characterStats';
+import { characterStat } from '@/datas/characterStats';
+import type { CharacterId } from '@/datas/ids';
 import { ARCA_SOURCE_UPDATED_AT, ARCA_CHECKED_AT } from '@/datas/buildTargets/arca';
 import { harmony, type HarmonyId } from '@/datas/harmonies';
 import { FixedStats } from '@/datas/stats';

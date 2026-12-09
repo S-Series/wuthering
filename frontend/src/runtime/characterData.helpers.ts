@@ -1,7 +1,8 @@
 import { character } from "@/datas/characters";
 import type { CharacterData, CharacterStat, ScoreList } from "@/types/character.type";
 import type { EchoRuntime, EchoStatOption } from "@/runtime/echo.runtime";
-import { characterStat, type CharacterId } from "@/datas/characterStats";
+import { characterStat } from "@/datas/characterStats";
+import type { CharacterId } from "@/datas/ids";
 import { getCharacterConstellStatBonuses } from "@/datas/characterConstellStats";
 import { weaponStat } from "@/datas/weaponStats";
 import { weaponDict, type WeaponId } from "@/datas/weapon";
