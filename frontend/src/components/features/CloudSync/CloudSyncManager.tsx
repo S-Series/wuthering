@@ -12,6 +12,7 @@ import type { CharacterId } from "@/datas/characterStats";
 import { weaponDict } from "@/datas/weapon";
 import { locale } from "@/locales/locale";
 import { calcAllEchoScore, calcFinalScore, calcFinalStat } from "@/runtime/characterData.helpers";
+import { createDefaultCharacterData, withDefaultCharacterWeapon } from "@/runtime/characterDefaults";
 import {
   CHARACTER_SUMMARY_UPDATED_EVENT,
   saveCharacterScore,
@@ -82,10 +83,11 @@ function countConfiguredEcho(data: CharacterData) {
 }
 
 function getCharacterDataScore(data: CharacterData) {
-  const dataHarmonySet = calcHarmonySet(data);
-  const finalStat = calcFinalStat(data, data.echoDataIndex, dataHarmonySet);
-  const scoreList = calcAllEchoScore(data);
-  return calcFinalScore(data, finalStat, data.weaponId ?? null, scoreList)[1];
+  const prepared = withDefaultCharacterWeapon(data);
+  const dataHarmonySet = calcHarmonySet(prepared);
+  const finalStat = calcFinalStat(prepared, prepared.echoDataIndex, dataHarmonySet);
+  const scoreList = calcAllEchoScore(prepared);
+  return calcFinalScore(prepared, finalStat, prepared.weaponId ?? null, scoreList)[1];
 }
 
 function notifyCharacterSummaryUpdated() {
@@ -96,8 +98,7 @@ function refreshSummaryScoresFromSnapshot(data: Partial<Record<CharacterId, Char
   saveCharacterScores(
     Object.fromEntries(
       characterIds.map((id) => {
-        const item = data[id];
-        if (!item) return [id, 0];
+        const item = data[id] ?? createDefaultCharacterData(id);
 
         try {
           return [id, getCharacterDataScore(item)];
@@ -167,8 +168,9 @@ function createSummaryFromCharacterData({
   localeText: CardLocaleText;
   updatedAt?: string;
 }): CloudSyncDataSummary {
-  const weaponName = data.weaponId
-    ? weaponDict[data.weaponId]?.[lang] ?? localeText.cloudSyncNoWeapon
+  const prepared = withDefaultCharacterWeapon(data);
+  const weaponName = prepared.weaponId
+    ? weaponDict[prepared.weaponId]?.[lang] ?? localeText.cloudSyncNoWeapon
     : localeText.cloudSyncNoWeapon;
 
   const score = (() => {

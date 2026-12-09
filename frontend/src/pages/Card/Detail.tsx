@@ -1,4 +1,6 @@
 import { Fragment, type ReactNode } from "react";
+import { imageAsset } from "@/utils/imageAsset";
+import { getSubStatOptions } from "@/components/features/Card/Echo/echoOptions.helpers";
 
 import { characterGuideData } from "@/datas/characters.guide";
 import { getRecommendedParties } from "@/datas/characters.parties";
@@ -68,13 +70,9 @@ export default function CardDetail({ cData }: Props) {
   const meta = getCharacterMeta(cData.characterId, cData.constell[0]);
   const mainEcho = getEchoData(guide.guideMainEcho);
   const cost1MainStat = `${meta.statType}Pct` as StatId;
-  const effectiveSubStats: StatId[] = meta.isNeedCrit
-    ? [FixedStats.critRate.id, FixedStats.critDmg.id, cost1MainStat]
-    : [cost1MainStat];
-  const secondarySubStats: StatId[] = [
-    FixedStats.resonanceBns.id,
-    FixedStats[`${characterData.type}Bns`].id,
-  ];
+  const subStats = getSubStatOptions(lang, cData.characterId);
+  const effectiveSubStats = subStats.filter(option => option.relevanceTier === "valid");
+  const secondarySubStats = subStats.filter(option => option.relevanceTier === "partial");
   const characterImageId = cData.characterId.includes("rover")
     ? "rover"
     : cData.characterId;
@@ -83,7 +81,7 @@ export default function CardDetail({ cData }: Props) {
     <div className="card-detail-body">
       <div className="title-area">
         <img
-          src={`${BASE_URL}/character/${characterImageId}/ico.webp?v=${imgVer}`}
+          src={imageAsset(`character/${characterImageId}/ico.webp`, `?v=${imgVer}`)}
         />
         <span className={`${lang}-font`}>
           {characterData[lang]} {buildTargetText[lang].guide}
@@ -96,7 +94,7 @@ export default function CardDetail({ cData }: Props) {
 
           <div className="party-slot" data-entry-group="recommended-party">
             <img
-              src={`${BASE_URL}/character/${characterImageId}/stand.png?v=${imgVer}`}
+              src={imageAsset(`character/${characterImageId}/stand.png`, `?v=${imgVer}`)}
             />
 
             <div className={`party-detail-slot ${lang}-font`}>
@@ -116,11 +114,11 @@ export default function CardDetail({ cData }: Props) {
                         key={partyCharacterId}
                       >
                         <img
-                          src={`${BASE_URL}/character/${
+                          src={imageAsset(`character/${
                             partyCharacterId.includes("rover")
                               ? "rover"
                               : partyCharacterId
-                          }/ico.webp?v=${imgVer}`}
+                          }/ico.webp`, `?v=${imgVer}`)}
                         />
                       </div>
                     ))}
@@ -173,7 +171,7 @@ export default function CardDetail({ cData }: Props) {
                   key={weaponId}
                   data-info-kind="weapon" data-info-id={weaponId} tabIndex={0}
                   className={index === 0 ? "main" : "sub"}
-                  src={`${BASE_URL}/weapon/${characterData.weapon}/${weaponData.imgKey}.png?v=${imgVer}`}
+                  src={imageAsset(`weapon/${characterData.weapon}/${weaponData.imgKey}.png`, `?v=${imgVer}`)}
                   title={String(weaponData[lang])}
                 />
               );
@@ -248,8 +246,8 @@ export default function CardDetail({ cData }: Props) {
               {localeText.subStats.priority}
             </span>
             <div className="divider" />
-            {effectiveSubStats.map((statId) => (
-              <StatSlot key={statId} statId={statId} lang={lang} />
+            {effectiveSubStats.map(({ value }) => (
+              <StatSlot key={value} statId={value} lang={lang} />
             ))}
 
             <div className="split" />
@@ -257,8 +255,8 @@ export default function CardDetail({ cData }: Props) {
               {localeText.subStats.secondary}
             </span>
             <div className="divider" />
-            {secondarySubStats.map((statId) => (
-              <StatSlot key={statId} statId={statId} lang={lang} />
+            {secondarySubStats.map(({ value }) => (
+              <StatSlot key={value} statId={value} lang={lang} />
             ))}
           </div>
         </div>

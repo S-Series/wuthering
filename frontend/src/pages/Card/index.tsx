@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { imageAsset } from "@/utils/imageAsset";
 
 import { useAppStore } from "@/stores/appStore";
 import { useImgStore } from "@/stores/imgStore";
@@ -62,6 +63,7 @@ import { useRenderStore } from "@/stores/renderStore";
 import "./index.css"
 import "./contents.main.css"
 import CardCharacterSection from "./Character";
+import { CardIntro } from "@/seo/DiscoveryIntro";
 
 function isCharacterId(value: string): value is CharacterId {
   return Object.prototype.hasOwnProperty.call(character, value);
@@ -214,7 +216,6 @@ export default function Card() {
   }, [characterId])
   // All rover variants share one set of art assets.
   const assetCharacterId = characterId.includes("rover") ? "rover" : characterId;
-  const BASE_URL = import.meta.env.VITE_IMAGE_BASE;
 
   const STAT_IDS = useMemo(() => {
     return [
@@ -406,6 +407,7 @@ export default function Card() {
   //* == return data ================================================//
   return (
     <div id="card-page-slot">
+      <CardIntro lang={lang} />
       {isGuideOpen && (
         <CardGuideOverlay
           dismissed={cardGuideDismissed}
@@ -484,9 +486,7 @@ export default function Card() {
               <div className="card-character-slot">
                 <div className="character-image-frame">
                   <img className="character-img"
-                    src={`${BASE_URL}/character/${
-                      characterId.includes("rover") ? `rover?v=${imgVer}` : characterId
-                    }/stand.png?v=${imgVer}`}
+                    src={imageAsset(`character/${assetCharacterId}/stand.png`, `?v=${imgVer}`)}
                     onClick={openCharacterWeaponManager}
                   />
 
@@ -522,7 +522,7 @@ export default function Card() {
                         >
                           <img
                             className="constell-image"
-                            src={`${BASE_URL}/character/${assetCharacterId}/C${idx + 1}.png`}
+                            src={imageAsset(`character/${assetCharacterId}/C${idx + 1}.png`)}
                           />
                         </button>
                       );
@@ -578,7 +578,7 @@ export default function Card() {
               <div className="weapon-info-img">
                 <img
                   alt="weapon icon"
-                  src={`${BASE_URL}/weapon/${selectedCharacterData.weapon}/${weaponData?.imgKey}.png?v=${imgVer}`}
+                  src={imageAsset(`weapon/${selectedCharacterData.weapon}/${weaponData?.imgKey}.png`, `?v=${imgVer}`)}
                   onError={(e) => {
                     e.currentTarget.dataset.fallback = "true";
                     e.currentTarget.src = "/default.webp";
@@ -720,7 +720,7 @@ export default function Card() {
               <div className="namecard-image">
                 <ImagePicker
                   src={namecardImage.src}
-                  defaultSrc={`${BASE_URL}/character/${assetCharacterId}/art.png`}
+                  defaultSrc={imageAsset(`character/${assetCharacterId}/art.png`)}
                   onChangeSrc={(src) => setImageSrc("namecardImage", src)}
                 />
               </div>
