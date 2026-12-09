@@ -1,3 +1,5 @@
+> **주의 (2026-12-09 갱신): 이 표의 조건 충족 비교(19/80 → 79/80)와 패널 공효 부분은 더 이상 유효하지 않습니다.** b6a1f8b4의 패널 meta 오버레이는 8e3a1bb0에서 되돌렸고, 패널은 develop(f9703f6c)과 동일하게 arca 기준입니다. 계속 유효한 내용은 브랜트·벨리나 점수 변화뿐입니다. 현재 상태는 [meta-first-build-targets.md](meta-first-build-targets.md) 참고.
+
 ## Score diff (35,136 fixed builds: 61 chars x C0/C6 x 2 weapons x 6 cost4 x 8 cost3 pairs x 3 cost1)
 - brant: 504/576 rows changed
     m4=critRate m3=fusionBns+fusionBns echo:same (12 rows) e.g. 0/sword004/atkPct: echo 67.137,67.137,67.137 -> 67.137,67.137,67.137 ; final 162,238.7 -> 162,223.7

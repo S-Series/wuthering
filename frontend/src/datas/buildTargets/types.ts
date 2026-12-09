@@ -35,4 +35,9 @@ export type BuildTargetBaseline = {
   notes: string;
   sourcePrimary: string;
   sourceEnergy: string;
-} & ({ sourceKind: 'arca'; sourceUrl: string } | { sourceKind: 'provisional'; sourceUrl?: never });
+} & ({ sourceKind: 'arca'; sourceUrl: string } | {
+  sourceKind: 'provisional';
+  sourceUrl?: never;
+  /** Generated from the character meta for characters the source does not cover: Energy Regen only. */
+  siteStandard?: true;
+});

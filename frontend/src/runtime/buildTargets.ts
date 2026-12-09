@@ -1,5 +1,6 @@
 import { buildTargetBaselines } from '@/datas/buildTargets/baselines';
 import type { BuildTargetBaseline, BuildTargetVariant, BuildTier, TargetStatId, TargetStats } from '@/datas/buildTargets/types';
+import { getCharacterMeta } from '@/datas/characters.meta';
 import { characterStat } from '@/datas/characterStats';
 import type { CharacterId } from '@/datas/ids';
 import { ARCA_SOURCE_UPDATED_AT, ARCA_CHECKED_AT } from '@/datas/buildTargets/arca';
@@ -35,13 +36,38 @@ function matchesSetRule(counts: SetCounts, rule: { id: HarmonyId; count: number 
   return rule.every(({ id, count }) => (counts[id] ?? 0) >= count);
 }
 
-export function getBuildTargetProfile(id: CharacterId): BuildTargetBaseline | undefined {
-  return buildTargetBaselines[id];
+const siteProfiles = new Map<string, BuildTargetBaseline>();
+
+/** Characters the source does not cover get the site's own Energy Regen requirement (character meta, actual Chain)
+ * as a provisional, Energy-Regen-only target: no gear conditions and no higher tiers. */
+function getSiteProfile(id: CharacterId, constell: number): BuildTargetBaseline {
+  const key = `${id}:${constell}`;
+  let profile = siteProfiles.get(key);
+  if (!profile) {
+    const meta = getCharacterMeta(id, constell);
+    profile = {
+      primary: meta.statType, weaponId: null, sourceWeapon: '', sets: [], setCount: 0, setText: '',
+      sourceKind: 'provisional', siteStandard: true, notes: '', sourcePrimary: '', sourceEnergy: '',
+      variants: [{ id: 'site', label: '', costs: [], main4: [], main3: null, allowed3: [], main1: null, baseline: { resonanceBns: meta.resReq }, mainText: '', subText: '' }],
+    };
+    siteProfiles.set(key, profile);
+  }
+  return profile;
+}
+
+/** Source (or user-provided) profiles always win; `constell` only affects the generated site-standard fallback. */
+export function getBuildTargetProfile(id: CharacterId, constell = 0): BuildTargetBaseline {
+  return (buildTargetBaselines as Partial<Record<CharacterId, BuildTargetBaseline>>)[id] ?? getSiteProfile(id, constell);
+}
+
+/** Recommended Energy Regen for the card gauge: the character meta value for every character, not the source baseline. */
+export function getEnergyRegenTarget(data: CharacterData): number {
+  return getCharacterMeta(data.characterId, data.constell[0]).resReq;
 }
 
 /** Fixed substat budgets are site policy; source baselines remain unmodified. */
 export function getTierTargets(id: CharacterId, variant: BuildTargetVariant, data?: CharacterData): Record<BuildTier, TargetStats> {
-  const profile = getBuildTargetProfile(id);
+  const profile = getBuildTargetProfile(id, data?.constell[0]);
   if (!profile) return { wellBuilt: {}, nearFinal: {}, final: {} };
   if (profile.sourceKind === 'provisional') {
     return { wellBuilt: { ...variant.baseline }, nearFinal: {}, final: {} };
@@ -123,7 +149,7 @@ export function matchesMainOptions(data: CharacterData, variant: BuildTargetVari
 }
 
 export function getSuggestedVariant(data: CharacterData): BuildTargetVariant | undefined {
-  const profile = getBuildTargetProfile(data.characterId);
+  const profile = getBuildTargetProfile(data.characterId, data.constell[0]);
   const variants = profile?.variants ?? [];
   if (profile?.sourceKind === 'provisional') return variants[0];
   // Prefer a specific main-Echo exception over the generic build if both match.
@@ -133,7 +159,7 @@ export function getSuggestedVariant(data: CharacterData): BuildTargetVariant | u
 }
 
 export function getTargetConditions(data: CharacterData, variant: BuildTargetVariant) {
-  const profile = getBuildTargetProfile(data.characterId);
+  const profile = getBuildTargetProfile(data.characterId, data.constell[0]);
   if (!profile) return { weapon: false, mainOptions: false, set: false };
   const counts = countEquippedSets(data);
   return {
@@ -169,7 +195,7 @@ function getNormalizedBuildStats(data: CharacterData, sets: SetCounts, extraSubs
 export function evaluateBuildTargets(data: CharacterData, variant: BuildTargetVariant, stats = getBuildComparisonStats(data)) {
   const targets = getTierTargets(data.characterId, variant, data);
   const conditions = getTargetConditions(data, variant);
-  const conditionsMatch = getBuildTargetProfile(data.characterId)?.sourceKind === 'provisional'
+  const conditionsMatch = getBuildTargetProfile(data.characterId, data.constell[0])?.sourceKind === 'provisional'
     || Object.values(conditions).every(Boolean);
   const registered = Object.keys(targets.wellBuilt) as TargetStatId[];
   const passed = Object.fromEntries(BUILD_TIERS.map(tier => [tier, conditionsMatch && registered.length > 0 && registered.every(id => targets[tier][id] !== undefined && (stats[id] ?? 0) + 1e-6 >= targets[tier][id]!)])) as Record<BuildTier, boolean>;

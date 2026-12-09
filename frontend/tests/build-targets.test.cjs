@@ -25,8 +25,9 @@ const { harmony } = load(path.join(root, 'datas/harmonies.ts'));
 const { calcFinalStat } = load(path.join(root, 'runtime/characterData.helpers.ts'));
 const { createEmptyCharacterData } = load(path.join(root, 'types/character.type.ts'));
 const { createEmptyEchoRuntime } = load(path.join(root, 'runtime/echo.runtime.ts'));
-const { BUILD_TIERS, FINAL_BUILD_SUBSTAT_TARGETS, getBuildTargetProfile, getTierTargets, getSuggestedVariant, getTargetConditions, getBuildComparisonStats, evaluateBuildTargets } = load(path.join(root, 'runtime/buildTargets.ts'));
-
+const { BUILD_TIERS, FINAL_BUILD_SUBSTAT_TARGETS, getBuildTargetProfile, getEnergyRegenTarget, getTierTargets, getSuggestedVariant, getTargetConditions, getBuildComparisonStats, evaluateBuildTargets } = load(path.join(root, 'runtime/buildTargets.ts'));
+const { characterMeta, characterMetaOverrides, getCharacterMeta } = load(path.join(root, 'datas/characters.meta.ts'));
+const { arcaBuildTargetBaselines } = load(path.join(root, 'datas/buildTargets/arca.ts'));
 
 const source = JSON.parse(fs.readFileSync(path.join(root, 'datas/buildTargets/arca-snapshot.json'), 'utf8'));
 const { ARCA_SOURCE_URL, ARCA_SOURCE_UPDATED_AT, ARCA_UPDATE_POLICY, ARCA_SNAPSHOT_SHA256 } = load(path.join(root, 'datas/buildTargets/arca.ts'));
@@ -74,10 +75,13 @@ test('Arca profiles come only from the 45 snapshot entries, with one explicit pr
       continue;
     }
     if (!ids.has(id)) {
-      assert.equal(profile,undefined,id);
-      assert.equal(getSuggestedVariant(createEmptyCharacterData(id)),undefined,id);
+      // Not in the source: only the generated site-standard Energy Regen target, never presented as Arca data.
+      assert.equal(profile.sourceKind,'provisional',id);
+      assert.equal(profile.siteStandard,true,id);
+      assert.equal(profile.sourceUrl,undefined,id);
       continue;
     }
+    assert.equal(profile,arcaBuildTargetBaselines[id],id+' is the untouched source profile');
     assert.equal(profile.sourceKind,'arca');
     assert.equal(profile.sourceUrl,ARCA_SOURCE_URL);
     assert.ok(profile.weaponId,id+' weapon mapping');
@@ -267,4 +271,72 @@ test('layout-specific source weapon, set and main Echo conditions are enforced',
     gear.echoData[0].echoId='not-the-source-main-echo';
     assert.equal(getTargetConditions(gear,v).mainOptions,false,id);
   }
+});
+
+test('the card gauge uses the character meta Energy Regen for every character and Chain', () => {
+  const metaValues = { hsin:120, jingran:120, xuanling:125, rebecca:125, lucy:125, mornye:260, chisa:135, zani:125, brant:270, carlotta:110, shorekeeper:260, rover_spectro:130, verina:220 };
+  for (const [id,value] of Object.entries(metaValues)) {
+    assert.equal(characterMeta[id].resReq,value,id);
+    assert.equal(getEnergyRegenTarget(createEmptyCharacterData(id)),value,id);
+  }
+  for (const id of Object.keys(character)) {
+    for (const constell of [0,...(characterMetaOverrides[id]??[]).map(item=>item.minConstell),6]) {
+      const data=createEmptyCharacterData(id);
+      data.constell=[constell,1];
+      assert.equal(getEnergyRegenTarget(data),getCharacterMeta(id,constell).resReq,id+' C'+constell);
+    }
+  }
+  const lynae=createEmptyCharacterData('lynae');
+  assert.equal(getEnergyRegenTarget(lynae),130);
+  lynae.constell=[1,1];
+  assert.equal(getEnergyRegenTarget(lynae),110);
+  // No source Energy Regen value, still a gauge target.
+  assert.equal(getEnergyRegenTarget(createEmptyCharacterData('jinhsi')),characterMeta.jinhsi.resReq);
+  assert.equal(getEnergyRegenTarget(createEmptyCharacterData('rover_aero')),characterMeta.rover_aero.resReq);
+});
+
+test('the milestone panel keeps the Arca Energy Regen even where the meta differs, at every Chain', () => {
+  const arcaValues = { hsin:[125], jingran:[125], xuanling:[130], rebecca:[130], lucy:[130], mornye:[240], chisa:[130], zani:[130], carlotta:[130], rover_spectro:[120], shorekeeper:[240,230] };
+  for (const [id,values] of Object.entries(arcaValues)) {
+    for (const constell of [0,6]) {
+      const data=createEmptyCharacterData(id);
+      data.constell=[constell,1];
+      const profile=getBuildTargetProfile(id,constell);
+      assert.deepEqual([...new Set(profile.variants.map(v=>v.baseline.resonanceBns))],values,id);
+      for (const v of profile.variants) assert.equal(getTierTargets(id,v,data).wellBuilt.resonanceBns,v.baseline.resonanceBns,id+' '+v.id);
+      assert.notEqual(getEnergyRegenTarget(data),values[0],id+' gauge is the meta value');
+    }
+  }
+  const shorekeeper=getBuildTargetProfile('shorekeeper');
+  for (const v of shorekeeper.variants) assert.equal(v.baseline.resonanceBns,v.label==='오류'?230:240,v.id);
+  // Chain-dependent meta values do not reach the panel.
+  const lynae=createEmptyCharacterData('lynae');
+  lynae.constell=[1,1];
+  assert.equal(getSuggestedVariant(lynae).baseline.resonanceBns,130);
+  assert.equal(getTierTargets('lynae',getSuggestedVariant(lynae),lynae).wellBuilt.resonanceBns,130);
+});
+
+test('characters without Arca data get a provisional Energy-Regen-only target from the character meta', () => {
+  const ids=new Set(source.characters.map(row=>row.characterId));
+  const missing=Object.keys(character).filter(id=>!ids.has(id)&&id!=='lily');
+  assert.equal(missing.length,15);
+  assert.ok(missing.includes('sanhua'));
+  for (const id of missing) {
+    for (const constell of [0,...(characterMetaOverrides[id]??[]).map(item=>item.minConstell),6]) {
+      const data=createEmptyCharacterData(id);
+      data.constell=[constell,1];
+      const target=getCharacterMeta(id,constell).resReq;
+      const variant=getSuggestedVariant(data);
+      assert.equal(getBuildTargetProfile(id,constell).variants.length,1,id);
+      assert.equal(getBuildTargetProfile(id,constell).variants[0],variant,id);
+      const result=evaluateBuildTargets(data,variant,{resonanceBns:target});
+      assert.equal(JSON.stringify(result.targets),JSON.stringify({wellBuilt:{resonanceBns:target},nearFinal:{},final:{}}),id+' C'+constell);
+      assert.equal(result.conditionsMatch,true,id);
+      assert.equal(result.tier,'wellBuilt',id);
+      assert.equal(evaluateBuildTargets(data,variant,{resonanceBns:target-0.1}).tier,null,id);
+    }
+  }
+  assert.equal(getSuggestedVariant(createEmptyCharacterData('sanhua')).baseline.resonanceBns,characterMeta.sanhua.resReq);
+  // Lily keeps the user-provided profile instead of the generated one.
+  assert.equal(getBuildTargetProfile('lily').siteStandard,undefined);
 });
