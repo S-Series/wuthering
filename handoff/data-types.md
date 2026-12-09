@@ -1,7 +1,7 @@
 ---
 task: data-types
 owner: master          # claude | codex | gemini | master
-status: review         # todo | in-progress | blocked | review | done
+status: done
 branch: refactor/data-types
 updated: 2026-12-09
 ---
@@ -81,8 +81,10 @@ updated: 2026-12-09
   - `npm run build`: 성공(prerender 포함). `npm run gen:arca -- --check`: 최신.
   - lint·스냅샷 하네스는 이번에는 돌리지 않음.
 
+- (2026-12-09) 마스터 요청으로 claude가 `refactor/data-types-on-sync`(6f0fce54)를 로컬 develop에 `--no-ff` merge (d9a54c9f). 충돌 없음. merge 후 develop에서 검증: frontend tsc 22 errors, lint 196 errors/5 warnings, build OK, `node --test tests/` 123/123, gateway tsc 0 errors. push 안 함.
+
 ## Next
-- [ ] 마스터 리뷰 후 develop에 merge (`fix/vercel-json`과는 파일이 겹치지 않음). sync를 먼저 merge한다면 원본 대신 `refactor/data-types-on-sync`를 merge
+- [x] develop에 merge 완료 (d9a54c9f, `refactor/data-types-on-sync`를 merge). 원래 항목: 마스터 리뷰 후 develop에 merge (`fix/vercel-json`과는 파일이 겹치지 않음). sync를 먼저 merge한다면 원본 대신 `refactor/data-types-on-sync`를 merge
 - [ ] 마스터 결정: item 4 리포트의 필드별 소유권 제안 → 정해지면 일관성 테스트부터 추가
 - [ ] (별도 작업 후보) characterData.helpers.ts의 elementBns/attackTypeBns 이중 합산 여부를 게임 내에서 확인
 - [ ] (별도 작업 후보) arca-snapshot.json을 고치면 `npm run gen:arca`를 꼭 돌릴 것. CI에 `npm run gen:arca -- --check` 추가 고려

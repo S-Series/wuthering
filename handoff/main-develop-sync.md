@@ -1,7 +1,7 @@
 ---
 task: main-develop-sync
 owner: master
-status: review
+status: done
 branch: sync/main-into-develop
 updated: 2026-12-09
 ---
@@ -47,8 +47,10 @@ updated: 2026-12-09
 - `seo.test.mjs`: 통과 (live-ocr 포함).
 - gateway: `npx tsc --noEmit` 통과, `npm run test:security` 통과, `npm run test:board` 통과.
 
+- (2026-12-09) 마스터 요청으로 claude가 로컬 develop에 `--no-ff` merge (0d46d203). 충돌 없음. merge 후 develop에서 검증: frontend tsc 22 errors, lint 196 errors/5 warnings, build OK, `node --test tests/` 123/123, gateway tsc 0 errors. push 안 함.
+
 ## Next
-- [ ] 마스터 리뷰 후 develop에 merge (push는 마스터)
+- [x] develop에 merge 완료 (0d46d203, 로컬). push는 마스터
 - [x] Lily 테스트 기대값 결정 → X78 기준으로 갱신함 (위 참고)
 - [ ] `fix/vercel-json`은 이 merge에 포함됨(vercel.json 바이트 동일) → 코드는 별도 merge 불필요. 남는 건 `handoff/vercel-json.md`뿐 (`fix/vercel-json-on-sync`에 sync 위로 rebase한 복사본: 이 파일 하나만 추가)
 - [ ] data-types는 원본 대신 `refactor/data-types-on-sync`(이 브랜치 위로 rebase, 릴리를 새 데이터 형태로 변환)를 merge. 상세는 그 브랜치의 `handoff/data-types.md` "3차"
