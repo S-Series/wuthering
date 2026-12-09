@@ -610,6 +610,27 @@ FixedStats.atkPct.id],
   },
 };
 
+export type ConstellMetaOverride = {
+  minConstell: number;
+  patch: Partial<CharacterMeta>;
+};
+
+// 돌파 단계에 따른 meta 변경. 조건을 만족하는 항목을 순서대로 덮어씀.
+export const characterMetaOverrides: Partial<Record<CharacterId, ConstellMetaOverride[]>> = {
+  // 린네 6돌
+  lynae: [{ minConstell: 1, patch: { resReq: 110, subResReq: 10 } }],
+  // 유노 1돌
+  iuno: [{ minConstell: 1, patch: { resReq: 110, subResReq: 10 } }],
+  // 앙코 2돌
+  encore: [{ minConstell: 2, patch: { resReq: 110, subResReq: 10 } }],
+  // 절지 1돌
+  zhezhi: [{ minConstell: 1, patch: { resReq: 120, subResReq: 20 } }],
+  // 음림 2돌
+  yinlin: [{ minConstell: 2, patch: { resReq: 110, subResReq: 10 } }],
+  // 카카루 1돌
+  calcharo: [{ minConstell: 2, patch: { resReq: 110, subResReq: 10 } }],
+};
+
 export function getCharacterMeta(
   characterId: CharacterId,
   constell: number,
@@ -619,55 +640,8 @@ export function getCharacterMeta(
 
   const result: CharacterMeta = { ...base };
 
-  switch (characterId){
-    case "lynae": {
-      // 린네 6돌
-      if (constell >= 1) {
-        result.resReq = 110;
-        result.subResReq = 10;
-      }
-      break;
-    }
-    case "iuno": {
-      // 유노 1돌
-      if (constell >= 1) {
-        result.resReq = 110;
-        result.subResReq = 10;
-      }
-      break;
-    }
-    case "encore": {
-      // 앙코 2돌
-      if (constell >= 2) {
-        result.resReq = 110;
-        result.subResReq = 10;
-      }
-      break;
-    }
-    case "zhezhi": {
-      // 절지 1돌
-      if (constell >= 1) {
-        result.resReq = 120;
-        result.subResReq = 20;
-      }
-      break;
-    }
-    case "yinlin": {
-      // 음림 2돌
-      if (constell >= 2) {
-        result.resReq = 110;
-        result.subResReq = 10;
-      }
-      break;
-    }
-    case "calcharo": {
-      // 카카루 1돌
-      if (constell >= 2) {
-        result.resReq = 110;
-        result.subResReq = 10;
-      }
-      break;
-    }
+  for (const override of characterMetaOverrides[characterId] ?? []) {
+    if (constell >= override.minConstell) Object.assign(result, override.patch);
   }
 
   return result;

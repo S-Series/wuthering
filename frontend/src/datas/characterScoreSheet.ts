@@ -31,7 +31,6 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.critRate.id]: 0,
     [FixedStats.critDmg.id]: 0,
     [FixedStats.resonanceBns.id]: 3,
-    maxResCount: 2,
   },
   suoming: {
     ...BaseSheet,
@@ -587,6 +586,51 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
   },
 } as const;
 
+export type ScoreRuleContext = {
+  weaponId: WeaponId | null;
+  constell: number;
+  echoData: readonly EchoRuntime[];
+};
+
+// minConstell과 when을 모두 만족하면 patch를 덮어씀. 규칙은 적힌 순서대로 적용.
+export type ScoreRule = {
+  minConstell?: number;
+  when?: (ctx: ScoreRuleContext) => boolean;
+  patch: Partial<CharacterScore>;
+};
+
+const cost3ResMainCount = ({ echoData }: ScoreRuleContext) =>
+  echoData?.filter(
+    (item) =>
+      item.cost === 3 &&
+      item.mainOption.statId === FixedStats.resonanceBns.id
+  ).length ?? 0;
+
+export const characterScoreRules: Partial<Record<CharacterId, ScoreRule[]>> = {
+  //$ Cost3 Res Option
+  sigrika: [
+    {
+      when: (ctx) => cost3ResMainCount(ctx) >= 1,
+      patch: { [FixedStats.resonanceBns.id]: 1, scoreComp: -30 },
+    },
+  ],
+  brant: [
+    {
+      // 브랜트 전무
+      when: (ctx) => cost3ResMainCount(ctx) >= 2 && ctx.weaponId === "sword004",
+      patch: { [FixedStats.resonanceBns.id]: 1 },
+    },
+    {
+      when: (ctx) => cost3ResMainCount(ctx) >= 2,
+      patch: { scoreComp: -24 },
+    },
+  ],
+
+  //$ Constell
+  //유노 1돌+
+  iuno: [{ minConstell: 1, patch: { [FixedStats.resonanceBns.id]: 1 } }],
+};
+
 export function getCharacterScore(
   characterId: CharacterId,
   weaponId: WeaponId | null,
@@ -598,49 +642,12 @@ export function getCharacterScore(
   if (!base) throw new Error(`Unknown characterId: ${characterId}`);
 
   const result: CharacterScore = { ...base };
+  const ctx: ScoreRuleContext = { weaponId, constell, echoData };
 
-  switch (characterId) {
-    //$ Cost3 Res Option
-    case "sigrika": {
-      const cost3MainOptionResCount =
-        echoData?.filter(
-          (item) =>
-            item.cost === 3 &&
-            item.mainOption.statId === FixedStats.resonanceBns.id
-        ).length ?? 0;
-
-      if (cost3MainOptionResCount >= 1) {
-        result[FixedStats.resonanceBns.id] = 1;
-        result["scoreComp"] = -30;
-      }
-      break;
-    }
-    case "brant": {
-      const cost3MainOptionResCount =
-        echoData?.filter(
-          (item) =>
-            item.cost === 3 &&
-            item.mainOption.statId === FixedStats.resonanceBns.id
-        ).length ?? 0;
-
-      if (cost3MainOptionResCount >= 2) {
-        if (weaponId === "sword004") {
-          // 브랜트 전무
-          result[FixedStats.resonanceBns.id] = 1;
-        }
-        result["scoreComp"] = -24;
-      }
-      break;
-    }
-
-    //$ Constell
-    case "iuno": {
-      //유노 1돌+
-      if (constell >= 1) {
-        result[FixedStats.resonanceBns.id] = 1;
-      }
-      break;
-    }
+  for (const rule of characterScoreRules[characterId] ?? []) {
+    if (rule.minConstell !== undefined && constell < rule.minConstell) continue;
+    if (rule.when && !rule.when(ctx)) continue;
+    Object.assign(result, rule.patch);
   }
 
   return result;
