@@ -4,32 +4,6 @@ import { harmony, type HarmonyId } from "./harmonies";
 import type { CharacterId } from "./characterStats";
 import { character } from "./characters";
 
-export interface EchoRuntime {
-  echoId: string;
-  harmony: string;
-  cost: number;
-  mainStat: string;
-  subgetStats: () => [string, number][];
-  score: number[];
-}
-
-export function createEmptyEcho(cost = 1): EchoRuntime {
-  return {
-    echoId: "default",
-    harmony: "default",
-    cost: cost,
-    mainStat: FixedStats.dummy.id,
-    subgetStats: () => [
-      ["dummy", -1],
-      ["dummy", -1],
-      ["dummy", -1],
-      ["dummy", -1],
-      ["dummy", -1],
-    ],
-    score: [0.0, 0.0],
-  };
-}
-
 export interface EchoStat {
   statId: StatId;
   value: number;
@@ -1748,11 +1722,4 @@ for (const cost of Object.values(echoDict)) {
     ECHO_CANDIDATES.jp.push({ echoId: id, text: data.jp });
     ECHO_CANDIDATES.zh.push({ echoId: id, text: data.zh });
   }
-}
-
-export function getEchoCostKey(cost: number): EchoCostKey | null {
-  if (cost === 1) return "Cost1";
-  if (cost === 3) return "Cost3";
-  if (cost === 4) return "Cost4";
-  return null;
 }

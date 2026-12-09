@@ -16,8 +16,7 @@ type CharacterMetaBase = Omit<
   CharacterMeta,
   | "resReq" 
   | "subResReq" 
-  | "cost3MainStats" 
-  | "cost1MainStats"
+  | "cost3MainStats"
 >;
 
 const baseMeta: CharacterMetaBase = {

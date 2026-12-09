@@ -5,8 +5,6 @@ import type { WeaponId } from "./weapon";
 
 type StatWeightMap = Partial<Record<StatId, number>>;
 export interface CharacterScore extends StatWeightMap {
-  maxResCount: number; //$ Legacy data (UnUse)
-  isCritInvalid?: boolean;
   scoreComp?: number;
 }
 
@@ -24,7 +22,6 @@ const BaseSheet: Partial<CharacterScore> = {
   [FixedStats.liberationBns.id]: 0,
 
   [FixedStats.resonanceBns.id]: 1,
-  isCritInvalid: false,
 };
 
 export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
@@ -43,7 +40,6 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.basicBns.id]: 1.2,
     [FixedStats.liberationBns.id]: 0.5,
     [FixedStats.resonanceBns.id]: 1,
-    maxResCount: 3,
   },
   hsin: {
     ...BaseSheet,
@@ -51,7 +47,6 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
 
     [FixedStats.skillBns.id]: 1.5,
     [FixedStats.resonanceBns.id]: 1,
-    maxResCount: 3,
   },
   jingran: {
     ...BaseSheet,
@@ -59,7 +54,6 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
 
     [FixedStats.heavyBns.id]: 1.5,
     [FixedStats.resonanceBns.id]: 1,
-    maxResCount: 3,
   },
   qingxiao: {
     ...BaseSheet,
@@ -69,7 +63,6 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.heavyBns.id]: 1.0,
     [FixedStats.liberationBns.id]: 1.0,
     [FixedStats.resonanceBns.id]: 1,
-    maxResCount: 3,
   },
   suisui: {
     ...BaseSheet,
@@ -81,14 +74,12 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.skillBns.id]: 0.1,
 
     [FixedStats.resonanceBns.id]: 1,
-    maxResCount: 5,
   },
   xuanling: {
     ...BaseSheet,
     [FixedStats.atkPct.id]: 1.5,
     [FixedStats.heavyBns.id]: 1.5,
     [FixedStats.resonanceBns.id]: 1,
-    maxResCount: 0,
   },
   lucilla: {
     ...BaseSheet,
@@ -96,14 +87,12 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.basicBns.id]: 1.4,
     [FixedStats.skillBns.id]: 0.1,
     [FixedStats.resonanceBns.id]: 0,
-    maxResCount: 0,
   },
   lucy: {
     ...BaseSheet,
     [FixedStats.atkPct.id]: 1.5,
     [FixedStats.heavyBns.id]: 1.5,
     [FixedStats.resonanceBns.id]: 1,
-    maxResCount: 0,
   },
   rebecca: {
     ...BaseSheet,
@@ -111,7 +100,6 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.basicBns.id]: 1.3,
     [FixedStats.skillBns.id]: 0.2,
     [FixedStats.resonanceBns.id]: 1,
-    maxResCount: 0,
   },
   denia: {
     ...BaseSheet,
@@ -119,27 +107,23 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.skillBns.id]: 0,
     [FixedStats.liberationBns.id]: 1.5,
     [FixedStats.resonanceBns.id]: 1.2,
-    maxResCount: 0,
   },
   hiyuki: {
     ...BaseSheet,
     [FixedStats.atkPct.id]: 1.5,
     [FixedStats.skillBns.id]: 0.2,
     [FixedStats.liberationBns.id]: 1.3,
-    maxResCount: 0,
   },
   sigrika: {
     ...BaseSheet,
     [FixedStats.atkPct.id]: 1.5,
     [FixedStats.resonanceBns.id]: 1.2,
-    maxResCount: 5,
   },
   luuk_herssen: {
     ...BaseSheet,
     [FixedStats.atkPct.id]: 1.5,
     [FixedStats.basicBns.id]: 1.5,
     [FixedStats.resonanceBns.id]: 1.1,
-    maxResCount: 4,
   },
   aemeath: {
     ...BaseSheet,
@@ -149,7 +133,6 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.liberationBns.id]: 1.25,
 
     [FixedStats.resonanceBns.id]: 1.2,
-    maxResCount: 4,
   },
   mornye: {
     ...BaseSheet,
@@ -161,7 +144,6 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.liberationBns.id]: 1.0,
 
     [FixedStats.resonanceBns.id]: 2,
-    maxResCount: 5,
   },
   lynae: {
     ...BaseSheet,
@@ -172,7 +154,6 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.liberationBns.id]: 0.2,
 
     [FixedStats.resonanceBns.id]: 1.1,
-    maxResCount: 4,
   },
   chisa: {
     ...BaseSheet,
@@ -181,7 +162,6 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.liberationBns.id]: 1.2,
 
     [FixedStats.resonanceBns.id]: 1.2,
-    maxResCount: 5,
   },
   buling: {
     ...BaseSheet,
@@ -193,7 +173,6 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.liberationBns.id]: 0.5,
 
     [FixedStats.resonanceBns.id]: 1.2,
-    maxResCount: 5,
   },
   //* ===========================================================
   aalto: {
@@ -205,7 +184,6 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.liberationBns.id]: 0.25,
 
     [FixedStats.resonanceBns.id]: 1.0,
-    maxResCount: 4,
   },
   baizhi: {
     ...BaseSheet,
@@ -214,7 +192,6 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.liberationBns.id]: 0.1,
 
     [FixedStats.resonanceBns.id]: 1.0,
-    maxResCount: 5,
   },
   brant: {
     ...BaseSheet,
@@ -224,7 +201,6 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.liberationBns.id]: 0.1,
 
     [FixedStats.resonanceBns.id]: 1.5,
-    maxResCount: 5,
   },
   calcharo: {
     ...BaseSheet,
@@ -235,7 +211,6 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.liberationBns.id]: 1.1,
 
     [FixedStats.resonanceBns.id]: 1.0,
-    maxResCount: 4,
   },
   camellya: {
     ...BaseSheet,
@@ -245,7 +220,6 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.liberationBns.id]: 0.35,
 
     [FixedStats.resonanceBns.id]: 1.0,
-    maxResCount: 3,
   },
   cantarella: {
     ...BaseSheet,
@@ -255,7 +229,6 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.skillBns.id]: 0.5,
 
     [FixedStats.resonanceBns.id]: 1.0,
-    maxResCount: 4,
   },
   carlotta: {
     ...BaseSheet,
@@ -264,7 +237,6 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.skillBns.id]: 1.5,
 
     [FixedStats.resonanceBns.id]: 1.0,
-    maxResCount: 4,
   },
   changli: {
     ...BaseSheet,
@@ -274,7 +246,6 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.liberationBns.id]: 0.4,
 
     [FixedStats.resonanceBns.id]: 1.0,
-    maxResCount: 3,
   },
   chiaccona: {
     ...BaseSheet,
@@ -284,7 +255,6 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.liberationBns.id]: 1.0,
 
     [FixedStats.resonanceBns.id]: 1.0,
-    maxResCount: 4,
   },
   chixia: {
     //치샤
@@ -295,7 +265,6 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.liberationBns.id]: 0.5,
 
     [FixedStats.resonanceBns.id]: 0.1,
-    maxResCount: 3,
   },
   danjin: {
     ...BaseSheet,
@@ -307,7 +276,6 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.liberationBns.id]: 0.45,
 
     [FixedStats.resonanceBns.id]: 1.0,
-    maxResCount: 3,
   },
   encore: {
     ...BaseSheet,
@@ -317,7 +285,6 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.skillBns.id]: 0.5,
 
     [FixedStats.resonanceBns.id]: 1.0,
-    maxResCount: 3,
   },
   jianxin: {
     //감심
@@ -328,7 +295,6 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.liberationBns.id]: 0.5,
 
     [FixedStats.resonanceBns.id]: 1.0,
-    maxResCount: 4,
   },
   jinhsi: {
     //그뫼엥
@@ -341,7 +307,6 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.liberationBns.id]: 0.6,
 
     [FixedStats.resonanceBns.id]: 1.0,
-    maxResCount: 2,
   },
   jiyan: {
     //기염
@@ -352,7 +317,6 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.skillBns.id]: 0.5,
 
     [FixedStats.resonanceBns.id]: 1.0,
-    maxResCount: 4,
   },
   lingyang: {
     //능ㅋㅋ
@@ -365,7 +329,6 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.liberationBns.id]: 0.1,
 
     [FixedStats.resonanceBns.id]: 1.0,
-    maxResCount: 1,
   },
   lumi: {
     ...BaseSheet,
@@ -375,7 +338,6 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.liberationBns.id]: 0.5,
 
     [FixedStats.resonanceBns.id]: 1.0,
-    maxResCount: 3,
   },
   mortefi: {
     ...BaseSheet,
@@ -385,7 +347,6 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.liberationBns.id]: 1.0,
 
     [FixedStats.resonanceBns.id]: 1.0,
-    maxResCount: 3,
   },
   phoebe: {
     ...BaseSheet,
@@ -395,7 +356,6 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.liberationBns.id]: 0.5,
 
     [FixedStats.resonanceBns.id]: 1.0,
-    maxResCount: 3,
   },
   roccia: {
     ...BaseSheet,
@@ -405,7 +365,6 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.skillBns.id]: 0.5,
 
     [FixedStats.resonanceBns.id]: 1.0,
-    maxResCount: 4,
   },
   rover_spectro: {
     ...BaseSheet,
@@ -415,7 +374,6 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.skillBns.id]: 0.5,
 
     [FixedStats.resonanceBns.id]: 1.0,
-    maxResCount: 3,
   },
   rover_havoc: {
     ...BaseSheet,
@@ -427,7 +385,6 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.liberationBns.id]: 0.5,
 
     [FixedStats.resonanceBns.id]: 1.0,
-    maxResCount: 3,
   },
   rover_electro: {
     ...BaseSheet,
@@ -436,7 +393,6 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.basicBns.id]: 0.2,
     [FixedStats.liberationBns.id]: 0.3,
     [FixedStats.resonanceBns.id]: 1.0,
-    maxResCount: 3,
   },
   rover_aero: {
     ...BaseSheet,
@@ -446,7 +402,6 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.skillBns.id]: 0.5,
 
     [FixedStats.resonanceBns.id]: 1.0,
-    maxResCount: 3,
   },
   sanhua: {
     ...BaseSheet,
@@ -457,7 +412,6 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.liberationBns.id]: 0.5,
 
     [FixedStats.resonanceBns.id]: 0.5,
-    maxResCount: 1,
   },
   shorekeeper: {
     ...BaseSheet,
@@ -469,7 +423,6 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.liberationBns.id]: 1.0,
 
     [FixedStats.resonanceBns.id]: 2.0,
-    maxResCount: 5,
   },
   taoqi: {
     ...BaseSheet,
@@ -484,7 +437,6 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.liberationBns.id]: 1.0,
 
     [FixedStats.resonanceBns.id]: 1.0,
-    maxResCount: 4,
   },
   verina: {
     ...BaseSheet,
@@ -498,7 +450,6 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.liberationBns.id]: 0.3,
 
     [FixedStats.resonanceBns.id]: 2.0,
-    maxResCount: 5,
   },
   xiangliyao: {
     //큐브남
@@ -510,7 +461,6 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.liberationBns.id]: 1.1,
 
     [FixedStats.resonanceBns.id]: 1.0,
-    maxResCount: 3,
   },
   yangyang: {
     ...BaseSheet,
@@ -520,7 +470,6 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.liberationBns.id]: 0.5,
 
     [FixedStats.resonanceBns.id]: 1.0,
-    maxResCount: 5,
   },
   yinlin: {
     ...BaseSheet,
@@ -530,7 +479,6 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.liberationBns.id]: 0.5,
 
     [FixedStats.resonanceBns.id]: 1.0,
-    maxResCount: 3,
   },
   youhu: {
     ...BaseSheet,
@@ -542,7 +490,6 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.skillBns.id]: 1.0,
 
     [FixedStats.resonanceBns.id]: 1.5,
-    maxResCount: 5,
   },
   yuanwu: {
     ...BaseSheet,
@@ -552,7 +499,6 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.liberationBns.id]: 0.5,
 
     [FixedStats.resonanceBns.id]: 1.0,
-    maxResCount: 5,
   },
   zani: {
     ...BaseSheet,
@@ -563,7 +509,6 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.liberationBns.id]: 0.2,
 
     [FixedStats.resonanceBns.id]: 1.0,
-    maxResCount: 4,
   },
   zhezhi: {
     ...BaseSheet, //ㅈㅈ
@@ -574,7 +519,6 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.liberationBns.id]: 0,
 
     [FixedStats.resonanceBns.id]: 1.0,
-    maxResCount: 4,
   },
   cartethyia: {
     ...BaseSheet,
@@ -586,7 +530,6 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.liberationBns.id]: 0.5,
 
     [FixedStats.resonanceBns.id]: 1.0,
-    maxResCount: 3,
   },
   lupa: {
     ...BaseSheet,
@@ -598,7 +541,6 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.liberationBns.id]: 1.1,
 
     [FixedStats.resonanceBns.id]: 1.0,
-    maxResCount: 3,
   },
   phrolova: {
     ...BaseSheet,
@@ -609,7 +551,6 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.liberationBns.id]: 0.5,
 
     [FixedStats.resonanceBns.id]: 0,
-    maxResCount: 0,
   },
   augusta: {
     ...BaseSheet,
@@ -618,7 +559,6 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.heavyBns.id]: 1.5,
 
     [FixedStats.resonanceBns.id]: 1.0,
-    maxResCount: 4,
   },
   iuno: {
     ...BaseSheet,
@@ -628,7 +568,6 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.liberationBns.id]: 1.2,
 
     [FixedStats.resonanceBns.id]: 1.2,
-    maxResCount: 4,
   },
   galbrena: {
     ...BaseSheet,
@@ -637,7 +576,6 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.heavyBns.id]: 1.0,
 
     [FixedStats.resonanceBns.id]: 1.0,
-    maxResCount: 3,
   },
   qiuyuan: {
     ...BaseSheet,
@@ -646,7 +584,6 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.heavyBns.id]: 1,
 
     [FixedStats.resonanceBns.id]: 1,
-    maxResCount: 4,
   },
 } as const;
 
@@ -674,7 +611,6 @@ export function getCharacterScore(
 
       if (cost3MainOptionResCount >= 1) {
         result[FixedStats.resonanceBns.id] = 1;
-        result["maxResCount"] = 2;
         result["scoreComp"] = -30;
       }
       break;
@@ -691,7 +627,6 @@ export function getCharacterScore(
         if (weaponId === "sword004") {
           // 브랜트 전무
           result[FixedStats.resonanceBns.id] = 1;
-          result["maxResCount"] = 3;
         }
         result["scoreComp"] = -24;
       }
@@ -703,35 +638,6 @@ export function getCharacterScore(
       //유노 1돌+
       if (constell >= 1) {
         result[FixedStats.resonanceBns.id] = 1;
-        result["maxResCount"] = 2;
-      }
-      break;
-    }
-    case "encore": {
-      //앙코 2돌+
-      if (constell >= 2) {
-        result["maxResCount"] = 1;
-      }
-      break;
-    }
-    case "zhezhi": {
-      //절지 1돌+
-      if (constell >= 1) {
-        result["maxResCount"] = 3;
-      }
-      break;
-    }
-    case "yinlin": {
-      //음림 2돌+
-      if (constell >= 2) {
-        result["maxResCount"] = 3;
-      }
-      break;
-    }
-    case "calcharo": {
-      //카카루 1돌+
-      if (constell >= 2) {
-        result["maxResCount"] = 2;
       }
       break;
     }
