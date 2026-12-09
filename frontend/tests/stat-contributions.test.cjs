@@ -102,8 +102,8 @@ test('empty builds retain only character base and node values without unset opti
   assert.ok(originalGauges.every(s => ['base', 'nodes'].includes(s.kind) && s.value > 0));
   close(contributions.find(s => s.kind === 'base' && s.statId === 'critRate').value, 5);
   close(contributions.find(s => s.kind === 'nodes' && s.statId === 'critRate').value, 8);
-  close(stats.resonanceBns, characterStat.aemeath.ResonanceBns);
-  close(stats.critRate, characterStat.aemeath.CritRate);
+  close(stats.resonanceBns, characterStat.aemeath.resonanceBns);
+  close(stats.critRate, characterStat.aemeath.critRate);
 });
 
 test('ATK, HP and DEF sources convert percentages against the correct base and include rounding', () => {

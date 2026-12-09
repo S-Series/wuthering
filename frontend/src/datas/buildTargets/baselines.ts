@@ -1,5 +1,5 @@
 import { arcaBuildTargetBaselines } from './arca';
-import type { CharacterId } from '../characterStats';
+import type { CharacterId } from '../ids';
 import type { BuildTargetBaseline } from './types';
 
 // User-provided targets are kept separate; a future Arca entry takes precedence.

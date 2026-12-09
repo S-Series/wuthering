@@ -1,5 +1,5 @@
 import { characterIds } from "@/datas/characters";
-import type { CharacterId } from "@/datas/characterStats";
+import type { CharacterId } from "@/datas/ids";
 
 // Retain the original key to migrate favorites created before cloud support.
 export const CHARACTER_FAVORITES_STORAGE_KEY = "wuthering.characters.favorites";

@@ -1,53 +1,23 @@
-import type { LangType } from "@/stores/appStore";
+import type { LangType, LocaleText } from "@/stores/appStore";
 import { FixedStats, type StatId } from "./stats";
 import { harmony, type HarmonyId } from "./harmonies";
-import type { CharacterId } from "./characterStats";
+import type { CharacterId } from "./ids";
 import { character } from "./characters";
-
-export interface EchoRuntime {
-  echoId: string;
-  harmony: string;
-  cost: number;
-  mainStat: string;
-  subgetStats: () => [string, number][];
-  score: number[];
-}
-
-export function createEmptyEcho(cost = 1): EchoRuntime {
-  return {
-    echoId: "default",
-    harmony: "default",
-    cost: cost,
-    mainStat: FixedStats.dummy.id,
-    subgetStats: () => [
-      ["dummy", -1],
-      ["dummy", -1],
-      ["dummy", -1],
-      ["dummy", -1],
-      ["dummy", -1],
-    ],
-    score: [0.0, 0.0],
-  };
-}
 
 export interface EchoStat {
   statId: StatId;
   value: number;
 }
 
-export interface EchoData {
+export interface EchoData extends LocaleText {
   id: string;
-  en: string;
-  kr: string;
-  jp: string;
-  zh: string;
   type: HarmonyId[];
   getStats: (characterId: CharacterId) => EchoStat[];
 }
 
 export type EchoCostKey = "Cost1" | "Cost3" | "Cost4"
 
-export const echoDict: Record<EchoCostKey, Record<string, Omit<EchoData, "id">>> = {
+export const echoDict = {
   /*
     asdf: {
       en: "",
@@ -1695,9 +1665,41 @@ export const echoDict: Record<EchoCostKey, Record<string, Omit<EchoData, "id">>>
       getStats: (_) => [],
     },
   },
-};
+} satisfies Record<EchoCostKey, Record<string, Omit<EchoData, "id">>>;
 
-export type EchoId = keyof (typeof echoDict)[keyof typeof echoDict];
+export type EchoId = { [K in EchoCostKey]: keyof (typeof echoDict)[K] }[EchoCostKey];
+
+export type EchoCost = 1 | 3 | 4;
+export type EchoEntry = Omit<EchoData, "id"> & { id: EchoId; cost: EchoCost };
+
+const ECHO_COST_KEYS: readonly (readonly [EchoCostKey, EchoCost])[] = [
+  ["Cost4", 4],
+  ["Cost3", 3],
+  ["Cost1", 1],
+];
+
+/** Flat id -> echo index built once from echoDict (echo ids are unique across costs). */
+export const echoById = {} as Record<EchoId, EchoEntry>;
+
+for (const [costKey, cost] of ECHO_COST_KEYS) {
+  const echoes: Record<string, Omit<EchoData, "id">> = echoDict[costKey];
+  for (const [echoId, data] of Object.entries(echoes)) {
+    const id = echoId as EchoId;
+    echoById[id] = { ...data, id, cost };
+  }
+}
+
+export function getEcho(id: string | null | undefined): EchoEntry | null {
+  return id && Object.hasOwn(echoById, id) ? echoById[id as EchoId] : null;
+}
+
+export function getEchoCost(id: string | null | undefined): EchoCost | null {
+  return getEcho(id)?.cost ?? null;
+}
+
+export function isEchoOfCost(id: string | null | undefined, cost: number): boolean {
+  return getEchoCost(id) === cost;
+}
 
 export const ECHO_CANDIDATES: Record<LangType, { echoId: EchoId; text: string }[]> =
   {
@@ -1716,11 +1718,4 @@ for (const cost of Object.values(echoDict)) {
     ECHO_CANDIDATES.jp.push({ echoId: id, text: data.jp });
     ECHO_CANDIDATES.zh.push({ echoId: id, text: data.zh });
   }
-}
-
-export function getEchoCostKey(cost: number): EchoCostKey | null {
-  if (cost === 1) return "Cost1";
-  if (cost === 3) return "Cost3";
-  if (cost === 4) return "Cost4";
-  return null;
 }

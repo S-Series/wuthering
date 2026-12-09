@@ -1,5 +1,5 @@
 import type { PartyNameKey } from "@/locales/locale.schema";
-import type { CharacterId } from "./characterStats";
+import type { CharacterId } from "./ids";
 
 export type PartyCharacterId = CharacterId;
 

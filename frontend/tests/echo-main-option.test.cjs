@@ -15,7 +15,7 @@ function load(relative) {
     compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022 },
   }).outputText;
   vm.runInNewContext(code, { exports: result, require: id => {
-    if (id === '@/datas/echos') return { echoDict: {} };
+    if (id === '@/datas/echos') return { echoDict: {}, getEcho: () => null, getEchoCost: () => null, isEchoOfCost: () => false };
     if (id === 'react/jsx-runtime') return {};
     const target = id.startsWith('@/') ? id.slice(2) : path.join(path.dirname(relative), id);
     for (const ext of ['.ts', '.tsx']) if (fs.existsSync(path.join(root, target + ext))) return load(target + ext);
@@ -23,7 +23,7 @@ function load(relative) {
   } });
   return result;
 }
-const { characterMeta } = load('datas/characters.meta.ts');
+const { characterMeta, getCharacterMeta } = load('datas/characters.meta.ts');
 const { FixedStats } = load('datas/stats.ts');
 const { isValidEchoMainOption, countInvalidEquippedMainOptions } = load('runtime/echoMainOption.helpers.ts');
 const { getStatOptionBase, getSubStatOptions } = load('components/features/Card/Echo/echoOptions.helpers.tsx');
@@ -67,6 +67,35 @@ test('all characters use the same accepted main stats in dropdowns and scoring',
       }
     }
   }
+});
+test('Cartethyia accepts cost-3 HP% and Aero mains only from Chain 3', () => {
+  const { calcAllEchoScore } = load('runtime/characterData.helpers.ts');
+  const tier = (constell, statId) => getStatOptionBase('kr', 'cartethyia', 3, constell).find(o => o.value === statId).relevanceTier;
+  const scoreOf = (constell, statId) => calcAllEchoScore({ characterId: 'cartethyia', weaponId: null, constell: [constell, 1],
+    echoData: Array.from({ length: 10 }, () => echo(3, statId)), echoDataIndex: [0, 1, 2, 3, 4] })[0][1];
+  for (const constell of [0, 2]) {
+    const meta = getCharacterMeta('cartethyia', constell);
+    for (const statId of ['hpPct', 'aeroBns', 'atkPct']) {
+      assert.equal(isValidEchoMainOption(meta, 3, statId), false, constell + '/' + statId);
+      assert.equal(tier(constell, statId), 'invalid', constell + '/' + statId);
+    }
+  }
+  for (const constell of [3, 6]) {
+    const validMeta = getCharacterMeta('cartethyia', constell);
+    for (const statId of ['hpPct', 'aeroBns']) {
+      assert.equal(isValidEchoMainOption(validMeta, 3, statId), true, constell + '/' + statId);
+      assert.equal(tier(constell, statId), 'valid', constell + '/' + statId);
+      assert.equal(scoreOf(constell, statId) - scoreOf(2, statId), 10, constell + '/' + statId);
+    }
+    assert.equal(isValidEchoMainOption(validMeta, 3, 'atkPct'), false, constell + '/atkPct');
+    assert.equal(tier(constell, 'atkPct'), 'invalid', constell + '/atkPct');
+    assert.equal(scoreOf(constell, 'atkPct'), scoreOf(0, 'atkPct'), constell + '/atkPct');
+  }
+  for (const statId of ['hpPct', 'aeroBns']) assert.equal(scoreOf(2, statId), scoreOf(0, statId), statId);
+  const meta = getCharacterMeta('cartethyia', 6);
+  assert.deepEqual(Array.from(characterMeta.cartethyia.cost3MainStats), []);
+  assert.equal(isValidEchoMainOption(meta, 4, 'critRate'), true);
+  assert.equal(isValidEchoMainOption(meta, 1, 'hpPct'), true);
 });
 test('invalid count follows equipped order and ignores spare echoes', () => {
   const echoes = [echo(4, 'critRate'), echo(3, 'electroBns'), echo(3, 'fusionBns'), echo(1, 'atkPct'), echo(1, 'hpPct'), echo(3, 'atkPct')];

@@ -1,7 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
 import { characterIds } from "@/datas/characters";
-import { type CharacterId } from "@/datas/characterStats";
+import type { CharacterId } from "@/datas/ids";
 import { type CharacterData, type CharacterStat, type ScoreList } from "@/types/character.type";
 import { createDefaultCharacterData } from "@/runtime/characterDefaults";
 import { resolveCharacterWeaponId } from "@/datas/characterWeapons";

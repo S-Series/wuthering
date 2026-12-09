@@ -1,4 +1,5 @@
-﻿import type { CharacterId } from "./characterStats";
+﻿import type { LocaleText } from "@/stores/appStore";
+import type { CharacterId, KeyedRecord } from "./ids";
 
 export const WeaponTypes = [
   "sword",
@@ -22,12 +23,8 @@ export type ElementType = (typeof ElementTypes)[number];
 export const AttackTypes = ["basic", "heavy", "skill", "liberation", "heal"] as const;
 export type AttackType = (typeof AttackTypes)[number];
 
-export interface Character {
+export interface Character extends LocaleText {
   id: CharacterId;
-  en: string;
-  kr: string;
-  jp: string;
-  zh: string;
   hasSkin: boolean;
   weapon: WeaponType;
   element: ElementType;
@@ -974,7 +971,7 @@ export const character: Record<CharacterId, Character> = {
     isElite: true,
     region: "Huanglong",
   },
-};
+} satisfies KeyedRecord<CharacterId, Character>;
 
 export const characterList = Object.values(character);
 export const characterIds = characterList.map((item) => item.id);

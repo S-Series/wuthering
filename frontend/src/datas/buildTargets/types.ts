@@ -1,3 +1,4 @@
+import type { EchoId } from '../echos';
 import type { HarmonyId } from '../harmonies';
 import type { StatId } from '../stats';
 import type { WeaponId } from '../weapon';
@@ -18,7 +19,7 @@ export type BuildTargetVariant = {
   baseline: TargetStats;
   mainText: string;
   subText: string;
-  mainEchoId?: string;
+  mainEchoId?: EchoId;
   weaponId?: WeaponId;
   setRules?: { id: HarmonyId; count: number }[][];
 };

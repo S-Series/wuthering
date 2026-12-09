@@ -1,5 +1,6 @@
 import { type ElementType, type AttackType } from "@/datas/characters";
-import type { CharacterId, CharacterStat } from "@/datas/characterStats";
+import type { CharacterStat } from "@/datas/characterStats";
+import type { CharacterId } from "@/datas/ids";
 import type { Weapon } from "@/datas/weapon";
 import type { WeaponStat } from "@/datas/weaponStats";
 import { type EchoRuntime, createEmptyEchoRuntime } from "@/runtime/echo.runtime";

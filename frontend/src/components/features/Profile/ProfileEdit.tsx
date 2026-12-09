@@ -7,7 +7,7 @@ import { useStyleStore } from "@/stores/styleStore";
 import { characterList } from "@/datas/characters";
 
 import type { GameServer } from "@/firebase/user";
-import type { CharacterId } from "@/datas/characterStats";
+import type { CharacterId } from "@/datas/ids";
 
 import "./ProfileEdit.css";
 import type { GameProfile } from "@/firebase/firebase";

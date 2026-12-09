@@ -106,8 +106,7 @@ test('invalid saved weapons use the first recommendation and broken recommendati
   characterGuideData.aemeath.guideWeapons[0] = 'sword999';
   assert.throws(() => getDefaultCharacterWeaponId('aemeath'), /Invalid first recommended weapon/);
   characterGuideData.aemeath.guideWeapons[0] = 'sword009';
-  weaponStat.sword009.value = [];
-  weaponStat.sword009.statType = [];
+  weaponStat.sword009.subStats = [];
   assert.throws(() => getDefaultCharacterWeaponId('aemeath'), /Invalid first recommended weapon/);
 });
 

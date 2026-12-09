@@ -1,12 +1,12 @@
 import { character } from "@/datas/characters";
 import { getCharacterMeta } from "@/datas/characters.meta";
 import { characterConstellStats, type CharacterConstell } from "@/datas/characterConstellStats";
-import type { CharacterId } from "@/datas/characterStats";
-import { echoDict } from "@/datas/echos";
+import type { CharacterId } from "@/datas/ids";
+import { getEcho } from "@/datas/echos";
 import { harmony } from "@/datas/harmonies";
 import { FixedStats, type StatId } from "@/datas/stats";
 import { weaponDict } from "@/datas/weapon";
-import { weaponStat } from "@/datas/weaponStats";
+import { getWeaponEffectStat, getWeaponPrimaryStat, weaponStat } from "@/datas/weaponStats";
 import { locale } from "@/locales/locale";
 import type { LangType } from "@/stores/appStore";
 import type { CritRateBudget } from "@/runtime/critRateScore.helpers";
@@ -79,15 +79,17 @@ export function gameTooltip(kind: string, id: string, context: TooltipContext): 
   }
   if (kind === "weapon" && valid(weaponDict, id)) {
     const stats = weaponStat[id];
+    const primary = getWeaponPrimaryStat(stats);
+    const effect = getWeaponEffectStat(stats);
     const r = id === context.weaponId ? Math.max(1, refinement) : 1;
     return { title: weaponDict[id][lang], description: tr(lang, "최대 레벨 기준으로 사이트 계산에 반영하는 옵션입니다.", "Options included in this site's calculations at maximum level.", "最大レベルでサイトの計算に反映する効果です。", "按满级展示本站计算中计入的属性。"), lines: [
       `${FixedStats.atk[lang]} ${stats.atk}`,
-      ...values([{ statId: stats.statType[0], value: stats.value[0] }]),
-      ...values([{ statId: stats.statType[1], value: stats.value[1] * (1 + (r - 1) * 0.25) }]).map(s => `R${r} · ${s}`),
+      ...values([primary]),
+      ...values(effect ? [{ statId: effect.statId, value: effect.value * (1 + (r - 1) * 0.25) }] : []).map(s => `R${r} · ${s}`),
     ] };
   }
   if (kind === "echo") {
-    const item = Object.values(echoDict).map(cost => valid(cost, id) ? cost[id] : undefined).find(Boolean);
+    const item = getEcho(id);
     if (!item) return null;
     return { title: item[lang], description: tr(lang, "메인 슬롯에 장착했을 때 계산에 반영하는 효과입니다.", "Effects included in the calculation when equipped in the main slot.", "メインスロット装備時に計算へ反映する効果です。", "装备在主声骸位置时计入的效果。"), lines: values(item.getStats(characterId)) };
   }

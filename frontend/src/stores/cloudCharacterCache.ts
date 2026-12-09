@@ -1,4 +1,4 @@
-import type { CharacterId } from "@/datas/characterStats";
+import type { CharacterId } from "@/datas/ids";
 import type { CharacterDataSnapshot } from "@/stores/characterDataStorage";
 
 export type CloudCharacterDataCache = {

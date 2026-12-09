@@ -1,6 +1,6 @@
 ﻿import type { EchoId } from "./echos";
 import { weapon, type WeaponId } from "./weapon";
-import type { CharacterId } from "./characterStats";
+import type { CharacterId } from "./ids";
 
 export type SkillType =
   | "basic"

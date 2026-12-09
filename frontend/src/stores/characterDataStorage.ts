@@ -1,4 +1,4 @@
-import type { CharacterId } from "@/datas/characterStats";
+import type { CharacterId } from "@/datas/ids";
 import type { CharacterData } from "@/types/character.type";
 
 export const CHARACTER_DATA_STORAGE_KEY = "wm-character-data";

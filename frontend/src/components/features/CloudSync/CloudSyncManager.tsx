@@ -8,7 +8,7 @@ import {
 import { useElevatedOverlay } from "@/contexts/useElevatedOverlay";
 import { useOverlay } from "@/contexts/PopupContext";
 import { character, characterIds } from "@/datas/characters";
-import type { CharacterId } from "@/datas/characterStats";
+import type { CharacterId } from "@/datas/ids";
 import { weaponDict } from "@/datas/weapon";
 import { locale } from "@/locales/locale";
 import { calcAllEchoScore, calcFinalScore, calcFinalStat } from "@/runtime/characterData.helpers";

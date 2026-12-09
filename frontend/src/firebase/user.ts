@@ -1,7 +1,8 @@
 import { doc, getDoc, setDoc } from "firebase/firestore";
 import { updateProfile } from "firebase/auth";
 import { requireAuth, requireDb } from "./firebase";
-import { characterStat, type CharacterId } from "@/datas/characterStats";
+import { characterStat } from "@/datas/characterStats";
+import type { CharacterId } from "@/datas/ids";
 import { type GameProfile } from "@/firebase/firebase"
 
 const GAME_SERVERS = ["Asia", "Europe", "America", "HMT (HK, MO, TW)", "Sea"] as const;

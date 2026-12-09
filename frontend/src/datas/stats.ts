@@ -1,11 +1,8 @@
+import type { LocaleText } from "@/stores/appStore";
 import type { AttackType, ElementType } from "./characters";
 
-export interface Stat {
+export interface Stat extends LocaleText {
   id: string,
-  en: string,
-  kr: string,
-  jp: string,
-  zh: string,
   ValueMain: number[],
   ValueSub: number[],
 }
