@@ -45,7 +45,7 @@ function build(id, variant = getBuildTargetProfile(id).variants[0]) {
     const dict = echoDict['Cost'+cost];
     echo.echoId = Object.keys(dict).find(id => dict[id].type.includes(echo.setId)) ?? Object.keys(dict)[0];
     if (index===0 && variant.mainEchoId) echo.echoId = variant.mainEchoId;
-    const preferred4 = weaponStat[data.weaponId].statType[0] === 'critRate' ? 'critDmg' : 'critRate';
+    const preferred4 = weaponStat[data.weaponId].subStats[0].statId === 'critRate' ? 'critDmg' : 'critRate';
     const statId = cost===4 ? (variant.main4Exact?.[position4++] ?? (variant.main4.includes(preferred4) ? preferred4 : variant.main4[0]))
       : cost===3 ? (variant.main3 ?? variant.main3Options?.[0])[position3++]
       : variant.main1 ?? (profile.primary+'Pct');

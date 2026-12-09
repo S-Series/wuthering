@@ -30,12 +30,12 @@ const context = { lang: 'kr', characterId: 'aemeath', chain: 0, refinement: 5, w
 
 test('only the equipped weapon uses the current refinement; recommendations start at R1', () => {
   const selected = gameTooltip('weapon', 'sword004', context);
-  assert.ok(selected.lines.includes(`R5 · 크리티컬 +${weaponStat.sword004.value[1] * 2}%`));
+  assert.ok(selected.lines.includes(`R5 · 크리티컬 +${weaponStat.sword004.subStats[1].value * 2}%`));
   const other = gameTooltip('weapon', 'sword001', context);
   assert.ok(other.lines.some(line => line.startsWith('R1 · ')));
   assert.equal(other.lines.some(line => line.startsWith('R5')), false);
   const preview = gameTooltip('refinement', '2', context);
-  assert.ok(preview.lines.includes(`R2 · 크리티컬 +${weaponStat.sword004.value[1] * 1.25}%`));
+  assert.ok(preview.lines.includes(`R2 · 크리티컬 +${weaponStat.sword004.subStats[1].value * 1.25}%`));
   assert.equal(gameTooltip('refinement', '6', context), null);
 });
 

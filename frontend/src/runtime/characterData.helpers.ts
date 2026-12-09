@@ -4,7 +4,7 @@ import type { EchoRuntime, EchoStatOption } from "@/runtime/echo.runtime";
 import { characterStat } from "@/datas/characterStats";
 import type { CharacterId } from "@/datas/ids";
 import { getCharacterConstellStatBonuses } from "@/datas/characterConstellStats";
-import { weaponStat } from "@/datas/weaponStats";
+import { getWeaponEffectStat, getWeaponPrimaryStat, weaponStat } from "@/datas/weaponStats";
 import { weaponDict, type WeaponId } from "@/datas/weapon";
 import { FixedStats, type StatId } from "@/datas/stats";
 import { getEcho, isEchoOfCost, type EchoData, type EchoId } from "@/datas/echos";
@@ -278,10 +278,14 @@ export const calcCharacterStatDetails = (
   //* Weapon
   const weaponName = data.weaponId ? weaponDict[data.weaponId] : undefined;
   const weaponRank = Math.max(1, data.constell[1]);
-  add(W_baseStat.statType[0], W_baseStat.value[0], { kind: "weaponPrimary", name: weaponName });
-  // Each refinement above R1 adds 25% of the base passive value.
-  const weaponEffectValue = W_baseStat.value[1] * (1 + (weaponRank - 1) * 0.25);
-  add(W_baseStat.statType[1], weaponEffectValue, { kind: "weaponEffect", name: weaponName, level: weaponRank });
+  const weaponPrimary = getWeaponPrimaryStat(W_baseStat);
+  add(weaponPrimary.statId, weaponPrimary.value, { kind: "weaponPrimary", name: weaponName });
+  const weaponEffect = getWeaponEffectStat(W_baseStat);
+  if (weaponEffect) {
+    // Each refinement above R1 adds 25% of the base passive value.
+    const weaponEffectValue = weaponEffect.value * (1 + (weaponRank - 1) * 0.25);
+    add(weaponEffect.statId, weaponEffectValue, { kind: "weaponEffect", name: weaponName, level: weaponRank });
+  }
 
   //* Equipped echoes
   for (let i = 0; i < EQUIPPED_ECHO_COUNT; i++) {

@@ -30,7 +30,7 @@ import { character } from "@/datas/characters"
 import { type Character } from "@/datas/characters"
 import type { CharacterId } from "@/datas/ids";
 import { weaponDict } from "@/datas/weapon";
-import { weaponStat } from "@/datas/weaponStats";
+import { getWeaponPrimaryStat, weaponStat } from "@/datas/weaponStats";
 import { harmony, type HarmonyId } from "@/datas/harmonies";
 import {
   CONSTELL_BUTTON_POSITIONS,
@@ -240,6 +240,7 @@ export default function Card() {
 
     return { ...base, ...stat }
   }, [characterData.weaponId])
+  const weaponPrimaryStat = weaponData ? getWeaponPrimaryStat(weaponData) : null;
 
   //* == Image ================================================//
   const namecardImage = useImgStore((s) => s.namecardImage);
@@ -629,14 +630,14 @@ export default function Card() {
                 <img
                   className="weapon-stat-icon sub"
                   alt="stat icon"
-                  src={`/ico/stats/${weaponData?.statType[0]}.webp`}
+                  src={`/ico/stats/${weaponPrimaryStat?.statId}.webp`}
                   onError={(e) => {
                     e.currentTarget.dataset.fallback = "true";
                     e.currentTarget.src = "/default.webp";
                   }}
                 />
                 <span className="weapon-stat num-font sub">
-                  {`${weaponData?.value[0].toFixed(1) || "- - -"}`}
+                  {`${weaponPrimaryStat?.value.toFixed(1) || "- - -"}`}
                   <em>%</em>
                 </span>
               </div>
