@@ -1699,6 +1699,38 @@ export const echoDict = {
 
 export type EchoId = { [K in EchoCostKey]: keyof (typeof echoDict)[K] }[EchoCostKey];
 
+export type EchoCost = 1 | 3 | 4;
+export type EchoEntry = Omit<EchoData, "id"> & { id: EchoId; cost: EchoCost };
+
+const ECHO_COST_KEYS: readonly (readonly [EchoCostKey, EchoCost])[] = [
+  ["Cost4", 4],
+  ["Cost3", 3],
+  ["Cost1", 1],
+];
+
+/** Flat id -> echo index built once from echoDict (echo ids are unique across costs). */
+export const echoById = {} as Record<EchoId, EchoEntry>;
+
+for (const [costKey, cost] of ECHO_COST_KEYS) {
+  const echoes: Record<string, Omit<EchoData, "id">> = echoDict[costKey];
+  for (const [echoId, data] of Object.entries(echoes)) {
+    const id = echoId as EchoId;
+    echoById[id] = { ...data, id, cost };
+  }
+}
+
+export function getEcho(id: string | null | undefined): EchoEntry | null {
+  return id && Object.hasOwn(echoById, id) ? echoById[id as EchoId] : null;
+}
+
+export function getEchoCost(id: string | null | undefined): EchoCost | null {
+  return getEcho(id)?.cost ?? null;
+}
+
+export function isEchoOfCost(id: string | null | undefined, cost: number): boolean {
+  return getEchoCost(id) === cost;
+}
+
 export const ECHO_CANDIDATES: Record<LangType, { echoId: EchoId; text: string }[]> =
   {
     kr: [],

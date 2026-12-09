@@ -6,7 +6,7 @@ import { characterGuideData } from "@/datas/characters.guide";
 import { getRecommendedParties } from "@/datas/characters.parties";
 import { getCharacterMeta } from "@/datas/characters.meta";
 import { character } from "@/datas/characters";
-import { echoDict, type EchoData } from "@/datas/echos";
+import { getEcho, type EchoData } from "@/datas/echos";
 import { harmony } from "@/datas/harmonies";
 import { FixedStats, type StatId } from "@/datas/stats";
 import { weaponDict } from "@/datas/weapon";
@@ -20,11 +20,7 @@ type Props = {
 };
 
 function getEchoData(echoId: string): Omit<EchoData, "id"> | null {
-  for (const echoes of Object.values<Record<string, Omit<EchoData, "id">>>(echoDict)) {
-    if (echoId in echoes) return echoes[echoId];
-  }
-
-  return null;
+  return getEcho(echoId);
 }
 
 function getStatLabel(statId: StatId, lang: LangType) {

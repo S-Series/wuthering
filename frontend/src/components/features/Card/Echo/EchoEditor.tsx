@@ -10,7 +10,7 @@ import { useStyleStore } from "@/stores/styleStore"
 import { useCharacter } from "@/stores/characterDataStore"
 
 import { FixedStats } from "@/datas/stats";
-import { echoDict, type EchoData } from "@/datas/echos";
+import { getEcho, isEchoOfCost, type EchoData } from "@/datas/echos";
 
 import type { EchoEditorProps, SelectOption, SelectOriginalOption, SelectOptionWithImage, SelectOptionStatOriginal, Cost, SelectOpt } from "./echoOptions.types";
 import { formatOptionWithImage, formatOptionWithImage_Smaller, getStatDropStyleOptionWide, getStatDropStyleLarge, HARMONY_OPTIONS_BASE, getEchoOptionBase, getStatOptionBase, getSubStatOptions } from "./echoOptions.helpers";
@@ -105,17 +105,8 @@ export default function EchoEditor({ index = 0 }: EchoEditorProps) {
   }, [echoData]);
 
   const selectedEchoDictionaryData = useMemo<EchoData | null>(() => {
-    const costKey = `Cost${selectedCost}` as const;
-    const found = Object.entries(echoDict[costKey]).find(
-      ([echoId]) => echoId === (selectedEchoData?.echoId ?? "")
-    );
-    if (!found) return null;
-
-    const [echoId, data] = found;
-    return {
-      id: echoId,
-      ...data,
-    };
+    const echoId = selectedEchoData?.echoId;
+    return isEchoOfCost(echoId, selectedCost) ? getEcho(echoId) : null;
   }, [selectedCost, selectedEchoData]);
 
   const STAT_DROP_STYLE_OPTION_WIDE = useMemo<StylesConfig<DropStyleOption, false>>(() =>

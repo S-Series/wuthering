@@ -13,7 +13,7 @@ import {
   arrayMove,
 } from "@dnd-kit/sortable";
 
-import { echoDict, type EchoId } from "@/datas/echos";
+import { getEcho, isEchoOfCost, type EchoId } from "@/datas/echos";
 import { FixedStats, type StatId } from "@/datas/stats";
 import { useAppStore, type LangType } from "@/stores/appStore";
 
@@ -199,16 +199,8 @@ export default function EchoOcrResultEditor({
   // ==============================================================
 
   const tempEchoData = useMemo(() => {
-    const tempData = Object.entries(echoDict[`Cost${tempEcho?.cost ?? 4}`]).find(
-      ([echoId]) => echoId === (tempEcho?.echoId ?? "")
-    );
-    if (!tempData) return null;
-
-    const [echoId, data] = tempData;
-    return {
-      id: echoId,
-      ...data,
-    }
+    const echoId = tempEcho?.echoId;
+    return isEchoOfCost(echoId, tempEcho?.cost ?? 4) ? getEcho(echoId) : null;
   }, [tempEcho.cost, tempEcho.echoId])
 
   const COST_DROP_OPTION: SelectOption<Cost>[] = [

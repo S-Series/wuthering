@@ -1,6 +1,6 @@
 import { fuzzy } from "fast-fuzzy";
 import { FixedStats, type StatId } from "@/datas/stats";
-import { ECHO_CANDIDATES, echoDict, type EchoId } from "@/datas/echos";
+import { ECHO_CANDIDATES, getEcho, getEchoCost, isEchoOfCost, type EchoId } from "@/datas/echos";
 import { harmony, type HarmonyId } from "@/datas/harmonies";
 import type { LangType } from "@/stores/appStore";
 
@@ -70,16 +70,15 @@ export function parseVisionResponse(vision: VisionResponse, lang: LangType) {
   const best = echoes[0];
   let echoId: EchoId | null = name && best?.score >= 0.82
     && best.score - (echoes[1]?.score ?? 0) >= 0.06 ? best.echoId : null;
-  const costDict = echoDict[`Cost${cost}`];
-  if (costText && echoId && !Object.hasOwn(costDict, echoId)) echoId = null;
+  if (costText && echoId && !isEchoOfCost(echoId, cost)) echoId = null;
   let resolvedCost = cost;
   if (!costText && echoId) {
-    resolvedCost = Object.hasOwn(echoDict.Cost1, echoId) ? 1 : Object.hasOwn(echoDict.Cost3, echoId) ? 3 : 4;
+    resolvedCost = getEchoCost(echoId) ?? 4;
   }
   const set = vision.harmony;
   let setId: HarmonyId | null = set && set.similarity >= 0.80 && Object.hasOwn(harmony, set.setId)
     ? set.setId as HarmonyId : null;
-  const echo = Object.entries(echoDict[`Cost${resolvedCost}`]).find(([id]) => id === echoId)?.[1];
+  const echo = isEchoOfCost(echoId, resolvedCost) ? getEcho(echoId) : undefined;
   if (echo && setId && !(echo.type as readonly string[]).includes(setId)) setId = null;
   const echoStats: [StatId, number][] = Array.from({ length: 7 }, (_, index) => {
     const row = vision.rows.find(item => item.index === index);

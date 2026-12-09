@@ -6,7 +6,7 @@ import { getCharacterConstellStatBonuses } from "@/datas/characterConstellStats"
 import { weaponStat } from "@/datas/weaponStats";
 import { weaponDict, type WeaponId } from "@/datas/weapon";
 import { FixedStats, type StatId } from "@/datas/stats";
-import { echoDict, getEchoCostKey, type EchoCostKey, type EchoData, type EchoId } from "@/datas/echos";
+import { getEcho, isEchoOfCost, type EchoData, type EchoId } from "@/datas/echos";
 import { harmony, type HarmonyId } from "@/datas/harmonies";
 import { characterScoreSheet, getCharacterScore, type CharacterScore } from "@/datas/characterScoreSheet";
 import { characterMeta, getCharacterMeta, type CharacterMeta } from "@/datas/characters.meta";
@@ -300,10 +300,8 @@ export const calcCharacterStatDetails = (
 
   //* Main echo skill bonus
   const mainSlot = characterEchoData[echoIdx[0]];
-  const costKey: EchoCostKey | null = mainSlot.echoId ? getEchoCostKey(mainSlot.cost) : null;
-  const costEchoes: Record<string, Omit<EchoData, "id">> | null = costKey ? echoDict[costKey] : null;
   const mainEcho: Omit<EchoData, "id"> | null =
-    costEchoes && mainSlot.echoId ? costEchoes[mainSlot.echoId] : null;
+    isEchoOfCost(mainSlot.echoId, mainSlot.cost) ? getEcho(mainSlot.echoId) : null;
 
   if (mainEcho) {
     for (const stat of mainEcho.getStats(id)) {

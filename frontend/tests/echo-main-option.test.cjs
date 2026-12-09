@@ -15,7 +15,7 @@ function load(relative) {
     compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022 },
   }).outputText;
   vm.runInNewContext(code, { exports: result, require: id => {
-    if (id === '@/datas/echos') return { echoDict: {} };
+    if (id === '@/datas/echos') return { echoDict: {}, getEcho: () => null, getEchoCost: () => null, isEchoOfCost: () => false };
     if (id === 'react/jsx-runtime') return {};
     const target = id.startsWith('@/') ? id.slice(2) : path.join(path.dirname(relative), id);
     for (const ext of ['.ts', '.tsx']) if (fs.existsSync(path.join(root, target + ext))) return load(target + ext);

@@ -1,6 +1,6 @@
 import { fuzzy } from "fast-fuzzy";
 
-import { ECHO_CANDIDATES, echoDict, type EchoId } from "@/datas/echos";
+import { ECHO_CANDIDATES, getEcho, getEchoCost, isEchoOfCost, type EchoId } from "@/datas/echos";
 import { harmony, type HarmonyId } from "@/datas/harmonies";
 import { FixedStats, type StatId } from "@/datas/stats";
 import type { LangType } from "@/stores/appStore";
@@ -15,7 +15,7 @@ function matchEchoName(text: string, lang: LangType, cost: 1 | 3 | 4 | null) {
   const query = normalize(text.replace(/\+\s*\d+\b/g, ""));
   if (!query) return null;
   const candidates = ECHO_CANDIDATES[lang]
-    .filter(candidate => !cost || Object.hasOwn(echoDict[`Cost${cost}`], candidate.echoId))
+    .filter(candidate => !cost || isEchoOfCost(candidate.echoId, cost))
     .map(candidate => ({ ...candidate, score: fuzzy(query, normalize(candidate.text), { useSellers: false }) }))
     .sort((a, b) => b.score - a.score);
   const best = candidates[0];
@@ -65,8 +65,7 @@ export function resolveBatchOcr(regions: OcrRegionResult[], matches: LocalMatche
   const nameCandidates = sources("name").map(item => ({ ...item, echo: matchEchoName(item.region.texts.join(" "), lang, null) }));
   const nameVote = voteOcrCandidates(nameCandidates.map(item => ({ ...item, id: item.echo?.echoId ?? null })));
   const nameEcho = nameCandidates.find(item => item.echo?.echoId === nameVote.selectedStatId)?.echo;
-  const nameCost = nameEcho ? Object.hasOwn(echoDict.Cost1, nameEcho.echoId) ? 1
-    : Object.hasOwn(echoDict.Cost3, nameEcho.echoId) ? 3 : 4 : null;
+  const nameCost = nameEcho ? getEchoCost(nameEcho.echoId) ?? 4 : null;
   const costCheck = resolveEchoCost(recognizedCost, echoStats[0], echoStats[1], nameCost);
   // Keep the editor's required COST type, while exposing unresolved evidence in
   // diagnostics. No echo is selected from this UI default alone.
@@ -79,8 +78,7 @@ export function resolveBatchOcr(regions: OcrRegionResult[], matches: LocalMatche
   const matchedHarmony = matches?.harmony;
   const candidateSet = matchedHarmony && Object.hasOwn(harmony, matchedHarmony.id)
     ? matchedHarmony.id as HarmonyId : null;
-  const echoesForCost = echoDict[`Cost${cost}`] as Partial<Record<EchoId, { type: readonly string[] }>>;
-  const echoData = echoId ? echoesForCost[echoId] : null;
+  const echoData = echoId && isEchoOfCost(echoId, cost) ? getEcho(echoId) : null;
   const setId = candidateSet && (!echoData || (echoData.type as readonly string[]).includes(candidateSet))
     ? candidateSet : null;
   if (costCheck.selected && echoStats[0][1] > 0) {

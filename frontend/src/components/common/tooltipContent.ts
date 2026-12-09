@@ -2,7 +2,7 @@ import { character } from "@/datas/characters";
 import { getCharacterMeta } from "@/datas/characters.meta";
 import { characterConstellStats, type CharacterConstell } from "@/datas/characterConstellStats";
 import type { CharacterId } from "@/datas/characterStats";
-import { echoDict, type EchoData } from "@/datas/echos";
+import { getEcho } from "@/datas/echos";
 import { harmony } from "@/datas/harmonies";
 import { FixedStats, type StatId } from "@/datas/stats";
 import { weaponDict } from "@/datas/weapon";
@@ -87,7 +87,7 @@ export function gameTooltip(kind: string, id: string, context: TooltipContext): 
     ] };
   }
   if (kind === "echo") {
-    const item = Object.values<Record<string, Omit<EchoData, "id">>>(echoDict).map(cost => valid(cost, id) ? cost[id] : undefined).find(Boolean);
+    const item = getEcho(id);
     if (!item) return null;
     return { title: item[lang], description: tr(lang, "메인 슬롯에 장착했을 때 계산에 반영하는 효과입니다.", "Effects included in the calculation when equipped in the main slot.", "メインスロット装備時に計算へ反映する効果です。", "装备在主声骸位置时计入的效果。"), lines: values(item.getStats(characterId)) };
   }

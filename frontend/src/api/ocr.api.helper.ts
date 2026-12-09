@@ -3,7 +3,7 @@ import { search as fuzzySearch } from "fast-fuzzy";
 import type { OcrApiResponse } from "@/api/ocr.api";
 import { FixedStats, type StatId } from "@/datas/stats";
 import type { LangType } from "@/stores/appStore";
-import { ECHO_CANDIDATES, echoDict, type EchoId } from "@/datas/echos";
+import { ECHO_CANDIDATES, getEchoCost, type EchoId } from "@/datas/echos";
 import type { Cost } from "@/components/features/Card/Echo/echoOptions.types";
 
 const RETOUCH_LIST:Record<LangType, [RegExp, string][]> = {
@@ -132,10 +132,7 @@ export function textsToStats(texts: string[][], lang: LangType):{
         const echoId = ECHO_CANDIDATES[lang].find(item => item.text === bestEcho[0])?.echoId ?? null
         if (!echoId) return 4;
 
-        if (Object.keys(echoDict.Cost4).some((id) => id === echoId)) return 4;
-        if (Object.keys(echoDict.Cost3).some((id) => id === echoId)) return 3;
-        if (Object.keys(echoDict.Cost1).some((id) => id === echoId)) return 1;
-        return 4;
+        return getEchoCost(echoId) ?? 4;
       }
     }
   })()

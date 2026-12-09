@@ -115,9 +115,18 @@ const actualMatch = loadApi("ocr.match", {}, {
   "@techstark/opencv-js/dist/opencv.js?url": { default: "/opencv.js" },
   "@/datas/harmonies": { harmony: {} },
 });
+// Mirrors the echoById helpers of datas/echos.ts over a small mock echoDict.
+const echoModule = (ECHO_CANDIDATES, echoDict) => {
+  const getEcho = id => {
+    for (const cost of [4, 3, 1]) if (id && Object.hasOwn(echoDict[`Cost${cost}`], id)) return { ...echoDict[`Cost${cost}`][id], id, cost };
+    return null;
+  };
+  const getEchoCost = id => getEcho(id)?.cost ?? null;
+  return { ECHO_CANDIDATES, echoDict, getEcho, getEchoCost, isEchoOfCost: (id, cost) => getEchoCost(id) === cost };
+};
 const resolverDeps = {
   "./ocr.match": actualMatch,
-  "@/datas/echos": { ECHO_CANDIDATES: { en: [{ echoId: "testEcho", text: "Test Echo" }] }, echoDict: { Cost1: {}, Cost3: { testEcho: { type: [] } }, Cost4: {} } },
+  "@/datas/echos": echoModule({ en: [{ echoId: "testEcho", text: "Test Echo" }] }, { Cost1: {}, Cost3: { testEcho: { type: [] } }, Cost4: {} }),
   "@/datas/harmonies": { harmony: {} },
 };
 const { resolveBatchOcr } = loadApi("ocr.batch.resolve", {}, resolverDeps);
@@ -153,10 +162,10 @@ test("missing COST is recovered from the primary and fixed options for all three
 });
 
 test("two agreeing option rows correct a unanimously wrong COST digit before echo-name filtering", () => {
-  const dependencies = { ...resolverDeps, '@/datas/echos': {
-    ECHO_CANDIDATES: { en: [{ echoId: 'cost1Echo', text: 'Cost One Echo' }] },
-    echoDict: { Cost1: { cost1Echo: { type: [] } }, Cost3: {}, Cost4: {} },
-  } };
+  const dependencies = { ...resolverDeps, '@/datas/echos': echoModule(
+    { en: [{ echoId: 'cost1Echo', text: 'Cost One Echo' }] },
+    { Cost1: { cost1Echo: { type: [] } }, Cost3: {}, Cost4: {} },
+  ) };
   const resolve = loadApi('ocr.batch.resolve', {}, dependencies).resolveBatchOcr;
   const backend = [region('name', 'Cost One Echo'), { ...region('cost', 'COST 4'), raw: region('cost', 'COST 4') },
     region('main_1', 'ATK 18.0%'), region('main_2', 'HP 2280')];
