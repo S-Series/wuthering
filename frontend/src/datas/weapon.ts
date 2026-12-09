@@ -1,6 +1,7 @@
 import type { LocaleText } from "@/stores/appStore";
 import { type WeaponType } from "./characters";
 import type { weaponStat } from "./weaponStats";
+import type { AssertGroupsKeyedById, KeyedRecord } from "./ids";
 
 export type WeaponId = keyof typeof weaponStat
 
@@ -785,6 +786,9 @@ export const weapon = {
   },
 } as const satisfies Record<WeaponType, Record<string, Weapon>>;
 
+/** 무기 종류별 테이블에서 키와 id가 같은지 검사 (타입 전용) */
+export type WeaponTableIdCheck = AssertGroupsKeyedById<typeof weapon>;
+
 export const weaponDict: Record<WeaponId, Weapon> = {
   ...weapon.sword,
   ...weapon.broadblade,
@@ -799,4 +803,4 @@ export const weaponDict: Record<WeaponId, Weapon> = {
     zh: "dummy",
     imgKey: "default",
   },
-};
+} satisfies KeyedRecord<WeaponId, Weapon>;

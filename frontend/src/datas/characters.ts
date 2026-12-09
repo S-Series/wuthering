@@ -1,5 +1,5 @@
 ﻿import type { LocaleText } from "@/stores/appStore";
-import type { CharacterId } from "./ids";
+import type { CharacterId, KeyedRecord } from "./ids";
 
 export const WeaponTypes = [
   "sword",
@@ -971,7 +971,7 @@ export const character: Record<CharacterId, Character> = {
     isElite: true,
     region: "Huanglong",
   },
-};
+} satisfies KeyedRecord<CharacterId, Character>;
 
 export const characterList = Object.values(character);
 export const characterIds = characterList.map((item) => item.id);

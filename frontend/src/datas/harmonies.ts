@@ -1,5 +1,6 @@
 import type { LocaleText } from "@/stores/appStore";
 import { FixedStats, type StatId } from "./stats";
+import type { AssertKeyedById } from "./ids";
 
 export type HarmonyStatOption = {
   statId: StatId;
@@ -842,3 +843,6 @@ export const harmony = {
 } as const satisfies Record<string, HarmonyOption>;
 
 export type HarmonyId = (typeof harmony)[keyof typeof harmony]["id"];
+
+/** harmony 테이블에서 키와 id가 같은지 검사 (타입 전용) */
+export type HarmonyTableIdCheck = AssertKeyedById<typeof harmony>;
