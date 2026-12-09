@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route, Navigate, useParams } from "react-router-dom";
 import Layout from "./components/_Layout/Layout";
 import Home from "@/pages/Home";
 import Card from "@/pages/Card/index";
@@ -15,19 +15,36 @@ import LiveOcr from "@/pages/LiveOcr";
 import Dev from "@/pages/Dev";
 import DevAnalystic from "@/pages/DevAnalystic";
 import SiteTooltipLayer from "@/components/common/SiteTooltipLayer";
+import { AboutPage, GuidePage, InformationPage, ScoringPage } from "@/pages/InformationPages";
+import Privacy from "@/components/features/Profile/Privacy";
+import Terms from "@/components/features/Profile/Terms";
+import PageSeo from "@/seo/PageSeo";
+import NotFound from "@/pages/NotFound";
+import { character } from "@/datas/characters";
+
+function CharacterCardRoute() {
+  const { characterId = "" } = useParams();
+  return Object.hasOwn(character, characterId) ? <Card /> : <NotFound />;
+}
 
 export default function App() {
   return (
     <>
+      <PageSeo />
       <OcrServerWatcher />
       <SiteTooltipLayer />
       <Routes>
         <Route path="/test" element={<Navigate to="/dev/ocr" replace />} />
         <Route element={<Layout />}>
           <Route path="/" element={<Home />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/guide" element={<GuidePage />} />
+          <Route path="/guide/scoring" element={<ScoringPage />} />
+          <Route path="/privacy" element={<InformationPage title="개인정보처리방침"><Privacy /></InformationPage>} />
+          <Route path="/terms" element={<InformationPage title="이용약관"><Terms /></InformationPage>} />
           <Route path="/characters" element={<Characters />} />
           <Route path="/card" element={<Card />} />
-          <Route path="/card/:characterId" element={<Card />} />
+          <Route path="/card/:characterId" element={<CharacterCardRoute />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/board" element={<Board />} />
           <Route path="/board/write" element={<BoardEditor />} />
@@ -41,6 +58,7 @@ export default function App() {
             <Route path="live-ocr" element={<LiveOcr />} />
             <Route path="analystic" element={<DevAnalystic />} />
           </Route>
+          <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
     </>

@@ -12,6 +12,7 @@ import { characterScoreSheet, getCharacterScore, type CharacterScore } from "@/d
 import { characterMeta, getCharacterMeta, type CharacterMeta } from "@/datas/characters.meta";
 import { isValidEchoMainOption } from "./echoMainOption.helpers";
 import { getCritRateBudget } from "./critRateScore.helpers";
+import { getCharacterScoringStats } from "./scoreSetEffects";
 
 type EchoIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 type SubIndex = 0 | 1 | 2 | 3 | 4;
@@ -193,6 +194,7 @@ export const calcBaseStat = (data: CharacterData) => {
 
   stats[characterData.element] = C_baseStat.typeBns[0];
   stats[characterData.type] = C_baseStat.typeBns[1];
+  stats.heal += C_baseStat.healBns;
 
   return stats;
 };
@@ -263,6 +265,7 @@ export const calcCharacterStatDetails = (
   add("hpPct", C_baseStat.hpPct, { kind: "nodes" });
   add("atkPct", C_baseStat.atkPct, { kind: "nodes" });
   add("defPct", C_baseStat.defPct, { kind: "nodes" });
+  add("healBns", C_baseStat.healBns, { kind: "nodes" });
   bonus[`${characterData.element}Bns`] += C_baseStat.typeBns[0];
   bonus[`${characterData.type}Bns`] += C_baseStat.typeBns[1];
 
@@ -341,6 +344,9 @@ export const calcCharacterStatDetails = (
   stats[characterData.element] =
     C_baseStat.typeBns[0] + bonus[`${characterData.element}Bns`] + bonus.typeBns;
   stats[characterData.type] = C_baseStat.typeBns[1] + bonus[`${characterData.type}Bns`];
+  if (characterData.type !== "heal") {
+    stats.heal = bonus.healBns;
+  }
 
   for (const statId of ["hp", "atk", "def"] as const) {
     const rawTotal = contributions.filter((source) => source.statId === statId).reduce((sum, source) => sum + source.value, 0);
@@ -456,14 +462,15 @@ export const calcAllEchoScore = (
 
 export function getCritRateScoreAdjustment(cData: CharacterData, cStat: CharacterStat) {
   const equipped = cData.echoDataIndex.slice(0,5).map(index => cData.echoData[index]);
-  const budget = getCritRateBudget(cStat.critRate,equipped);
+  const { stats: scoringStats, assumption: conditionalSet } = getCharacterScoringStats(cData, cStat);
+  const budget = getCritRateBudget(scoringStats.critRate,equipped);
   const weight = characterScoreSheet[cData.characterId].critRate ?? 0;
   const active = (budget.available < budget.maximum || budget.wasted > 0) && weight > 0;
-  // Replace only the CR contribution: min(value, useful cap) * t * whole multiplier * (52.5 / useful cap).
+  // Score the converted CR value with the original weights; replace only the raw CR contribution.
   const scoreDelta = active
-    ? (budget.effective * budget.scoreMultiplier - budget.substats) * weight * getEchoScoreMultiplier(cData.characterId)
+    ? (budget.scoringValue - budget.substats) * weight * getEchoScoreMultiplier(cData.characterId)
     : 0;
-  return { ...budget, active, scoreDelta };
+  return { ...budget, conditionalSet, scoringStats, active, scoreDelta };
 }
 
 export const calcFinalScore = (
@@ -512,7 +519,7 @@ export const calcFinalScore = (
   if (!cSheet) return fallback;
 
   // 공효가 요구치 보다 부족
-  const cRes = cStat.resonanceBns;
+  const cRes = critAdjustment.scoringStats.resonanceBns;
   const mRes = cMeta.resReq;
 
   if (cRes < mRes) {

@@ -1,5 +1,6 @@
 import { FixedStats } from '@/datas/stats';
 import type { EchoRuntime } from './echo.runtime';
+import type { ScoreSetAssumption } from './scoreSetEffects';
 
 const clean = (value: number) => Math.round(value * 1e8) / 1e8;
 export type CritRateBudget = {
@@ -10,7 +11,9 @@ export type CritRateBudget = {
   effective: number;
   wasted: number;
   ratio: number;
-  scoreMultiplier: number;
+  valueMultiplier: number;
+  scoringValue: number;
+  conditionalSet?: ScoreSetAssumption;
 };
 
 /** Use the same final-stat calculation as the card; only equipped substats consume this budget. */
@@ -21,6 +24,8 @@ export function getCritRateBudget(finalCritRate: number, equipped: readonly Echo
   const available = clean(Math.min(maximum, Math.max(0, 100 - fixed)));
   const effective = Math.min(substats, available);
   const wasted = clean(Math.max(0, substats - effective));
-  const scoreMultiplier = available > 0 ? maximum / available : 0;
-  return { fixed, substats, maximum, available, effective, wasted, ratio: substats > 0 ? effective / substats : 1, scoreMultiplier };
+  const valueMultiplier = available > 0 ? maximum / available : 0;
+  // Convert the equipped five-piece total before weighting, with one shared 52.5% ceiling.
+  const scoringValue = Math.min(maximum, effective * valueMultiplier);
+  return { fixed, substats, maximum, available, effective, wasted, ratio: substats > 0 ? effective / substats : 1, valueMultiplier, scoringValue };
 }
