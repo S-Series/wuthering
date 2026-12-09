@@ -362,12 +362,8 @@ FixedStats.atkPct.id],
   brant: {
     ...baseMeta,
     harmonySets: [harmony.Courage.id],
-    cost3MainStats: [
-      FixedStats.resonanceBns.id,
-      FixedStats.fusionBns.id,
-      FixedStats.atkPct.id,
-    ],
-    resReq: 260,
+    cost3MainStats: [FixedStats.resonanceBns.id, FixedStats.fusionBns.id],
+    resReq: 270,
     subResReq: 60,
   },
   phoebe: {
@@ -498,9 +494,10 @@ FixedStats.atkPct.id],
   verina: {
     ...baseMeta,
     harmonySets: [harmony.Rejuvent.id],
+    cost4MainStats: [FixedStats.healBns.id],
     cost3MainStats: [FixedStats.resonanceBns.id],
     isNeedCrit: false,
-    resReq: 200,
+    resReq: 220,
     subResReq: 50,
   },
   calcharo: {
