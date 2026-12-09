@@ -1,7 +1,7 @@
 ---
 task: data-types
-owner: master          # claude | codex | gemini | master
-status: review         # todo | in-progress | blocked | review | done
+owner: claude          # claude | codex | gemini | master
+status: in-progress    # todo | in-progress | blocked | review | done
 branch: refactor/data-types
 updated: 2026-12-09
 ---
