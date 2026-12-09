@@ -29,7 +29,7 @@ const { BUILD_TIERS, FINAL_BUILD_SUBSTAT_TARGETS, getBuildTargetProfile, getTier
 
 
 const source = JSON.parse(fs.readFileSync(path.join(root, 'datas/buildTargets/arca-snapshot.json'), 'utf8'));
-const { ARCA_SOURCE_URL, ARCA_SOURCE_UPDATED_AT, ARCA_UPDATE_POLICY } = load(path.join(root, 'datas/buildTargets/arca.ts'));
+const { ARCA_SOURCE_URL, ARCA_SOURCE_UPDATED_AT, ARCA_UPDATE_POLICY, ARCA_SNAPSHOT_SHA256 } = load(path.join(root, 'datas/buildTargets/arca.ts'));
 const { weaponStat } = load(path.join(root, 'datas/weaponStats.ts'));
 const close = (a,b) => assert.ok(Math.abs(a-b)<1e-7, a+' != '+b);
 
@@ -54,6 +54,11 @@ function build(id, variant = getBuildTargetProfile(id).variants[0]) {
   });
   return data;
 }
+
+test('arca.generated.json was built from the current arca-snapshot.json (run npm run gen:arca)', () => {
+  assert.equal(ARCA_SNAPSHOT_SHA256, source.source.inputSha256);
+  assert.equal(ARCA_SOURCE_URL, source.source.url);
+});
 
 test('Arca profiles come only from the 45 snapshot entries, with one explicit provisional profile', () => {
   const ids = new Set(source.characters.map(row=>row.characterId));

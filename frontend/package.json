@@ -10,6 +10,7 @@
     "lint": "eslint .",
     "test:ocr": "node --test tests/ocr*.test.cjs",
     "test:cloud": "node --test tests/cloud-cache.test.cjs",
+    "gen:arca": "node scripts/build-arca-targets.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
