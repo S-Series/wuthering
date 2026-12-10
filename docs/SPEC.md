@@ -26,6 +26,7 @@ Browser ─▶ Gateway (Fastify, /api/*) ─┬─▶ OCR 서버 (FastAPI + Padd
 | POST | `/api/render/card` | routes/render.ts | 카드 이미지 렌더 요청 |
 | GET | `/api/render/card/status` | routes/render.ts | 렌더 상태/쿨다운 |
 | GET/PUT | `/api/character-data` | routes/characterData.ts | 캐릭터 클라우드 동기화 |
+| PUT | `/api/character-data/selected` | routes/characterData.ts | 선택한 캐릭터만 병합 저장 (`data`의 키 = 캐릭터 id, 나머지 캐릭터는 유지) |
 | POST | `/api/users/sync` | routes/users.ts | 사용자 동기화 |
 | GET/POST/PUT/DELETE | `/api/board/posts[/:postId[/comments[/:commentId]]]` | routes/board.ts | 게시판 CRUD |
 | POST | `/api/client-event` | routes/clientEvent.ts | 클라이언트 이벤트 로그 |
