@@ -361,3 +361,107 @@ body[data-theme="light"] .cloud-sync-confirm__actions button:disabled {
         flex-direction: column;
     }
 }
+
+.cloud-sync-confirm__scopes {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    gap: min(2vw, 0.5rem);
+}
+
+.cloud-sync-confirm__scopes .cloud-sync-confirm__option {
+    margin-left: 0;
+    justify-content: flex-start;
+}
+
+.cloud-sync-confirm__picker {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    gap: min(2vw, 0.5rem);
+    box-sizing: border-box;
+}
+
+.cloud-sync-confirm__picker-head {
+    display: flex;
+    align-items: center;
+    gap: min(2vw, 0.5rem);
+    color: #c7c9cf;
+    font-size: clamp(0.75rem, 2.4vw, 0.82rem);
+    font-weight: 800;
+}
+
+.cloud-sync-confirm__picker-head span {
+    margin-right: auto;
+}
+
+.cloud-sync-confirm__picker-head button {
+    padding: 0.25rem 0.6rem;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 0.4rem;
+    background: rgba(255, 255, 255, 0.06);
+    color: #f4f7ff;
+    font-size: inherit;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.cloud-sync-confirm__picker-head button:disabled {
+    color: #777b85;
+    cursor: not-allowed;
+}
+
+.cloud-sync-confirm__picker-list {
+    display: grid;
+    max-height: min(40vh, 16rem);
+    margin: 0;
+    padding: min(2vw, 0.5rem);
+    grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+    gap: min(1.5vw, 0.35rem) min(2vw, 0.6rem);
+    overflow-y: auto;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 0.5rem;
+    list-style: none;
+    box-sizing: border-box;
+}
+
+.cloud-sync-confirm__picker-list label {
+    display: flex;
+    align-items: center;
+    gap: min(2vw, 0.45rem);
+    color: #f4f7ff;
+    font-size: clamp(0.78rem, 2.4vw, 0.84rem);
+    font-weight: 700;
+    line-height: 1.35;
+    cursor: pointer;
+    user-select: none;
+}
+
+.cloud-sync-confirm__picker-list input {
+    width: min(4vw, 1rem);
+    height: min(4vw, 1rem);
+    margin: 0;
+    flex: 0 0 auto;
+    accent-color: #ffd764;
+    cursor: pointer;
+}
+
+.cloud-sync-confirm__picker-list span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cloud-sync-confirm__picker-list small {
+    margin-left: auto;
+    flex: 0 0 auto;
+    color: #8f94a0;
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+.cloud-sync-confirm .cloud-sync-confirm__picker-empty {
+    color: #8f94a0;
+    font-size: clamp(0.78rem, 2.4vw, 0.84rem);
+    text-align: center;
+}

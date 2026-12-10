@@ -90,6 +90,71 @@ export async function uploadCharacterCloudData(
   };
 }
 
+export type CloudSelectedSyncResult =
+  | { ok: true; updatedAt: string | null; savedCharacterIds: CharacterId[] }
+  | {
+      ok: false;
+      reason: "login-required" | "membership-required" | "request-failed";
+      message: string;
+      // Characters the gateway had already merged before the request failed.
+      savedCharacterIds: CharacterId[];
+      updatedAt: string | null;
+    };
+
+/**
+ * Uploads only the characters contained in `data`. The gateway merges each one
+ * into the cloud snapshot, so characters that are not included stay untouched.
+ */
+export async function uploadSelectedCharacterCloudData(
+  data: CharacterDataSnapshot,
+): Promise<CloudSelectedSyncResult> {
+  const fail = (
+    reason: "login-required" | "membership-required" | "request-failed",
+    message: string,
+    savedCharacterIds: CharacterId[] = [],
+    updatedAt: string | null = null,
+  ): CloudSelectedSyncResult => ({ ok: false, reason, message, savedCharacterIds, updatedAt });
+
+  const gatewayUrl = import.meta.env.VITE_GATEWAY_URL;
+  if (!gatewayUrl) return fail("request-failed", "VITE_GATEWAY_URL is missing");
+
+  const user = auth?.currentUser ?? null;
+  if (!user) return fail("login-required", "로그인이 필요합니다.");
+
+  const idToken = await user.getIdToken();
+  const response = await fetch(`${gatewayUrl}/api/character-data/selected`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${idToken}`,
+    },
+    body: JSON.stringify({ data }),
+  });
+
+  if (response.status === 403) return fail("membership-required", "멤버십 기능입니다.");
+  if (response.status === 401) return fail("login-required", "로그인이 필요합니다.");
+
+  const body = (await response.json().catch(() => ({}))) as {
+    updatedAt?: string | null;
+    savedCharacterIds?: unknown;
+  };
+  const savedCharacterIds = Array.isArray(body.savedCharacterIds)
+    ? body.savedCharacterIds.filter((id): id is CharacterId => typeof id === "string" && id in data)
+    : [];
+  const updatedAt = typeof body.updatedAt === "string" ? body.updatedAt : null;
+
+  if (!response.ok) {
+    return fail(
+      "request-failed",
+      `클라우드 동기화에 실패했습니다. (${response.status})`,
+      savedCharacterIds,
+      updatedAt,
+    );
+  }
+
+  return { ok: true, updatedAt, savedCharacterIds };
+}
+
 async function requestCharacterCloudData(
   characterId?: CharacterId
 ): Promise<CloudDownloadResult> {

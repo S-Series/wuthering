@@ -187,6 +187,13 @@ export type LocaleSchema = {
     cloudSyncDownloadAllCharacters: string;
     cloudSyncUploadAllCharacters: string;
     cloudSyncIrreversibleWarning: string;
+    cloudSyncScopeCurrent: string;
+    cloudSyncScopeSelected: string;
+    cloudSyncSelectedCount: string;
+    cloudSyncSelectAll: string;
+    cloudSyncClearSelection: string;
+    cloudSyncNoSelectableCharacters: string;
+    cloudSyncPartialUpload: string;
     cloudSyncExecute: string;
     cloudSyncExecuting: string;
     cloudSyncCancel: string;

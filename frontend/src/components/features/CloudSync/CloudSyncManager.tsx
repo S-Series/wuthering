@@ -4,7 +4,15 @@ import { useLocation } from "react-router-dom";
 import {
   downloadCharacterCloudData,
   uploadCharacterCloudData,
+  uploadSelectedCharacterCloudData,
 } from "@/api/characterCloudSync.api";
+import {
+  mergeSelectedCharacters,
+  normalizeSelectedCharacterIds,
+  pickSelectedCharacters,
+  toggleSelectedCharacterId,
+  type CloudSyncScope,
+} from "@/stores/cloudSyncSelection";
 import { useElevatedOverlay } from "@/contexts/useElevatedOverlay";
 import { useOverlay } from "@/contexts/PopupContext";
 import { character, characterIds } from "@/datas/characters";
@@ -40,8 +48,8 @@ type CloudSyncDataSummary = {
 
 type CloudSyncAction = "upload" | "download";
 type CloudSyncConfirmOptions = {
-  downloadAllCharacters: boolean;
-  uploadAllCharacters: boolean;
+  scope: CloudSyncScope;
+  selectedCharacterIds: CharacterId[];
 };
 
 const CLOUD_SYNC_DATE_LOCALE: Record<LangType, string> = {
@@ -116,6 +124,21 @@ function refreshSummaryScoreFromCharacter(id: CharacterId, data: CharacterData) 
     saveCharacterScore(id, getCharacterDataScore(data));
   } catch {
     saveCharacterScore(id, 0);
+  }
+
+  notifyCharacterSummaryUpdated();
+}
+
+function refreshSummaryScoresFromCharacters(data: Partial<Record<CharacterId, CharacterData>>) {
+  for (const id of characterIds) {
+    const item = data[id];
+    if (!item) continue;
+
+    try {
+      saveCharacterScore(id, getCharacterDataScore(item));
+    } catch {
+      saveCharacterScore(id, 0);
+    }
   }
 
   notifyCharacterSummaryUpdated();
@@ -256,45 +279,107 @@ function CloudSyncDataCard({
 
 function CloudSyncConfirmDialog({
   message,
+  lang,
   localeText,
-  showDownloadAllOption = false,
-  showUploadAllOption = false,
-  initialDownloadAllCharacters = false,
-  initialUploadAllCharacters = false,
-  lockDownloadAllOption = false,
-  lockUploadAllOption = false,
+  action,
+  currentCharacterId,
+  refreshCloudCharacterData,
   onConfirm,
   onCancel,
   onComplete,
   onRunningChange,
 }: {
   message: string;
+  lang: LangType;
   localeText: CardLocaleText;
-  showDownloadAllOption?: boolean;
-  showUploadAllOption?: boolean;
-  initialDownloadAllCharacters?: boolean;
-  initialUploadAllCharacters?: boolean;
-  lockDownloadAllOption?: boolean;
-  lockUploadAllOption?: boolean;
+  action: CloudSyncAction;
+  currentCharacterId?: CharacterId;
+  refreshCloudCharacterData: (options?: {
+    force?: boolean;
+    characterId?: CharacterId;
+  }) => Promise<void>;
   onConfirm: (options?: CloudSyncConfirmOptions) => Promise<void>;
   onCancel: () => void;
   onComplete: () => void;
   onRunningChange: (isRunning: boolean) => void;
 }) {
+  const cloudCache = useAuthStore((state) => state.cloudCharacterData);
+  const isUpload = action === "upload";
   const [isRunning, setIsRunning] = useState(false);
-  const [downloadAllCharacters, setDownloadAllCharacters] = useState(
-    initialDownloadAllCharacters
+  const [scope, setScope] = useState<CloudSyncScope>(
+    currentCharacterId ? "current" : "all"
   );
-  const [uploadAllCharacters, setUploadAllCharacters] = useState(
-    initialUploadAllCharacters
+  const [pickedIds, setPickedIds] = useState<CharacterId[]>(
+    currentCharacterId ? [currentCharacterId] : []
   );
+  // Upload candidates come from this device; they do not change while the dialog is open.
+  const [localSnapshot] = useState(() => readCharacterDataSnapshot());
+  const fullCloudRequestedRef = useRef(false);
+
+  const needsFullCloudData = !isUpload && scope === "selected";
+  const isCloudListReady = cloudCache.status === "success" && cloudCache.loadedAll;
+  const isCloudListFailed = cloudCache.status === "error";
+
+  useEffect(() => {
+    if (!needsFullCloudData || isCloudListReady) return;
+    if (cloudCache.status === "loading" || fullCloudRequestedRef.current) return;
+
+    // The picker lists every cloud character, so a per-character cache is not enough.
+    fullCloudRequestedRef.current = true;
+    void refreshCloudCharacterData();
+  }, [cloudCache.status, isCloudListReady, needsFullCloudData, refreshCloudCharacterData]);
+
+  const candidates = useMemo(() => {
+    const source = isUpload ? localSnapshot : isCloudListReady ? cloudCache.data : {};
+    const items = characterIds.flatMap((id) => {
+      const data = source[id];
+      if (!data && !isUpload) return [];
+
+      const echoCount = data ? countConfiguredEcho(data) : 0;
+
+      return [{
+        id,
+        name: character[id]?.[lang] ?? character[id]?.kr ?? id,
+        echoCount,
+        isConfigured: echoCount > 0,
+      }];
+    });
+
+    // Characters that actually hold a build are listed first.
+    return [
+      ...items.filter((item) => item.isConfigured),
+      ...items.filter((item) => !item.isConfigured),
+    ];
+  }, [cloudCache.data, isCloudListReady, isUpload, lang, localSnapshot]);
+
+  const candidateIds = candidates.map((item) => item.id);
+  const selectedIds = normalizeSelectedCharacterIds(pickedIds, candidateIds);
+  const isSelectedScope = scope === "selected";
+  const isListLoading = needsFullCloudData && !isCloudListReady && !isCloudListFailed;
+  const canExecute = !isSelectedScope || selectedIds.length > 0;
+
+  const scopeOptions: { value: CloudSyncScope; label: string }[] = [
+    ...(currentCharacterId
+      ? [{ value: "current" as const, label: localeText.cloudSyncScopeCurrent }]
+      : []),
+    { value: "selected", label: localeText.cloudSyncScopeSelected },
+    {
+      value: "all",
+      label: isUpload
+        ? localeText.cloudSyncUploadAllCharacters
+        : localeText.cloudSyncDownloadAllCharacters,
+    },
+  ];
 
   const execute = async () => {
     setIsRunning(true);
     onRunningChange(true);
 
     try {
-      await onConfirm({ downloadAllCharacters, uploadAllCharacters });
+      await onConfirm({
+        scope,
+        selectedCharacterIds: isSelectedScope ? selectedIds : [],
+      });
     } finally {
       onRunningChange(false);
       setIsRunning(false);
@@ -307,31 +392,72 @@ function CloudSyncConfirmDialog({
   return (
     <div className="cloud-sync-confirm">
       <p>{message}</p>
-      {showDownloadAllOption ? (
-        <label className="cloud-sync-confirm__option">
-          <input
-            type="checkbox"
-            checked={downloadAllCharacters}
-            disabled={isRunning || lockDownloadAllOption}
-            onChange={(event) =>
-              setDownloadAllCharacters(event.currentTarget.checked)
-            }
-          />
-          <span>{localeText.cloudSyncDownloadAllCharacters}</span>
-        </label>
-      ) : null}
-      {showUploadAllOption ? (
-        <label className="cloud-sync-confirm__option">
-          <input
-            type="checkbox"
-            checked={uploadAllCharacters}
-            disabled={isRunning || lockUploadAllOption}
-            onChange={(event) =>
-              setUploadAllCharacters(event.currentTarget.checked)
-            }
-          />
-          <span>{localeText.cloudSyncUploadAllCharacters}</span>
-        </label>
+      <div className="cloud-sync-confirm__scopes" role="radiogroup">
+        {scopeOptions.map((option) => (
+          <label key={option.value} className="cloud-sync-confirm__option">
+            <input
+              type="radio"
+              name={`cloud-sync-scope-${action}`}
+              checked={scope === option.value}
+              disabled={isRunning}
+              onChange={() => setScope(option.value)}
+            />
+            <span>{option.label}</span>
+          </label>
+        ))}
+      </div>
+      {isSelectedScope ? (
+        <div className="cloud-sync-confirm__picker">
+          <div className="cloud-sync-confirm__picker-head">
+            <span>
+              {localeText.cloudSyncSelectedCount} {selectedIds.length}/{candidates.length}
+            </span>
+            <button
+              type="button"
+              disabled={isRunning || candidates.length === 0}
+              onClick={() => setPickedIds(candidateIds)}
+            >
+              {localeText.cloudSyncSelectAll}
+            </button>
+            <button
+              type="button"
+              disabled={isRunning || selectedIds.length === 0}
+              onClick={() => setPickedIds([])}
+            >
+              {localeText.cloudSyncClearSelection}
+            </button>
+          </div>
+          {candidates.length > 0 ? (
+            <ul className="cloud-sync-confirm__picker-list">
+              {candidates.map((item) => (
+                <li key={item.id}>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={selectedIds.includes(item.id)}
+                      disabled={isRunning}
+                      onChange={() =>
+                        setPickedIds(toggleSelectedCharacterId(selectedIds, item.id))
+                      }
+                    />
+                    <span>{item.name}</span>
+                    <small>
+                      {localeText.cloudSyncEchoCount} {item.echoCount}/10
+                    </small>
+                  </label>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="cloud-sync-confirm__picker-empty">
+              {isListLoading
+                ? localeText.cloudSyncDateLoading
+                : isCloudListFailed && needsFullCloudData
+                  ? localeText.cloudSyncDateLoadFailed
+                  : localeText.cloudSyncNoSelectableCharacters}
+            </p>
+          )}
+        </div>
       ) : null}
       <strong>{localeText.cloudSyncIrreversibleWarning}</strong>
       <div className="cloud-sync-confirm__actions">
@@ -346,7 +472,7 @@ function CloudSyncConfirmDialog({
         <button
           type="button"
           className="confirm"
-          disabled={isRunning}
+          disabled={isRunning || !canExecute}
           onClick={execute}
         >
           {isRunning
@@ -442,13 +568,11 @@ function CloudSyncPanel({
             ? localeText.cloudSyncUploadConfirmMessage
             : localeText.cloudSyncDownloadConfirmMessage
         }
+        lang={lang}
         localeText={localeText}
-        showDownloadAllOption={!isUpload}
-        showUploadAllOption={isUpload}
-        initialDownloadAllCharacters={isAllCharactersMode}
-        initialUploadAllCharacters={isAllCharactersMode}
-        lockDownloadAllOption={isAllCharactersMode}
-        lockUploadAllOption={isAllCharactersMode}
+        action={action}
+        currentCharacterId={selectedCharacterId}
+        refreshCloudCharacterData={refreshCloudCharacterData}
         onConfirm={isUpload ? onUpload : onDownload}
         onCancel={closeElevatedOverlay}
         onComplete={closeOverlay}
@@ -592,8 +716,46 @@ export default function CloudSyncManager() {
       return;
     }
 
+    if (options?.scope === "selected") {
+      const picked = pickSelectedCharacters(
+        readCharacterDataSnapshot(),
+        options.selectedCharacterIds
+      );
+
+      if (Object.keys(picked).length === 0) {
+        alert(localeText.cloudSyncNoSelectableCharacters);
+        return;
+      }
+
+      let selectedResult;
+
+      try {
+        selectedResult = await uploadSelectedCharacterCloudData(picked);
+      } catch {
+        alert(localeText.cloudSyncRequestFailed);
+        return;
+      }
+
+      // Mirror only what the gateway confirmed; other cached cloud characters stay as they are.
+      for (const id of selectedResult.savedCharacterIds) {
+        setCloudCharacterDataSnapshot({ [id]: picked[id] }, selectedResult.updatedAt, id);
+      }
+
+      if (!selectedResult.ok) {
+        alert(
+          selectedResult.savedCharacterIds.length > 0
+            ? `${localeText.cloudSyncPartialUpload} (${selectedResult.savedCharacterIds.length}/${Object.keys(picked).length})`
+            : selectedResult.message
+        );
+        return;
+      }
+
+      alert(localeText.cloudSyncSuccess);
+      return;
+    }
+
     const uploadAllCharacters =
-      !selectedCharacterId || options?.uploadAllCharacters === true;
+      !selectedCharacterId || options?.scope === "all";
     const snapshot = uploadAllCharacters ? readCharacterDataSnapshot() : null;
 
     let result;
@@ -638,14 +800,52 @@ export default function CloudSyncManager() {
     user,
   ]);
 
-  const handleCloudDownload = useCallback(async (options?: { downloadAllCharacters: boolean }) => {
+  const handleCloudDownload = useCallback(async (options?: CloudSyncConfirmOptions) => {
     if (!user) {
       alert(localeText.cloudSyncLoginRequired);
       return;
     }
 
+    if (options?.scope === "selected") {
+      let fullResult;
+
+      try {
+        fullResult = await downloadCharacterCloudData();
+      } catch {
+        alert(localeText.cloudSyncRequestFailed);
+        return;
+      }
+
+      if (!fullResult.ok) {
+        alert(fullResult.message);
+        return;
+      }
+
+      // Characters missing in the cloud are skipped instead of clearing the local build.
+      const { merged, appliedIds } = mergeSelectedCharacters(
+        readCharacterDataSnapshot(),
+        fullResult.data,
+        options.selectedCharacterIds
+      );
+
+      if (!fullResult.updatedAt || appliedIds.length === 0) {
+        alert(localeText.cloudSyncNoCloudData);
+        return;
+      }
+
+      // Only the applied characters are replaced; every other local character is kept.
+      for (const id of appliedIds) {
+        replaceCharacterData(id, merged[id]!);
+      }
+
+      refreshSummaryScoresFromCharacters(pickSelectedCharacters(merged, appliedIds));
+      setCloudCharacterDataSnapshot(fullResult.data, fullResult.updatedAt);
+      alert(localeText.cloudSyncDownloadSuccess);
+      return;
+    }
+
     const downloadAllCharacters =
-      !selectedCharacterId || options?.downloadAllCharacters === true;
+      !selectedCharacterId || options?.scope === "all";
     let result;
 
     try {
