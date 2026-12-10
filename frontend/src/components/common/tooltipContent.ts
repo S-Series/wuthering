@@ -173,5 +173,5 @@ export const tooltipCopy = (lang: LangType) => ({
   board: tr(lang, "게시글을 읽고 의견을 나누는 게시판을 엽니다.", "Open community posts and discussions.", "投稿と意見交換の掲示板を開きます。", "打开帖子及讨论社区。"),
   profile: tr(lang, "로그인과 계정·게임 프로필 정보를 관리합니다.", "Sign in and manage account and game profile information.", "ログインとアカウント・ゲームプロフィールを管理します。", "登录并管理账号和游戏资料。"),
   home: tr(lang, "공지사항, 업데이트와 게임 콘텐츠 정보를 확인합니다.", "View notices, updates and game content information.", "お知らせ・更新・ゲームコンテンツ情報を確認します。", "查看公告、更新及游戏内容信息。"),
-  rank: tr(lang, "종합점수에 따른 등급입니다. 에코 점수표에서 평가 기준을 확인할 수 있습니다.", "Grade based on the build score. See the Echo scoring reference for thresholds.", "総合スコアによるランクです。評価基準は音骸スコア表で確認できます。", "按综合评分划分的等级，可在声骸评分表查看标准。"),
+  rank: tr(lang, "종합점수에 따른 등급입니다. 에코 점수표에서 평가 기준을 확인할 수 있습니다. 딜 비중이 적은 순수 서포터는 등급 기준이 150pt 낮게 적용됩니다.", "Grade based on the build score. See the Echo scoring reference for thresholds. Pure supporters with little personal damage use thresholds lowered by 150 pt.", "総合スコアによるランクです。評価基準は音骸スコア表で確認できます。火力比重の低い純サポーターはランク基準が150pt低く適用されます。", "按综合评分划分的等级，可在声骸评分表查看标准。输出占比较低的纯辅助角色，等级标准降低150pt。"),
 });

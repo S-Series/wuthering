@@ -23,7 +23,7 @@ import { useCharacter } from "@/stores/characterDataStore";
 
 import "@/pages/_Page.css"
 import "@/pages/Characters.css"
-import { getCharacterRank } from "@/types/character.type";
+import { getCharacterRankFor } from "@/runtime/characterRank";
 import { locale } from "@/locales/locale";
 import { useAppStore } from "@/stores/appStore";
 
@@ -170,7 +170,7 @@ export default function Characters() {
         return {
           ...item,
           score,
-          rank: getCharacterRank(score),
+          rank: getCharacterRankFor(item.id, score),
         };
       })
       .filter((item) => {

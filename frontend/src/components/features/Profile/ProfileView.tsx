@@ -4,7 +4,7 @@ import { useOverlay } from "@/contexts/PopupContext";
 import CharacterSlot from "@/components/features/Characters/CharacterSlot";
 import { characterList } from "@/datas/characters";
 import { loadSummaryStore } from "@/summaryData/storage";
-import { getCharacterRank } from "@/types/character.type";
+import { getCharacterRankFor } from "@/runtime/characterRank";
 import { imageAsset } from "@/utils/imageAsset";
 
 import GameProfileEdit from "@/components/features/Profile/ProfileEdit";
@@ -34,7 +34,7 @@ export default function ProfileView() {
         return {
           ...item,
           score,
-          rank: getCharacterRank(score),
+          rank: getCharacterRankFor(item.id, score),
         };
       })
       .sort((a, b) => b.score - a.score)

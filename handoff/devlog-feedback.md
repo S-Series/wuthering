@@ -20,6 +20,8 @@ updated: 2026-12-10
   - frontend `npm run build` 성공 후 `node --test tests/`: 129 통과 / 0 실패
   - gateway `npx tsc --noEmit`: 오류 0, `npm run test:traffic`: 전부 PASS
   - 개발 서버에서 업로드 확인창의 범위 전환·캐릭터 목록(61명)·선택 수 표시 확인. 로그인이 필요한 실제 업로드/내려받기 요청은 실행하지 않음 (`.env` 없음).
+- (54bf0bdf) 화면에 남은 "Av." 두 곳을 "Tv."로 통일.
+- 순수 서포터 등급 기준 -150pt: `frontend/src/runtime/characterRank.ts`에 대상(파수인·벨리나·모니에)과 상수 150을 두고, 총점 등급 판정 5곳(카드 화면, 캐릭터 목록, 홈, 프로필, 렌더 요청)에 적용. 점수 자체와 개별 에코 등급 기준은 그대로. Imagemaker는 프론트가 보낸 등급을 쓰므로 변경 없음. 테스트 `frontend/tests/character-rank.test.cjs`. 적용 후 tsc 22(기준선), 변경 파일 eslint 0, 빌드 후 `node --test tests/` 132 통과.
 - A 재확인 (코드 변경 없음)
   - A1 세부 스펙 미갱신: 이미 고쳐짐. `stores/characterDataStore.tsx:208-210`이 `characterData`/`harmonySet` 변경마다 재계산하고, 에코 수정은 전부 새 객체를 만드는 패치(`runtime/characterData.helpers.ts:58-129`)를 거침.
   - A2 OCR 수동값 고정: 이미 고쳐짐. OCR 결과 창(`Echo/Ocr/EchoBatchOcrDialog.tsx:42-50`)은 실행마다 새로 마운트되고, 편집기는 `key={selection.id}`(같은 파일 146행)로 항목마다 초기화됨.

@@ -7,7 +7,7 @@ import { characterList } from "@/datas/characters";
 import type { HomePost } from "@/posts/homePosts";
 import { loadSummaryStore } from "@/summaryData/storage";
 import { useAppStore, type LangType } from "@/stores/appStore";
-import { getCharacterRank } from "@/types/character.type";
+import { getCharacterRankFor } from "@/runtime/characterRank";
 import { locale } from "@/locales/locale";
 
 import { periodicContents, type PeriodicContent } from "@/datas/periodic";
@@ -217,7 +217,7 @@ export default function Home() {
         return {
           ...item,
           score,
-          rank: getCharacterRank(score),
+          rank: getCharacterRankFor(item.id, score),
         };
       })
       //.filter((item) => item.score > 0)
