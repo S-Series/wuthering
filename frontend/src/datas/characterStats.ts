@@ -1061,7 +1061,7 @@ export const characterStat = {
     healBns: 0.0,
     resonanceBns: 100.0,
 
-    atkPct: 0.0,
+    atkPct: 12.0,
     hpPct: 0.0,
     defPct: 0.0,
 
@@ -1073,12 +1073,12 @@ export const characterStat = {
     baseAtk: 375,
     baseDef: 1197,
 
-    critRate: 5.0,
+    critRate: 13.0,
     critDmg: 150.0,
     healBns: 0.0,
     resonanceBns: 100.0,
 
-    atkPct: 0.0,
+    atkPct: 12.0,
     hpPct: 0.0,
     defPct: 0.0,
 
