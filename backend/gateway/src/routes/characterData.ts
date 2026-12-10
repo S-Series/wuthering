@@ -13,6 +13,7 @@ type CharacterDataQuery = {
 };
 
 const MAX_CHARACTER_DATA_BYTES = 2 * 1024 * 1024;
+const MAX_SELECTED_CHARACTERS = 200;
 const CHARACTER_ID_PATTERN = /^[a-z0-9_]{1,80}$/;
 
 function isJsonObject(value: unknown): value is Record<string, unknown> {
@@ -134,5 +135,56 @@ export async function registerCharacterDataRoutes(app: FastifyInstance) {
       ok: true,
       updatedAt: data?.updated_at ?? now,
     });
+  });
+
+  // Selected-character upload: every key of `data` is merged with the same atomic
+  // per-character RPC, so characters that are not listed are never rewritten.
+  // A separate path keeps older gateways from reading the partial payload as a full snapshot.
+  app.put("/api/character-data/selected", { bodyLimit: MAX_CHARACTER_DATA_BYTES + 1024 }, async (req, reply) => {
+    let user;
+
+    try {
+      user = await getRequiredSupabaseUser(req);
+    } catch {
+      return reply.code(401).send({ error: "unauthorized" });
+    }
+
+    reply.header("cache-control", "no-store");
+    const body = (req.body ?? {}) as CharacterDataBody;
+
+    if (!isJsonObject(body.data)) {
+      return reply.code(400).send({ error: "invalid character data" });
+    }
+
+    const entries = Object.entries(body.data);
+    if (entries.length === 0 || entries.length > MAX_SELECTED_CHARACTERS) {
+      return reply.code(400).send({ error: "invalid character selection" });
+    }
+    if (entries.some(([id, payload]) => !CHARACTER_ID_PATTERN.test(id) || !isJsonObject(payload))) {
+      return reply.code(400).send({ error: "invalid character id" });
+    }
+    if (Buffer.byteLength(JSON.stringify(body.data), "utf8") > MAX_CHARACTER_DATA_BYTES) {
+      return reply.code(413).send({ error: "character data is too large" });
+    }
+
+    const savedCharacterIds: string[] = [];
+    let updatedAt: unknown = null;
+
+    for (const [characterId, payload] of entries) {
+      const { data, error } = await supabaseAdmin.rpc("merge_character_cloud_data", {
+        target_user_id: user.id,
+        target_character_id: characterId,
+        character_payload: payload,
+      });
+      if (error) {
+        req.log.error(error);
+        return reply.code(error.code === "22001" ? 413 : 500)
+          .send({ error: "character data sync failed", savedCharacterIds, updatedAt });
+      }
+      savedCharacterIds.push(characterId);
+      updatedAt = data;
+    }
+
+    return reply.send({ ok: true, updatedAt, savedCharacterIds });
   });
 }
