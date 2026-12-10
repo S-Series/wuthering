@@ -1052,9 +1052,9 @@ export const characterStat = {
     attackTypeBns: 0.0,
   },
   galbrena: {
-    baseHp: 10000,
-    baseAtk: 500,
-    baseDef: 1000,
+    baseHp: 10300,
+    baseAtk: 462,
+    baseDef: 1112,
 
     critRate: 5.0,
     critDmg: 166.0,
@@ -1069,9 +1069,9 @@ export const characterStat = {
     attackTypeBns: 0.0,
   },
   qiuyuan: {
-    baseHp: 10000,
-    baseAtk: 500,
-    baseDef: 1000,
+    baseHp: 12237,
+    baseAtk: 375,
+    baseDef: 1197,
 
     critRate: 5.0,
     critDmg: 150.0,
