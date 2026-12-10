@@ -8,18 +8,32 @@ import type { OcrRegionResult } from "./ocr.batch";
 import { resolveMatchedStat, type LocalMatches } from "./ocr.match";
 import { confidence, costValue, crosscheckOcrRegions, statKind, voteOcrCandidates, type OcrSource } from "./ocr.crosscheck";
 import { resolveEchoCost } from "./ocr.cost";
+import { OCR_LANGS, ocrNameKey, stripPhantomPrefix } from "./ocr.text";
 
-const normalize = (text: string) => text.normalize("NFKC").replace(/[\s·.%+]/g, "").toLowerCase();
-
-function matchEchoName(text: string, lang: LangType, cost: 1 | 3 | 4 | null) {
-  const query = normalize(text.replace(/\+\s*\d+\b/g, ""));
-  if (!query) return null;
-  const candidates = ECHO_CANDIDATES[lang]
+function rankEchoName(query: string, lang: LangType, cost: 1 | 3 | 4 | null) {
+  const candidates = (ECHO_CANDIDATES[lang] ?? [])
     .filter(candidate => !cost || isEchoOfCost(candidate.echoId, cost))
-    .map(candidate => ({ ...candidate, score: fuzzy(query, normalize(candidate.text), { useSellers: false }) }))
+    .map(candidate => ({ ...candidate, score: fuzzy(query, ocrNameKey(candidate.text), { useSellers: false }) }))
     .sort((a, b) => b.score - a.score);
   const best = candidates[0];
   return best && best.score >= 0.7 && best.score - (candidates[1]?.score ?? 0) >= 0.04 ? best : null;
+}
+
+export function matchEchoName(text: string, lang: LangType, cost: 1 | 3 | 4 | null) {
+  // The key keeps letters only: "+25", "Nightmare:" / "악몽 ·" / "ナイトメア・" / "梦魇·"
+  // separators and full-width brackets cannot change the result.
+  const query = ocrNameKey(text);
+  if (!query) return null;
+  // A Phantom skin shows "<prefix><base name>"; it is the same echo as the base name.
+  const queries = [...new Set([query, stripPhantomPrefix(query)])];
+  // The site language is tried first; the others cover a game set to a different language.
+  for (const candidateLang of [lang, ...OCR_LANGS.filter(item => item !== lang)]) {
+    for (const item of queries) {
+      const best = rankEchoName(item, candidateLang, cost);
+      if (best) return best;
+    }
+  }
+  return null;
 }
 
 export function resolveBatchOcr(regions: OcrRegionResult[], matches: LocalMatches | null, lang: LangType, browser: OcrRegionResult[] = []) {

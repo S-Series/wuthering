@@ -3,11 +3,23 @@ import { FixedStats, type StatId } from "@/datas/stats";
 import { harmony, type HarmonyId } from "@/datas/harmonies";
 import type { CropMetadata } from "./ocr.preprocess";
 import type { OcrRegionResult } from "./ocr.batch";
+import { OCR_STAT_IDS } from "./ocr.text";
 
 export type ImageMatch = { id: string; score: number };
 export type LocalMatches = { rows: { index: number; match: ImageMatch | null }[]; harmony: ImageMatch | null };
 export const harmonyName = (id: string) => Object.hasOwn(harmony, id) ? harmony[id as HarmonyId].kr : id;
 export const statName = (id: string) => Object.hasOwn(FixedStats, id) ? FixedStats[id as StatId].kr : id;
+
+/** Languages that ship stat-label templates as public/ocr/<lang>/<statId>.png.
+ *  To add one, drop the 17 row crops into that folder and list the language here. */
+export const STAT_TEMPLATE_LANGS: readonly string[] = ["kr"];
+
+/** Stat-label templates for the game language. Without a template set the image
+ *  step still matches the harmony icon and leaves stat rows to the two OCR engines. */
+export function statTemplates(lang: string, base: URL) {
+  if (!STAT_TEMPLATE_LANGS.includes(lang)) return [];
+  return OCR_STAT_IDS.map(id => ({ id, url: new URL(`ocr/${lang}/${id}.png`, base).href }));
+}
 
 export function matchOcrImages(file: File, metadata: CropMetadata, lang: string, signal: AbortSignal): Promise<LocalMatches> {
   signal.throwIfAborted();
@@ -24,9 +36,8 @@ export function matchOcrImages(file: File, metadata: CropMetadata, lang: string,
       if (event.data.error) reject(new Error(event.data.error));
       else resolve(event.data);
     };
-    const stats = lang === "kr" ? Object.keys(FixedStats).filter(id => !id.endsWith("Pct") && !["dummy", "typeBns"].includes(id)) : [];
     worker.postMessage({ file, metadata, cvUrl: new URL(cvUrl, location.href).href,
-      stats: stats.map(id => ({ id, url: new URL(`ocr/kr/${id}.png`, base).href })),
+      stats: statTemplates(lang, base),
       harmonies: Object.keys(harmony).map(id => ({ id, url: new URL(`ico/harmony/${id}.png`, base).href })),
     });
   });
