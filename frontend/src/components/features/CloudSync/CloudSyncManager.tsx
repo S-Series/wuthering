@@ -30,6 +30,15 @@ import { calcHarmonySet } from "@/runtime/harmonySet";
 
 type CardLocaleText = ReturnType<typeof locale>["card"];
 
+function cloudSyncFailureText(
+  failure: { reason: "login-required" | "membership-required" | "request-failed" },
+  text: CardLocaleText,
+) {
+  if (failure.reason === "login-required") return text.cloudSyncLoginRequired;
+  if (failure.reason === "membership-required") return text.cloudSyncMembershipRequired;
+  return text.cloudSyncRequestFailed;
+}
+
 type CloudSyncDataSummary = {
   characterName: string;
   weapon: string;
@@ -609,7 +618,7 @@ export default function CloudSyncManager() {
     }
 
     if (!result.ok) {
-      alert(result.message);
+      alert(cloudSyncFailureText(result, localeText));
       return;
     }
 
@@ -658,7 +667,7 @@ export default function CloudSyncManager() {
     }
 
     if (!result.ok) {
-      alert(result.message);
+      alert(cloudSyncFailureText(result, localeText));
       return;
     }
 

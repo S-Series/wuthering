@@ -12,6 +12,7 @@ import type { StatId } from "@/datas/stats";
 import type { HarmonyId } from "@/datas/harmonies";
 
 import { recognizeEchoImage } from "./echoOcr.helpers";
+import { ocrErrorMessage } from "@/api/ocr.errors";
 import "./EchoOcrPanel.css";
 import { useElevatedOverlay } from "@/contexts/useElevatedOverlay";
 import { isDisplayCaptureSupported, useDisplayCapture, type DisplayCaptureError } from "@/hooks/useDisplayCapture";
@@ -147,7 +148,7 @@ export default function EchoOcrPanel({
         first = { result: firstImage.result ?? await recognizeEchoImage(firstImage.file, lang, controller.signal), error: null };
       } catch (error) {
         if (controller.signal.aborted) return;
-        first = { result: null, error: error instanceof Error ? error.message : "OCR failed" };
+        first = { result: null, error: ocrErrorMessage(error, localeText.errors, localeText.errorFallback) };
       }
       if (controller.signal.aborted || requestId !== ocrRequestIdRef.current) return;
       ocrAbortRef.current = null;

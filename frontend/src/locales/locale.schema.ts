@@ -1,8 +1,18 @@
+import type { OcrErrorCode } from "@/api/ocr.errors";
+
 export type LocaleSchema = {
   common: {
     open: string;
     close: string;
     select: string;
+    footerNav: string;
+    notFound: {
+      title: string;
+      description: string;
+      home: string;
+      card: string;
+      guide: string;
+    };
   };
   navbar: {
     title: string;
@@ -190,6 +200,25 @@ export type LocaleSchema = {
     cloudSyncExecute: string;
     cloudSyncExecuting: string;
     cloudSyncCancel: string;
+    echoPlaceholders: {
+      cost: string;
+      harmony: string;
+      mainStat: string;
+      subStat: string;
+      subValue: string;
+    };
+    ocrEditor: {
+      mainStat: string;
+      subOrder: string;
+    };
+    guide: {
+      close: string;
+      dismiss: string;
+      previous: string;
+      next: string;
+      done: string;
+      steps: Record<CardGuideStepKey, { title: string; description: string }>;
+    };
   };
   cardDetail: {
     sections: {
@@ -307,6 +336,84 @@ export type LocaleSchema = {
         generic: string;
       };
     };
+    login: {
+      eyebrow: string;
+      titleBeforeBrand: string;
+      titleAfterBrand: string;
+      description: string;
+      heading: string;
+      subheading: string;
+      email: string;
+      password: string;
+      passwordPlaceholder: string;
+      showPassword: string;
+      hidePassword: string;
+      show: string;
+      hide: string;
+      findId: string;
+      findPassword: string;
+      submit: string;
+      submitting: string;
+      divider: string;
+      googleLogin: string;
+      noAccount: string;
+      signup: string;
+      benefits: {
+        data: string;
+        history: string;
+        membership: string;
+      };
+      errors: {
+        invalidCredential: string;
+        invalidEmail: string;
+        tooManyRequests: string;
+        popupClosed: string;
+        popupBlocked: string;
+        popupInProgress: string;
+        differentCredential: string;
+        unauthorizedDomain: string;
+        generic: string;
+      };
+    };
+    recovery: {
+      tabs: string;
+      findId: string;
+      findPassword: string;
+      idTitle: string;
+      idDescription: string;
+      email: string;
+      submit: string;
+      submitting: string;
+      sent: string;
+      failed: string;
+    };
+    edit: {
+      loginRequired: string;
+      loginRequiredTitle: string;
+      loginRequiredDescription: string;
+      invalid: string;
+      saved: string;
+      saveFailed: string;
+      title: string;
+      description: string;
+      accountUid: string;
+      updatedAt: string;
+      nickname: string;
+      server: string;
+      serverPlaceholder: string;
+      gameUid: string;
+      level: string;
+      mainCharacter: string;
+      hint: string;
+      save: string;
+      saving: string;
+    };
+    view: {
+      editTitle: string;
+      edit: string;
+      logout: string;
+      mainCharacters: string;
+    };
   };
   ocr: {
     status: string;
@@ -348,7 +455,22 @@ export type LocaleSchema = {
     shareFailed: string;
     shareEmpty: string;
     shareBlack: string;
+    errorFallback: string;
+    errors: Record<OcrErrorCode, string>;
   }
 };
+
+export type CardGuideStepKey =
+  | "management"
+  | "cloudSync"
+  | "actions"
+  | "character"
+  | "constellation"
+  | "weapon"
+  | "stats"
+  | "namecard"
+  | "echos"
+  | "detail"
+  | "scoreboard";
 
 export type PartyNameKey = keyof LocaleSchema["parties"];

@@ -4,6 +4,7 @@ import { harmony, type HarmonyId } from "@/datas/harmonies";
 import type { CropMetadata } from "./ocr.preprocess";
 import type { OcrRegionResult } from "./ocr.batch";
 import { OCR_STAT_IDS } from "./ocr.text";
+import { OcrError, workerOcrError } from "./ocr.errors";
 
 export type ImageMatch = { id: string; score: number };
 export type LocalMatches = { rows: { index: number; match: ImageMatch | null }[]; harmony: ImageMatch | null };
@@ -28,12 +29,12 @@ export function matchOcrImages(file: File, metadata: CropMetadata, lang: string,
     const worker = new Worker(new URL("ocr/match.worker.js", base));
     const cleanup = () => { worker.terminate(); clearTimeout(timer); signal.removeEventListener("abort", abort); };
     const abort = () => { cleanup(); reject(new DOMException("Aborted", "AbortError")); };
-    const timer = window.setTimeout(() => { cleanup(); reject(new Error("이미지 비교 시간이 초과되었습니다.")); }, 45_000);
+    const timer = window.setTimeout(() => { cleanup(); reject(new OcrError("matchTimeout")); }, 45_000);
     signal.addEventListener("abort", abort, { once: true });
-    worker.onerror = () => { cleanup(); reject(new Error("이미지 비교기를 실행하지 못했습니다.")); };
+    worker.onerror = () => { cleanup(); reject(new OcrError("matchFailed")); };
     worker.onmessage = (event: MessageEvent<LocalMatches & { error?: string }>) => {
       cleanup();
-      if (event.data.error) reject(new Error(event.data.error));
+      if (event.data.error) reject(workerOcrError(event.data.error, "matchFailed"));
       else resolve(event.data);
     };
     worker.postMessage({ file, metadata, cvUrl: new URL(cvUrl, location.href).href,

@@ -18,6 +18,7 @@ function loadApi(name, globals = {}, dependencies = {}) {
     require: id => {
       if (id in dependencies) return dependencies[id];
       if (id.startsWith("./")) return loadApi(id.slice(2), globals, dependencies);
+      if (id === "@/api/ocr.errors") return loadApi("ocr.errors", globals, dependencies);
       if (id === "fast-fuzzy") return require(id);
       if (id === "@/datas/stats") {
         const statsCode = ts.transpileModule(fs.readFileSync(path.join(__dirname, "../src/datas/stats.ts"), "utf8"), {
@@ -301,7 +302,7 @@ test("OCR extracts every region using its measured horizontal bounds", async () 
   assert.equal(closed.length, 1);
   await assert.rejects(createOcrRegionImages({}, { ...measured,
     bands: measured.bands.map((band, i) => i === 3 ? { ...band, right: band.left } : band),
-  }, new AbortController().signal), /9개 영역/);
+  }, new AbortController().signal), /regionsRequired/);
 });
 test("browser OCR uses a different engine, runs nine full rows, and terminates it", async () => {
   let recognized = 0, terminated = 0, selectedLanguage = "";

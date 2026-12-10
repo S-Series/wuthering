@@ -336,7 +336,7 @@ export default function EchoOcrResultEditor({
             menuShouldScrollIntoView={false}
             isClearable
             isSearchable={false}
-            placeholder="하모니 선택"
+            placeholder={localeText.echoPlaceholders.harmony}
             formatOptionLabel={(option) => formatOptionWithImage_Smaller(option, lang, "11px")}
             value={HARMONY_DROP_OPTION.find((option) => option.value === tempEcho.setId) ?? null}
             onChange={(option) => setTempEcho((prev) => ({ ...prev, setId: option?.value ?? null }))}
@@ -364,7 +364,7 @@ export default function EchoOcrResultEditor({
               menuPosition="fixed"
               menuShouldScrollIntoView={false}
               isSearchable={false}
-              placeholder="주옵션"
+              placeholder={localeText.ocrEditor.mainStat}
               value={MAIN_STAT_OPTION_BASE.find((option) => option.value === tempEcho.mainOption.statId) ?? null}
               onChange={(option) => {
                 if (!option) return;
@@ -380,7 +380,7 @@ export default function EchoOcrResultEditor({
 
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
           <SortableContext items={itemOrder} strategy={verticalListSortingStrategy}>
-            <div className="echo-ocr-result-editor__sub-fields" aria-label="부옵션 순서">
+            <div className="echo-ocr-result-editor__sub-fields" aria-label={localeText.ocrEditor.subOrder}>
               {displayItems.map((item, displayIndex) => (
                 <EchoOcrSubstatItem
                   key={item.id}
@@ -402,7 +402,7 @@ export default function EchoOcrResultEditor({
           onClick={handleApplyData}
           disabled={!tempEcho.echoId || !tempEcho.setId || tempEcho.mainOption.statId === "dummy"}
         >
-          데이터 적용
+          {localeText.applyData}
         </button>}
       </div>
     </div>

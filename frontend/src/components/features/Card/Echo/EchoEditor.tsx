@@ -32,37 +32,6 @@ type DropStyleOption =
   | SelectOptionStatOriginal
   | SelectOpt;
 
-const PLACEHOLDERS = {
-  kr: {
-    cost: "코스트 선택",
-    harmony: "하모니 선택",
-    mainStat: "주옵션 선택",
-    subStat: "부옵션 선택",
-    subValue: "수치 선택",
-  },
-  en: {
-    cost: "Select cost",
-    harmony: "Select harmony",
-    mainStat: "Select main stat",
-    subStat: "Select sub stat",
-    subValue: "Select value",
-  },
-  jp: {
-    cost: "コスト選択",
-    harmony: "ハーモニー選択",
-    mainStat: "メイン選択",
-    subStat: "サブ選択",
-    subValue: "数値選択",
-  },
-  zh: {
-    cost: "选择Cost",
-    harmony: "选择套装",
-    mainStat: "选择主词条",
-    subStat: "选择副词条",
-    subValue: "选择数值",
-  },
-} as const;
-
 const SUB_OPTION_IDS = [0, 1, 2, 3, 4];
 
 function SortableSubOption({ id, children, label }: { id: number; children: ReactNode; label: string }) {
@@ -81,7 +50,7 @@ export default function EchoEditor({ index = 0 }: EchoEditorProps) {
   const { characterData, patchCharacterData } = useCharacter();
   const { openElevatedOverlay, closeElevatedOverlay } = useElevatedOverlay();
   const localeText = locale(lang).card;
-  const placeholders = PLACEHOLDERS[lang] ?? PLACEHOLDERS.kr;
+  const placeholders = localeText.echoPlaceholders;
 
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const [slotHeight, setSlotHeight] = useState(32);

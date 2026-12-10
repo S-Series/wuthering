@@ -11,6 +11,7 @@ import { getEquipmentRank } from "@/types/character.type";
 import EchoOcrResultEditor from "./EchoOcrResultEditor";
 import type { EchoOcrResult } from "./EchoOcrPanel";
 import { recognizeEchoImage, echoOcrResultToRuntime } from "./echoOcr.helpers";
+import { ocrErrorMessage } from "@/api/ocr.errors";
 import { placeBatchEntry, placeBatchPoolEntry, type BatchLayout } from "./echoBatch.layout";
 import "./EchoBatchOcrDialog.css";
 
@@ -71,7 +72,7 @@ export default function EchoBatchOcrDialog({ files, first, startIndex, requestLa
           storeOutcome(i, { result, error: null });
         } catch (error) {
           if (controller.signal.aborted) return;
-          storeOutcome(i, { result: null, error: error instanceof Error ? error.message : "OCR failed" });
+          storeOutcome(i, { result: null, error: ocrErrorMessage(error, text.errors, text.errorFallback) });
         }
       }
     })();
@@ -113,7 +114,7 @@ export default function EchoBatchOcrDialog({ files, first, startIndex, requestLa
       const result = await recognizeEchoImage(files[index], requestLang, controller.signal);
       if (!controller.signal.aborted) storeOutcome(index, { result, error: null });
     } catch (error) {
-      if (!controller.signal.aborted) storeOutcome(index, { result: null, error: error instanceof Error ? error.message : "OCR failed" });
+      if (!controller.signal.aborted) storeOutcome(index, { result: null, error: ocrErrorMessage(error, text.errors, text.errorFallback) });
     } finally { retryRef.current = null; if (!controller.signal.aborted) setRetrying(null); }
   };
   const name = (entry: Entry) => ECHO_CANDIDATES[lang].find(item => item.echoId === entry.echo.echoId)?.text ?? text.batchEmptySlot;

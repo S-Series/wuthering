@@ -1,6 +1,7 @@
 import "@/components/_Layout/Footer.css"
 import { Link } from "react-router-dom";
 import { useAppStore } from "@/stores/appStore";
+import { locale } from "@/locales/locale";
 
 const FOOTER_LINKS = {
     kr: ["서비스 소개", "사용법", "점수 계산 기준", "개인정보처리방침", "이용약관"],
@@ -18,7 +19,7 @@ export default function Footer() {
     return (
         <div id="footer-body">
             <div className="footer-information">
-                <nav className={`footer-links ${lang}-font`} aria-label={lang === "kr" ? "서비스 안내 및 정책" : "Information and policies"}>
+                <nav className={`footer-links ${lang}-font`} aria-label={locale(lang).common.footerNav}>
                     {FOOTER_PATHS.map((path, index) => <Link key={path} to={path}>{FOOTER_LINKS[lang][index]}</Link>)}
                 </nav>
                 <div className="item-slot en-font footer-disclaimer">{FOOTER_TEXT}</div>

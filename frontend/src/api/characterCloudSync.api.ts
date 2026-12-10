@@ -4,13 +4,20 @@ import type { CharacterId } from "@/datas/ids";
 import type { CharacterData } from "@/types/character.type";
 import type { CharacterDataSnapshot } from "@/stores/characterDataStorage";
 
+/** Failures carry a reason code only; the UI maps it to locale text (card.cloudSync*). */
+export type CloudSyncFailure = {
+  ok: false;
+  reason: "login-required" | "membership-required" | "request-failed";
+  status?: number;
+};
+
 export type CloudSyncResult =
   | { ok: true; updatedAt: string | null }
-  | { ok: false; reason: "login-required" | "membership-required" | "request-failed"; message: string };
+  | CloudSyncFailure;
 
 export type CloudDownloadResult =
   | { ok: true; data: CharacterDataSnapshot; updatedAt: string | null }
-  | { ok: false; reason: "login-required" | "membership-required" | "request-failed"; message: string };
+  | CloudSyncFailure;
 
 export function isMembershipUser(user: UserProfile | null) {
   if (!user) return false;
@@ -34,7 +41,6 @@ export async function uploadCharacterCloudData(
     return {
       ok: false,
       reason: "request-failed",
-      message: "VITE_GATEWAY_URL is missing",
     };
   }
 
@@ -44,7 +50,6 @@ export async function uploadCharacterCloudData(
     return {
       ok: false,
       reason: "login-required",
-      message: "로그인이 필요합니다.",
     };
   }
 
@@ -62,7 +67,6 @@ export async function uploadCharacterCloudData(
     return {
       ok: false,
       reason: "membership-required",
-      message: "멤버십 기능입니다.",
     };
   }
 
@@ -70,7 +74,6 @@ export async function uploadCharacterCloudData(
     return {
       ok: false,
       reason: "login-required",
-      message: "로그인이 필요합니다.",
     };
   }
 
@@ -78,7 +81,7 @@ export async function uploadCharacterCloudData(
     return {
       ok: false,
       reason: "request-failed",
-      message: `클라우드 동기화에 실패했습니다. (${response.status})`,
+      status: response.status,
     };
   }
 
@@ -99,7 +102,6 @@ async function requestCharacterCloudData(
     return {
       ok: false,
       reason: "request-failed",
-      message: "VITE_GATEWAY_URL is missing",
     };
   }
 
@@ -109,7 +111,6 @@ async function requestCharacterCloudData(
     return {
       ok: false,
       reason: "login-required",
-      message: "로그인이 필요합니다.",
     };
   }
 
@@ -131,7 +132,6 @@ async function requestCharacterCloudData(
     return {
       ok: false,
       reason: "membership-required",
-      message: "멤버십 기능입니다.",
     };
   }
 
@@ -139,7 +139,6 @@ async function requestCharacterCloudData(
     return {
       ok: false,
       reason: "login-required",
-      message: "로그인이 필요합니다.",
     };
   }
 
@@ -147,7 +146,7 @@ async function requestCharacterCloudData(
     return {
       ok: false,
       reason: "request-failed",
-      message: `클라우드 데이터를 불러오지 못했습니다. (${response.status})`,
+      status: response.status,
     };
   }
 

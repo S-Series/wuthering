@@ -1,6 +1,7 @@
 import { auth } from "@/firebase/firebase";
 import type { VisionResponse } from "./ocr.vision";
 import type { CropMetadata } from "./ocr.preprocess";
+import { OcrError } from "./ocr.errors";
 
 export type OcrApiResponse = {
   success?: boolean;
@@ -42,7 +43,7 @@ export async function requestOcrByUrl(
 
     if (!res.ok) {
       const body = await res.text().catch(() => "");
-      throw new Error(`서버 오류: ${res.status} ${body}`);
+      throw new OcrError("serverError", `${res.status} ${body}`.trim());
     }
 
     const data = (await res.json()) as OcrApiResponse;

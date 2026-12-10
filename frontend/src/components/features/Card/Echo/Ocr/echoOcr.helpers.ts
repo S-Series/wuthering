@@ -3,6 +3,7 @@ import { resolveBatchOcr } from "@/api/ocr.batch.resolve";
 import { matchOcrImages } from "@/api/ocr.match";
 import { prepareOcrImage } from "@/api/ocr.preprocess";
 import { recognizeBrowserOcr } from "@/api/ocr.browser";
+import { OcrError } from "@/api/ocr.errors";
 import { FixedStats } from "@/datas/stats";
 import type { EchoRuntime } from "@/runtime/echo.runtime";
 import type { LangType } from "@/stores/appStore";
@@ -39,7 +40,7 @@ export async function recognizeEchoImage(
   const result = resolveBatchOcr(regions, matches, lang, browserRegions);
   if (!result.echoId && result.echoStats.every(([id]) => id === "dummy")) {
     console.warn("OCR texts could not be resolved", { regions, matches, lang });
-    throw new Error("OCR 텍스트에서 에코와 옵션을 확정하지 못했습니다. 사이트 언어와 게임 언어가 같은지 확인해 주세요.");
+    throw new OcrError("unresolved");
   }
   return result;
 }

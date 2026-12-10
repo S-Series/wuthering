@@ -57,6 +57,70 @@ export const card = {
     cloudSyncExecute: "실행",
     cloudSyncExecuting: "실행 중",
     cloudSyncCancel: "취소",
+    echoPlaceholders: {
+      cost: "코스트 선택",
+      harmony: "하모니 선택",
+      mainStat: "주옵션 선택",
+      subStat: "부옵션 선택",
+      subValue: "수치 선택",
+    },
+    ocrEditor: {
+      mainStat: "주옵션",
+      subOrder: "부옵션 순서",
+    },
+    guide: {
+      close: "닫기",
+      dismiss: "다시 보지 않기",
+      previous: "이전",
+      next: "다음",
+      done: "완료",
+      steps: {
+        management: {
+          title: "데이터 관리 메뉴",
+          description: "캐릭터/무기 데이터, 에코 데이터, 클라우드 동기화를 여는 상단 메뉴입니다. 캐릭터 세팅을 바꾸거나 저장 데이터를 정리할 때 먼저 사용하는 영역입니다.",
+        },
+        cloudSync: {
+          title: "클라우드 동기화",
+          description: "현재 선택한 캐릭터 세팅과 클라우드에 저장된 데이터를 비교합니다. 업로드는 현재 세팅을 저장하고, 다운로드는 저장된 세팅을 불러옵니다.",
+        },
+        actions: {
+          title: "이미지 생성",
+          description: "현재 카드 상태로 이미지를 생성하고, 생성된 이미지가 있으면 다운로드 창을 열 수 있습니다.",
+        },
+        character: {
+          title: "캐릭터 카드",
+          description: "캐릭터 이미지, 공명 체인, 서버/플레이어 정보, 속성 아이콘을 보여줍니다. 이미지 영역을 클릭하면 캐릭터/무기 관리 창이 열립니다.",
+        },
+        constellation: {
+          title: "캐릭터 돌파",
+          description: "캐릭터 이미지 위의 6개 공명 체인 버튼으로 C1부터 C6까지 바로 조정할 수 있습니다. 이미 활성화된 단계를 다시 누르면 C0으로 초기화됩니다.",
+        },
+        weapon: {
+          title: "무기 카드",
+          description: "선택한 무기와 무기 공진 단계, 기본 공격력, 보조 옵션을 표시합니다. 이 영역을 클릭해도 캐릭터/무기 관리 창으로 이동합니다.",
+        },
+        stats: {
+          title: "스탯과 점수",
+          description: "최종 스탯과 장비로 증가한 수치를 확인합니다. 스탯에 마우스를 올리면 같은 부옵션을 가진 우측 에코가 강조됩니다. CV는 크리티컬 점수, AV는 종합점수입니다.",
+        },
+        namecard: {
+          title: "명함 이미지",
+          description: "캐릭터 배경 이미지와 현재 종합 점수를 보여줍니다. 이미지는 클릭해서 원하는 이미지로 바꿀 수 있습니다.",
+        },
+        echos: {
+          title: "장착 에코",
+          description: "현재 장착 중인 5개 에코의 주옵션, 부옵션, 점수를 표시합니다. 클릭하면 에코 데이터 관리 창이 열립니다.",
+        },
+        detail: {
+          title: "추천 가이드",
+          description: "선택한 캐릭터의 추천 파티, 무기, 에코, 주옵션/부옵션, 목표 스탯을 한 번에 확인하는 영역입니다.",
+        },
+        scoreboard: {
+          title: "에코 점수표",
+          description: "에코 점수 기준표를 새 창으로 열어 현재 세팅 점수를 비교할 수 있습니다.",
+        }
+      },
+    },
   },
   en: {
     help: "ⓘ Help",
@@ -113,6 +177,70 @@ export const card = {
     cloudSyncExecute: "Run",
     cloudSyncExecuting: "Running",
     cloudSyncCancel: "Cancel",
+    echoPlaceholders: {
+      cost: "Select cost",
+      harmony: "Select harmony",
+      mainStat: "Select main stat",
+      subStat: "Select sub stat",
+      subValue: "Select value",
+    },
+    ocrEditor: {
+      mainStat: "Main stat",
+      subOrder: "Sub stat order",
+    },
+    guide: {
+      close: "Close",
+      dismiss: "Don't show again",
+      previous: "Previous",
+      next: "Next",
+      done: "Done",
+      steps: {
+        management: {
+          title: "Data management menu",
+          description: "The top menu that opens character/weapon data, echo data and cloud sync. Start here when you change a character setup or tidy up saved data.",
+        },
+        cloudSync: {
+          title: "Cloud sync",
+          description: "Compares the setup of the selected character with the data saved in the cloud. Upload saves the current setup, and download loads the saved one.",
+        },
+        actions: {
+          title: "Image generation",
+          description: "Generates an image from the current card. If an image has already been generated, you can open the download window.",
+        },
+        character: {
+          title: "Character card",
+          description: "Shows the character image, Resonance Chain, server/player information and the attribute icon. Click the image area to open the character/weapon window.",
+        },
+        constellation: {
+          title: "Resonance Chain",
+          description: "Use the six Resonance Chain buttons on the character image to set C1 to C6 directly. Click an active node again to reset to C0.",
+        },
+        weapon: {
+          title: "Weapon card",
+          description: "Shows the selected weapon, its rank, base ATK and secondary stat. Clicking this area also opens the character/weapon window.",
+        },
+        stats: {
+          title: "Stats and scores",
+          description: "Check the final stats and the amounts added by equipment. Hover over a stat to highlight the echoes on the right that have the same sub stat. CV is the crit score and AV is the total score.",
+        },
+        namecard: {
+          title: "Namecard image",
+          description: "Shows the character background image and the current total score. Click the image to replace it with one you like.",
+        },
+        echos: {
+          title: "Equipped echoes",
+          description: "Shows the main stat, sub stats and score of the five equipped echoes. Click to open the echo data window.",
+        },
+        detail: {
+          title: "Recommended guide",
+          description: "Shows the recommended teams, weapons, echoes, main/sub stats and target stats for the selected character in one place.",
+        },
+        scoreboard: {
+          title: "Echo score table",
+          description: "Opens the echo scoring table in a new window so you can compare it with your current setup.",
+        }
+      },
+    },
   },
   jp: {
     help: "ⓘ ヘルプ",
@@ -169,6 +297,70 @@ export const card = {
     cloudSyncExecute: "実行",
     cloudSyncExecuting: "実行中",
     cloudSyncCancel: "キャンセル",
+    echoPlaceholders: {
+      cost: "コスト選択",
+      harmony: "ハーモニー選択",
+      mainStat: "メイン選択",
+      subStat: "サブ選択",
+      subValue: "数値選択",
+    },
+    ocrEditor: {
+      mainStat: "メイン",
+      subOrder: "サブオプションの順序",
+    },
+    guide: {
+      close: "閉じる",
+      dismiss: "今後表示しない",
+      previous: "前へ",
+      next: "次へ",
+      done: "完了",
+      steps: {
+        management: {
+          title: "データ管理メニュー",
+          description: "キャラクター/武器データ、音骸データ、クラウド同期を開く上部メニューです。キャラクターの設定を変えたり、保存データを整理したりするときに最初に使う場所です。",
+        },
+        cloudSync: {
+          title: "クラウド同期",
+          description: "選択中のキャラクター設定とクラウドに保存されたデータを比較します。アップロードは現在の設定を保存し、ダウンロードは保存した設定を読み込みます。",
+        },
+        actions: {
+          title: "画像生成",
+          description: "現在のカードの状態で画像を生成します。生成済みの画像があればダウンロード画面を開けます。",
+        },
+        character: {
+          title: "キャラクターカード",
+          description: "キャラクター画像、共鳴チェーン、サーバー/プレイヤー情報、属性アイコンを表示します。画像部分をクリックするとキャラクター/武器管理画面が開きます。",
+        },
+        constellation: {
+          title: "共鳴チェーン",
+          description: "キャラクター画像の上にある6つの共鳴チェーンボタンで、C1からC6まで直接設定できます。有効な段階をもう一度押すとC0に戻ります。",
+        },
+        weapon: {
+          title: "武器カード",
+          description: "選択した武器と武器の共振ランク、基礎攻撃力、サブステータスを表示します。ここをクリックしてもキャラクター/武器管理画面に移動します。",
+        },
+        stats: {
+          title: "ステータスとスコア",
+          description: "最終ステータスと装備で増えた数値を確認できます。ステータスにカーソルを合わせると、同じサブオプションを持つ右側の音骸が強調されます。CVはクリティカルスコア、AVは総合スコアです。",
+        },
+        namecard: {
+          title: "名刺画像",
+          description: "キャラクターの背景画像と現在の総合スコアを表示します。画像をクリックすると好きな画像に変更できます。",
+        },
+        echos: {
+          title: "装備中の音骸",
+          description: "装備中の5つの音骸のメインオプション、サブオプション、スコアを表示します。クリックすると音骸データ管理画面が開きます。",
+        },
+        detail: {
+          title: "おすすめガイド",
+          description: "選択したキャラクターのおすすめ編成、武器、音骸、メイン/サブオプション、目標ステータスをまとめて確認できます。",
+        },
+        scoreboard: {
+          title: "音骸スコア表",
+          description: "音骸スコアの基準表を新しいウィンドウで開き、現在の設定のスコアと比較できます。",
+        }
+      },
+    },
   },
   zh: {
     help: "ⓘ 帮助",
@@ -225,5 +417,69 @@ export const card = {
     cloudSyncExecute: "执行",
     cloudSyncExecuting: "执行中",
     cloudSyncCancel: "取消",
+    echoPlaceholders: {
+      cost: "选择Cost",
+      harmony: "选择套装",
+      mainStat: "选择主词条",
+      subStat: "选择副词条",
+      subValue: "选择数值",
+    },
+    ocrEditor: {
+      mainStat: "主词条",
+      subOrder: "副词条顺序",
+    },
+    guide: {
+      close: "关闭",
+      dismiss: "不再显示",
+      previous: "上一步",
+      next: "下一步",
+      done: "完成",
+      steps: {
+        management: {
+          title: "数据管理菜单",
+          description: "用于打开角色/武器数据、声骸数据和云同步的顶部菜单。更换角色配置或整理存档数据时，请先从这里开始。",
+        },
+        cloudSync: {
+          title: "云同步",
+          description: "比较当前所选角色的配置与云端保存的数据。上传会保存当前配置，下载会读取已保存的配置。",
+        },
+        actions: {
+          title: "生成图片",
+          description: "按当前卡片状态生成图片；如果已有生成的图片，可以打开下载窗口。",
+        },
+        character: {
+          title: "角色卡片",
+          description: "显示角色图片、共鸣链、服务器/玩家信息和属性图标。点击图片区域可打开角色/武器管理窗口。",
+        },
+        constellation: {
+          title: "共鸣链",
+          description: "通过角色图片上方的6个共鸣链按钮，可直接设置C1至C6。再次点击已激活的节点会重置为C0。",
+        },
+        weapon: {
+          title: "武器卡片",
+          description: "显示所选武器及其谐振等级、基础攻击和副属性。点击此区域同样会打开角色/武器管理窗口。",
+        },
+        stats: {
+          title: "属性与评分",
+          description: "查看最终属性以及装备带来的加成。将鼠标悬停在属性上，右侧拥有相同副词条的声骸会被高亮。CV为暴击评分，AV为综合评分。",
+        },
+        namecard: {
+          title: "名片图片",
+          description: "显示角色背景图片和当前综合评分。点击图片可更换为喜欢的图片。",
+        },
+        echos: {
+          title: "已装备声骸",
+          description: "显示已装备的5个声骸的主词条、副词条和评分。点击可打开声骸数据管理窗口。",
+        },
+        detail: {
+          title: "推荐指南",
+          description: "集中查看所选角色的推荐队伍、武器、声骸、主/副词条和目标属性。",
+        },
+        scoreboard: {
+          title: "声骸评分表",
+          description: "在新窗口中打开声骸评分标准表，与当前配置的评分进行比较。",
+        }
+      },
+    },
   },
 } satisfies Record<LangType, LocaleSchema["card"]>;

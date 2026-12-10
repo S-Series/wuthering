@@ -1,5 +1,7 @@
 import { useMemo } from "react";
 import { useAuthStore } from "@/stores/authStore";
+import { useAppStore } from "@/stores/appStore";
+import { locale } from "@/locales/locale";
 import { useOverlay } from "@/contexts/PopupContext";
 import CharacterSlot from "@/components/features/Characters/CharacterSlot";
 import { characterList } from "@/datas/characters";
@@ -15,6 +17,8 @@ export default function ProfileView() {
 
   const { user, gameProfile, logoutAction } = useAuthStore();
   const { openOverlay } = useOverlay();
+  const { lang } = useAppStore();
+  const text = locale(lang).profile.view;
   const summaryStore = useMemo(() => loadSummaryStore(), []);
 
   const userImageUrl = useMemo(() => {
@@ -64,13 +68,13 @@ export default function ProfileView() {
             </span>
           </div>
           <div className="button-box">
-            <button onClick={() => openOverlay(<GameProfileEdit/>, {title: "게임 프로필 정보수정", width: "auto", height: "min(85vh, 80rem)", ratio: "7 / 16"})}>정보수정</button>
-            <button onClick={() => logoutAction()}>로그아웃</button>
+            <button onClick={() => openOverlay(<GameProfileEdit/>, {title: text.editTitle, width: "auto", height: "min(85vh, 80rem)", ratio: "7 / 16"})}>{text.edit}</button>
+            <button onClick={() => logoutAction()}>{text.logout}</button>
           </div>
         </div>
 
         <div className="game-info">
-          <h2>대표 캐릭터</h2>
+          <h2>{text.mainCharacters}</h2>
           <div className="profile-display-list">
             {topCharacters.map((item) => (
               <CharacterSlot

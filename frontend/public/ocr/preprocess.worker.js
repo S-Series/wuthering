@@ -1,4 +1,5 @@
-/* Classic worker: OpenCV/WASM stays off the UI thread and is freed on termination. */
+/* Classic worker: OpenCV/WASM stays off the UI thread and is freed on termination.
+   Errors are posted as codes from src/api/ocr.errors.ts; the UI owns the wording. */
 self.onmessage = async ({ data }) => {
   let bitmap;
   const mats = [];
@@ -8,13 +9,13 @@ self.onmessage = async ({ data }) => {
     const cv = await self.cv;
     bitmap = await createImageBitmap(data.file);
     const originalWidth = bitmap.width, originalHeight = bitmap.height;
-    if (bitmap.width * bitmap.height > 32000000 || Math.min(bitmap.width, bitmap.height) < 60) throw new Error("이미지 크기를 확인해주세요.");
+    if (bitmap.width * bitmap.height > 32000000 || Math.min(bitmap.width, bitmap.height) < 60) throw new Error("imageSize");
     if (bitmap.height < 1080) {
       const width = Math.round(bitmap.width * 1080 / bitmap.height);
-      if (width * 1080 > 32000000) throw new Error("확대 후 이미지 크기가 너무 큽니다.");
+      if (width * 1080 > 32000000) throw new Error("imageTooLarge");
       const resized = new OffscreenCanvas(width, 1080);
       const context = resized.getContext("2d");
-      if (!context) throw new Error("이미지 확대에 실패했습니다.");
+      if (!context) throw new Error("preprocessFailed");
       context.imageSmoothingEnabled = true;
       context.imageSmoothingQuality = "high";
       context.drawImage(bitmap, 0, 0, width, 1080);
@@ -24,7 +25,7 @@ self.onmessage = async ({ data }) => {
     }
     const w = bitmap.width, h = bitmap.height;
     const profilesResponse = await fetch(new URL("profiles.json", data.assetBase));
-    if (!profilesResponse.ok) throw new Error("이미지 기준 파일을 불러오지 못했습니다.");
+    if (!profilesResponse.ok) throw new Error("profileLoadFailed");
     const profiles = await profilesResponse.json();
     const ratio = w / h, compact = ratio < 1.22;
     const expected = compact ? "panel" : ratio < 1.4 ? "fold" : ratio < 1.65 ? "tablet" : ratio < 1.95 ? "desktop-en" : ratio < 2.25 ? "phone" : "wide";
@@ -39,7 +40,7 @@ self.onmessage = async ({ data }) => {
     const search = new cv.Mat(); mats.push(search);
     cv.cvtColor(rgba, search, cv.COLOR_RGBA2GRAY);
     const response = await fetch(new URL(profile.template, data.assetBase));
-    if (!response.ok) throw new Error("이미지 기준 파일을 불러오지 못했습니다.");
+    if (!response.ok) throw new Error("profileLoadFailed");
     const needleBitmap = await createImageBitmap(await response.blob());
     const tc = new OffscreenCanvas(needleBitmap.width, needleBitmap.height);
     const tx = tc.getContext("2d", { willReadFrequently: true });
@@ -65,9 +66,7 @@ self.onmessage = async ({ data }) => {
     hits.sort((a,b) => b.score-a.score);
     const best = hits[0];
     if (!best || hits.some(hit => hit.score > best.score-0.025 && Math.abs(hit.y-best.y) > best.unit)) {
-      throw new Error(data.source === "window"
-        ? "에코 영역을 찾지 못했습니다. 게임 창에서 COST와 옵션이 보이는 에코 상세 화면을 열어주세요."
-        : "에코 영역을 찾지 못했습니다. COST와 옵션이 보이도록 오른쪽 상세 패널을 잘라 다시 올려주세요.");
+      throw new Error(data.source === "window" ? "panelNotFoundWindow" : "panelNotFoundUpload");
     }
     const clamp = (box) => [Math.max(0, Math.min(w-1, Math.floor(box[0]))), Math.max(0, Math.min(h-1, Math.floor(box[1]))),
       Math.max(1, Math.min(w, Math.ceil(box[2]))), Math.max(1, Math.min(h, Math.ceil(box[3])))];
@@ -103,7 +102,7 @@ self.onmessage = async ({ data }) => {
     const crops = [...headers, ...rows];
     const methods = [...(data.splitHeader ? [name.method, cost.method] : ["profile"]),
       ...detected.map(row => row ? "detected" : "profile")];
-    if (crops.some(b => b[2] <= b[0] || b[3] <= b[1])) throw new Error("에코 영역이 잘려 있습니다.");
+    if (crops.some(b => b[2] <= b[0] || b[3] <= b[1])) throw new Error("panelCropped");
     // Preserve panel-relative X alignment for stat/icon image matching, while OCR
     // reads each band's own left/right bounds.
     const atlasLeft = Math.min(probeBox[0], ...crops.map(b => b[0]));
@@ -127,7 +126,7 @@ self.onmessage = async ({ data }) => {
     self.postMessage({ blob, metadata: { version: 1, width: atlas.width, height: atlas.height, bands, icon,
       sourceWidth: originalWidth, sourceHeight: originalHeight } });
   } catch (error) {
-    self.postMessage({ error: error instanceof Error ? error.message : "이미지 전처리에 실패했습니다." });
+    self.postMessage({ error: error instanceof Error ? error.message : "preprocessFailed" });
   } finally {
     bitmap?.close();
     for (const mat of mats.reverse()) mat.delete();
