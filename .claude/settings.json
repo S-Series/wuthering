@@ -1,23 +1,59 @@
 {
   "permissions": {
+    "defaultMode": "acceptEdits",
     "allow": [
+      "Read",
+      "Glob",
+      "Grep",
       "Bash(git status *)",
       "Bash(git diff *)",
       "Bash(git log *)",
+      "Bash(git show *)",
       "Bash(git add *)",
       "Bash(git rm *)",
       "Bash(git commit *)",
+      "Bash(git branch *)",
+      "Bash(git switch *)",
+      "Bash(git checkout *)",
+      "Bash(git restore *)",
+      "Bash(git merge *)",
+      "Bash(git worktree *)",
       "PowerShell(*git.exe status*)",
       "PowerShell(*git.exe diff*)",
       "PowerShell(*git.exe log*)",
+      "PowerShell(*git.exe show*)",
       "PowerShell(*git.exe add*)",
       "PowerShell(*git.exe rm*)",
-      "PowerShell(*git.exe commit*)"
+      "PowerShell(*git.exe commit*)",
+      "PowerShell(*git.exe branch*)",
+      "PowerShell(*git.exe switch*)",
+      "PowerShell(*git.exe checkout*)",
+      "PowerShell(*git.exe restore*)",
+      "PowerShell(*git.exe merge*)",
+      "PowerShell(*git.exe worktree*)",
+      "PowerShell(*unity.exe command*)",
+      "PowerShell(*Unity.exe -batchmode*)",
+      "PowerShell(Get-ChildItem *)",
+      "PowerShell(Get-Content *)",
+      "PowerShell(Select-String *)",
+      "PowerShell(Test-Path *)",
+      "PowerShell(Get-Process *)",
+      "PowerShell(Get-Item *)",
+      "PowerShell(dotnet build *)"
     ],
     "deny": [
       "Bash(git push *)",
+      "Bash(git reset --hard *)",
+      "Bash(git clean *)",
+      "Bash(git stash *)",
       "PowerShell(*git.exe push*)",
-      "PowerShell(*git push*)"
+      "PowerShell(*git push*)",
+      "PowerShell(*git.exe reset --hard*)",
+      "PowerShell(*git.exe clean*)",
+      "PowerShell(*git.exe stash*)",
+      "PowerShell(*Stop-Process*Unity*)",
+      "PowerShell(*taskkill*Unity*)"
     ]
   }
 }
+ 
