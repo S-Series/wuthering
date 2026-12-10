@@ -145,10 +145,10 @@ export const character: Record<CharacterId, Character> = {
   //*== ver 3.5 ===========================//
   suisui: {
     id: "suisui",
-    en: "",
+    en: "Suisui",
     kr: "수수",
-    jp: "",
-    zh: "",
+    jp: "穂穂",
+    zh: "穗穗",
     hasSkin: false,
     weapon: "rectifier",
     element: "glacio",
@@ -235,7 +235,7 @@ export const character: Record<CharacterId, Character> = {
     id: "denia",
     en: "Denia",
     kr: "데니아",
-    jp: "stay tune",
+    jp: "ダーニャ",
     zh: "达妮娅",
     hasSkin: false,
     weapon: "rectifier",
@@ -265,8 +265,8 @@ export const character: Record<CharacterId, Character> = {
     id: "sigrika",
     en: "Sigrika",
     kr: "시그리카",
-    jp: "",
-    zh: "",
+    jp: "シグリカ",
+    zh: "西格莉卡",
     hasSkin: false,
     weapon: "gauntlet",
     element: "aero",
@@ -281,8 +281,8 @@ export const character: Record<CharacterId, Character> = {
     id: "luuk_herssen",
     en: "Luuk Herssen",
     kr: "루크 헤르센",
-    jp: "エイメス",
-    zh: "爱弥斯",
+    jp: "リューク・ヘルセン",
+    zh: "陆·赫斯",
     hasSkin: false,
     weapon: "gauntlet",
     element: "spectro",
@@ -309,7 +309,7 @@ export const character: Record<CharacterId, Character> = {
   //*== ver 3.0 ===========================//
   mornye: {
     id: "mornye",
-    en: "mornye",
+    en: "Mornye",
     kr: "모니에",
     jp: "モーニエ",
     zh: "莫宁",
@@ -323,7 +323,7 @@ export const character: Record<CharacterId, Character> = {
   },
   lynae: {
     id: "lynae",
-    en: "lynae",
+    en: "Lynae",
     kr: "린네",
     jp: "リンネー",
     zh: "琳奈",
@@ -340,7 +340,7 @@ export const character: Record<CharacterId, Character> = {
   //*== ver 2.8 ===========================//
   chisa: {
     id: "chisa",
-    en: "chisa",
+    en: "Chisa",
     kr: "치사",
     jp: "千咲",
     zh: "千咲",
@@ -354,7 +354,7 @@ export const character: Record<CharacterId, Character> = {
   },
   buling: {
     id: "buling",
-    en: "buling",
+    en: "Buling",
     kr: "복링",
     jp: "卜霊",
     zh: "卜灵",
@@ -370,7 +370,7 @@ export const character: Record<CharacterId, Character> = {
   //*== ver 2.7 ===========================//
   qiuyuan: {
     id: "qiuyuan",
-    en: "qiuyuan",
+    en: "Qiuyuan",
     kr: "구원",
     jp: "仇遠",
     zh: "仇远",
@@ -384,7 +384,7 @@ export const character: Record<CharacterId, Character> = {
   },
   galbrena: {
     id: "galbrena",
-    en: "galbrena",
+    en: "Galbrena",
     kr: "갈브레나",
     jp: "ガルブレーナ",
     zh: "嘉贝莉娜",
@@ -400,7 +400,7 @@ export const character: Record<CharacterId, Character> = {
   //*== ver 2.6 ===========================//
   iuno: {
     id: "iuno",
-    en: "iuno",
+    en: "Iuno",
     kr: "유노",
     jp: "ユーノ",
     zh: "尤诺",
@@ -414,7 +414,7 @@ export const character: Record<CharacterId, Character> = {
   },
   augusta: {
     id: "augusta",
-    en: "augusta",
+    en: "Augusta",
     kr: "아우구스타",
     jp: "オーガスタ",
     zh: "奥古斯塔",
@@ -430,7 +430,7 @@ export const character: Record<CharacterId, Character> = {
   //*== ver 2.5 ===========================//
   phrolova: {
     id: "phrolova",
-    en: "phrolova",
+    en: "Phrolova",
     kr: "플로로",
     jp: "フローヴァ",
     zh: "弗洛洛",
@@ -446,7 +446,7 @@ export const character: Record<CharacterId, Character> = {
   //*== ver 2.4 ===========================//
   lupa: {
     id: "lupa",
-    en: "lupa",
+    en: "Lupa",
     kr: "루파",
     jp: "ルパ",
     zh: "露帕",
@@ -460,7 +460,7 @@ export const character: Record<CharacterId, Character> = {
   },
   cartethyia: {
     id: "cartethyia",
-    en: "cartethyia",
+    en: "Cartethyia",
     kr: "카르티시아",
     jp: "カルテジア",
     zh: "卡提希娅",
@@ -476,7 +476,7 @@ export const character: Record<CharacterId, Character> = {
   //*== ver 2.3 ===========================//
   chiaccona: {
     id: "chiaccona",
-    en: "chiaccona",
+    en: "Ciaccona",
     kr: "샤콘",
     jp: "シャコンヌ",
     zh: "夏空",
@@ -490,7 +490,7 @@ export const character: Record<CharacterId, Character> = {
   },
   zani: {
     id: "zani",
-    en: "zani",
+    en: "Zani",
     kr: "젠니",
     jp: "ザンニー",
     zh: "赞妮",
@@ -506,7 +506,7 @@ export const character: Record<CharacterId, Character> = {
   //*== ver 2.2 ===========================//
   cantarella: {
     id: "cantarella",
-    en: "cantarella",
+    en: "Cantarella",
     kr: "칸타렐라",
     jp: "カンタレラ",
     zh: "坎特蕾拉",
@@ -520,10 +520,10 @@ export const character: Record<CharacterId, Character> = {
   },
   rover_aero: {
     id: "rover_aero",
-    en: "rover : Aero",
+    en: "Rover: Aero",
     kr: "방랑자 (기류)",
-    jp: "漂泊者",
-    zh: "漂泊者",
+    jp: "漂泊者（気動）",
+    zh: "漂泊者（气动）",
     hasSkin: false,
     weapon: "sword",
     element: "aero",
@@ -536,7 +536,7 @@ export const character: Record<CharacterId, Character> = {
   //*== ver 2.1 ===========================//
   brant: {
     id: "brant",
-    en: "brant",
+    en: "Brant",
     kr: "브랜트",
     jp: "ブラント",
     zh: "布兰特",
@@ -550,7 +550,7 @@ export const character: Record<CharacterId, Character> = {
   },
   phoebe: {
     id: "phoebe",
-    en: "phoebe",
+    en: "Phoebe",
     kr: "페비",
     jp: "フィービー",
     zh: "菲比",
@@ -566,7 +566,7 @@ export const character: Record<CharacterId, Character> = {
   //*== ver 2.0 ===========================//
   roccia: {
     id: "roccia",
-    en: "roccia",
+    en: "Roccia",
     kr: "로코코",
     jp: "ロココ",
     zh: "洛可可",
@@ -580,7 +580,7 @@ export const character: Record<CharacterId, Character> = {
   },
   carlotta: {
     id: "carlotta",
-    en: "carlotta",
+    en: "Carlotta",
     kr: "카를로타",
     jp: "カルロッタ",
     zh: "珂莱塔",
@@ -597,7 +597,7 @@ export const character: Record<CharacterId, Character> = {
   //*== ver 1.4 ===========================//
   lumi: {
     id: "lumi",
-    en: "lumi",
+    en: "Lumi",
     kr: "루미",
     jp: "灯灯",
     zh: "灯灯",
@@ -611,7 +611,7 @@ export const character: Record<CharacterId, Character> = {
   },
   camellya: {
     id: "camellya",
-    en: "camellya",
+    en: "Camellya",
     kr: "카멜리아",
     jp: "ツバキ",
     zh: "椿",
@@ -627,7 +627,7 @@ export const character: Record<CharacterId, Character> = {
   //*== ver 1.3 ===========================//
   youhu: {
     id: "youhu",
-    en: "youhu",
+    en: "Youhu",
     kr: "유호",
     jp: "釉瑚",
     zh: "釉瑚",
@@ -641,7 +641,7 @@ export const character: Record<CharacterId, Character> = {
   },
   shorekeeper: {
     id: "shorekeeper",
-    en: "shorekeeper",
+    en: "The Shorekeeper",
     kr: "파수인",
     jp: "ショアキーパー",
     zh: "守岸人",
@@ -657,7 +657,7 @@ export const character: Record<CharacterId, Character> = {
   //*== ver 1.2 ===========================//
   xiangliyao: {
     id: "xiangliyao",
-    en: "xiangliyao",
+    en: "Xiangli Yao",
     kr: "상리요",
     jp: "相里要",
     zh: "相里要",
@@ -671,7 +671,7 @@ export const character: Record<CharacterId, Character> = {
   },
   zhezhi: {
     id: "zhezhi",
-    en: "zhezhi",
+    en: "Zhezhi",
     kr: "절지",
     jp: "折枝",
     zh: "折枝",
@@ -687,7 +687,7 @@ export const character: Record<CharacterId, Character> = {
   //*== ver 1.1 ===========================//
   changli: {
     id: "changli",
-    en: "changli",
+    en: "Changli",
     kr: "장리",
     jp: "長離",
     zh: "长离",
@@ -701,7 +701,7 @@ export const character: Record<CharacterId, Character> = {
   },
   jinhsi: {
     id: "jinhsi",
-    en: "jinhsi",
+    en: "Jinhsi",
     kr: "금희",
     jp: "今汐",
     zh: "今汐",
@@ -717,7 +717,7 @@ export const character: Record<CharacterId, Character> = {
   //*== ver 1.0 ===========================//
   yinlin: {
     id: "yinlin",
-    en: "yinlin",
+    en: "Yinlin",
     kr: "음림",
     jp: "吟霖",
     zh: "吟霖",
@@ -731,7 +731,7 @@ export const character: Record<CharacterId, Character> = {
   },
   jiyan: {
     id: "jiyan",
-    en: "jiyan",
+    en: "Jiyan",
     kr: "기염",
     jp: "忌炎",
     zh: "忌炎",
@@ -745,10 +745,10 @@ export const character: Record<CharacterId, Character> = {
   },
   rover_havoc: {
     id: "rover_havoc",
-    en: "rover : Havoc",
+    en: "Rover: Havoc",
     kr: "방랑자 (인멸)",
-    jp: "漂泊者",
-    zh: "漂泊者",
+    jp: "漂泊者（消滅）",
+    zh: "漂泊者（湮灭）",
     hasSkin: false,
     weapon: "sword",
     element: "havoc",
@@ -762,10 +762,10 @@ export const character: Record<CharacterId, Character> = {
   //# 5★
   rover_spectro: {
     id: "rover_spectro",
-    en: "rover : Spectro",
+    en: "Rover: Spectro",
     kr: "방랑자 (회절)",
-    jp: "漂泊者",
-    zh: "漂泊者",
+    jp: "漂泊者（回折）",
+    zh: "漂泊者（衍射）",
     hasSkin: false,
     weapon: "sword",
     element: "spectro",
@@ -776,7 +776,7 @@ export const character: Record<CharacterId, Character> = {
   },
   verina: {
     id: "verina",
-    en: "verina",
+    en: "Verina",
     kr: "벨리나",
     jp: "ヴェリーナ",
     zh: "维里奈",
@@ -790,7 +790,7 @@ export const character: Record<CharacterId, Character> = {
   },
   calcharo: {
     id: "calcharo",
-    en: "calcharo",
+    en: "Calcharo",
     kr: "카카루",
     jp: "カカロ",
     zh: "卡卡罗",
@@ -804,7 +804,7 @@ export const character: Record<CharacterId, Character> = {
   },
   encore: {
     id: "encore",
-    en: "encore",
+    en: "Encore",
     kr: "앙코",
     jp: "アンコ",
     zh: "安可",
@@ -818,7 +818,7 @@ export const character: Record<CharacterId, Character> = {
   },
   jianxin: {
     id: "jianxin",
-    en: "jianxin",
+    en: "Jianxin",
     kr: "감심",
     jp: "鑑心",
     zh: "鉴心",
@@ -832,7 +832,7 @@ export const character: Record<CharacterId, Character> = {
   },
   lingyang: {
     id: "lingyang",
-    en: "lingyang",
+    en: "Lingyang",
     kr: "능양",
     jp: "凌陽",
     zh: "凌阳",
@@ -847,10 +847,10 @@ export const character: Record<CharacterId, Character> = {
   //# 4★
   sanhua: {
     id: "sanhua",
-    en: "sanhua",
+    en: "Sanhua",
     kr: "산화",
-    jp: "",
-    zh: "",
+    jp: "散華",
+    zh: "散华",
     hasSkin: false,
     weapon: "sword",
     element: "glacio",
@@ -861,10 +861,10 @@ export const character: Record<CharacterId, Character> = {
   },
   baizhi: {
     id: "baizhi",
-    en: "baizhi",
+    en: "Baizhi",
     kr: "설지",
-    jp: "",
-    zh: "",
+    jp: "白芷",
+    zh: "白芷",
     hasSkin: false,
     weapon: "rectifier",
     element: "glacio",
@@ -875,10 +875,10 @@ export const character: Record<CharacterId, Character> = {
   },
   chixia: {
     id: "chixia",
-    en: "chixia",
+    en: "Chixia",
     kr: "치샤",
-    jp: "",
-    zh: "",
+    jp: "熾霞",
+    zh: "炽霞",
     hasSkin: false,
     weapon: "pistol",
     element: "fusion",
@@ -889,10 +889,10 @@ export const character: Record<CharacterId, Character> = {
   },
   mortefi: {
     id: "mortefi",
-    en: "mortefi",
+    en: "Mortefi",
     kr: "모르테피",
-    jp: "",
-    zh: "",
+    jp: "モルトフィー",
+    zh: "莫特斐",
     hasSkin: false,
     weapon: "pistol",
     element: "fusion",
@@ -903,10 +903,10 @@ export const character: Record<CharacterId, Character> = {
   },
   yuanwu: {
     id: "yuanwu",
-    en: "yuanwu",
+    en: "Yuanwu",
     kr: "연무",
-    jp: "",
-    zh: "",
+    jp: "淵武",
+    zh: "渊武",
     hasSkin: false,
     weapon: "gauntlet",
     element: "electro",
@@ -917,10 +917,10 @@ export const character: Record<CharacterId, Character> = {
   },
   yangyang: {
     id: "yangyang",
-    en: "yangyang",
+    en: "Yangyang",
     kr: "양양",
-    jp: "",
-    zh: "",
+    jp: "秧秧",
+    zh: "秧秧",
     hasSkin: false,
     weapon: "sword",
     element: "aero",
@@ -931,10 +931,10 @@ export const character: Record<CharacterId, Character> = {
   },
   aalto: {
     id: "aalto",
-    en: "aalto",
+    en: "Aalto",
     kr: "알토",
-    jp: "",
-    zh: "",
+    jp: "アールト",
+    zh: "秋水",
     hasSkin: false,
     weapon: "pistol",
     element: "aero",
@@ -945,10 +945,10 @@ export const character: Record<CharacterId, Character> = {
   },
   taoqi: {
     id: "taoqi",
-    en: "taoqi",
+    en: "Taoqi",
     kr: "도기",
-    jp: "",
-    zh: "",
+    jp: "桃祈",
+    zh: "桃祈",
     hasSkin: false,
     weapon: "broadblade",
     element: "havoc",
@@ -959,10 +959,10 @@ export const character: Record<CharacterId, Character> = {
   },
   danjin: {
     id: "danjin",
-    en: "danjin",
+    en: "Danjin",
     kr: "단근",
-    jp: "",
-    zh: "",
+    jp: "丹瑾",
+    zh: "丹瑾",
     hasSkin: false,
     weapon: "sword",
     element: "havoc",

@@ -199,10 +199,10 @@ export const FixedStats = {
   },
   typeBns: {
     id: "typeBns",
-    en: "",
+    en: "All-Attribute DMG Bonus",
     kr: "모든속성 피해보너스",
-    jp: "",
-    zh: "",
+    jp: "全属性ダメージアップ",
+    zh: "全属性伤害加成",
     ValueMain: [0, 0, 0],
     ValueSub: [],
   }
