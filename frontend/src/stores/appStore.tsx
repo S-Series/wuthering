@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect, useLayoutEffect } from "react";
 import type { ReactNode } from "react";
+import { detectInitialLang } from "@/utils/detectLang";
 
 // ===============================================
 
@@ -50,16 +51,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const [isAppStorageReady, setIsAppStorageReady] = useState(false);
 
     const [lang, setLang] = useState<LangType>(() => {
-        const saved = localStorage.getItem("LastLang");
-        if (
-            saved === "kr" ||
-            saved === "en" ||
-            saved === "jp" ||
-            saved === "zh"
-        ) {
-            return saved;
-        }
-        return "kr";
+        return detectInitialLang(
+            localStorage.getItem("LastLang"),
+            typeof navigator === "undefined" ? undefined : navigator
+        );
     });
     const [characterId, setCharacterId] = useState<string | null>(() => {
         return localStorage.getItem("LastCharacter");

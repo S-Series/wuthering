@@ -32,6 +32,11 @@ worktree: `.worktrees/i18n-ocr-locale` (develop `f9703f6c`에서 분기). push�
   - `card.dragNotice`/`echoRows`/`breakthrough`/`imageManage`, `home.dayUnit` 추가(4개 언어). 연결: `EchoDragPerformanceNotice`, `EchoInventoryBoard`(착용/예비슬롯), `pages/Card/Character.tsx`(돌파 라벨), `pages/Card/index.tsx`(드래그 안내 제목, 이미지 관리 버튼), `pages/Home.tsx`(남은 시간의 "일").
   - `utils/seasonUtils.ts` `RemainingTime.text` → `timeText`(일 단위 표기는 화면에서 붙임).
   - `locales/constellNotes.ts` 추가: `characterConstellStats.ts`의 한글 조건 문구 92종 중 77종을 en/jp/zh로 번역. `tooltipContent.ts`가 `constellNoteText()`로 표시. 데이터 파일은 그대로.
+- **F. 첫 방문 시 브라우저 언어 자동 선택** (마스터 요청, 2026-12-10)
+  - `frontend/src/utils/detectLang.ts`: 저장된 `LastLang`이 있으면 그 값, 없으면 `navigator.languages[0]`(ko→kr, ja→jp, zh*→zh, 그 외→en). `navigator`가 없거나(prerender) `navigator.webdriver`가 true이거나 UA가 봇·미리보기(Googlebot, bingbot, Yeti, Daum, DuckDuckBot, Baiduspider, Yandex, facebookexternalhit, Twitterbot, Slackbot, Discordbot, kakaotalk-scrap, headless 등)이면 kr 유지.
+  - `stores/appStore.tsx` 초기 언어가 위 함수를 사용. 테스트 `frontend/tests/detect-lang.test.cjs` 5개.
+  - `document.documentElement.lang`은 `seo/PageSeo.tsx`가 이미 선택 언어에 맞춰 바꾸고 있음(/about, /guide, /guide/scoring, /privacy, /terms는 항상 ko). 변경하지 않음.
+  - 검증: tsc 22 errors, eslint 196 errors(둘 다 develop과 동일), build 성공, `node --test tests/` 150/150, `node --test tests/seo.test.mjs` 통과.
 - **검증 (E 커밋 시점, D 커밋 때도 같은 결과)**
   - `npx tsc -p tsconfig.app.json --noEmit`: 22 errors (develop과 동일, 줄 번호만 이동)
   - `npx eslint .`: 196 errors (같은 시점에 메인 체크아웃 develop에서 잰 값도 196, 파일별 차이 없음)
@@ -49,7 +54,7 @@ worktree: `.worktrees/i18n-ocr-locale` (develop `f9703f6c`에서 분기). push�
 
 ## Blockers
 
-- 마스터 결정 필요: 첫 방문 시 `navigator.language`로 언어 자동 선택. 구현하지 않았음. Googlebot은 보통 en-US로 렌더링하므로 한국어 대상 페이지가 영어 UI·`html lang="en"`으로 색인될 수 있음.
+- 기존 방문자는 `LastLang`이 이미 저장돼 있어 자동 선택의 영향을 받지 않음. 봇 목록에 없는 크롤러가 en-US로 렌더링하면 영어 UI로 볼 수 있음.
 
 ## Notes
 
