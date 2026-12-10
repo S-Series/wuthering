@@ -138,7 +138,7 @@ export default function Card() {
         }}
       />,
       {
-        title: "드래그 성능 안내",
+        title: localeText.dragNotice.title,
         width: "min(92vw, 34rem)",
         ratio: null,
         closeOnEsc: true,
@@ -758,7 +758,7 @@ export default function Card() {
             <div className="item-slot">
               <button className="card-page-button content bottom"
                 disabled={true}>
-                <span>{/*localeText.image1*/} 캐릭터 이미지 관리</span>
+                <span>{localeText.imageManage}</span>
               </button>
             </div>
 

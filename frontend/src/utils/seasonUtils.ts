@@ -12,7 +12,7 @@ export type RemainingTime = {
   hours: number;
   minutes: number;
   seconds: number;
-  text: string;
+  timeText: string;
 };
 
 const parseDateOnly = (date: string): Date => new Date(`${date}T00:00:00`);
@@ -153,7 +153,7 @@ export const getRemainingTime = (
     hours,
     minutes,
     seconds,
-    text: days > 0 ? `${days}일 ${timeText}` : timeText,
+    timeText,
   };
 };
 

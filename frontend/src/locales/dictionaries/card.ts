@@ -64,6 +64,20 @@ export const card = {
       subStat: "부옵션 선택",
       subValue: "수치 선택",
     },
+    dragNotice: {
+      title: "드래그 성능 안내",
+      body: "현재 브라우저가 소프트웨어 렌더링으로 동작 중일 수 있습니다. 에코 목록 드래그가 버벅이면 브라우저 설정에서 하드웨어 가속을 켜는 것을 권장합니다.",
+      confirm: "확인",
+    },
+    echoRows: {
+      equipped: "착용",
+      spare: "예비슬롯",
+    },
+    breakthrough: {
+      character: "캐릭터 돌파",
+      weapon: "무기 돌파",
+    },
+    imageManage: "캐릭터 이미지 관리",
     ocrEditor: {
       mainStat: "주옵션",
       subOrder: "부옵션 순서",
@@ -184,6 +198,20 @@ export const card = {
       subStat: "Select sub stat",
       subValue: "Select value",
     },
+    dragNotice: {
+      title: "Drag performance notice",
+      body: "Your browser may be using software rendering. If dragging the Echo list stutters, turn on hardware acceleration in your browser settings.",
+      confirm: "OK",
+    },
+    echoRows: {
+      equipped: "Equipped",
+      spare: "Spare",
+    },
+    breakthrough: {
+      character: "Resonance Chain",
+      weapon: "Weapon rank",
+    },
+    imageManage: "Manage character image",
     ocrEditor: {
       mainStat: "Main stat",
       subOrder: "Sub stat order",
@@ -304,6 +332,20 @@ export const card = {
       subStat: "サブ選択",
       subValue: "数値選択",
     },
+    dragNotice: {
+      title: "ドラッグ性能のご案内",
+      body: "ブラウザがソフトウェアレンダリングで動作している可能性があります。音骸リストのドラッグがカクつく場合は、ブラウザ設定でハードウェアアクセラレーションを有効にしてください。",
+      confirm: "確認",
+    },
+    echoRows: {
+      equipped: "装備中",
+      spare: "予備スロット",
+    },
+    breakthrough: {
+      character: "共鳴チェーン",
+      weapon: "武器ランク",
+    },
+    imageManage: "キャラクター画像の管理",
     ocrEditor: {
       mainStat: "メイン",
       subOrder: "サブオプションの順序",
@@ -424,6 +466,20 @@ export const card = {
       subStat: "选择副词条",
       subValue: "选择数值",
     },
+    dragNotice: {
+      title: "拖动性能提示",
+      body: "当前浏览器可能正在使用软件渲染。如果拖动声骸列表时卡顿，建议在浏览器设置中开启硬件加速。",
+      confirm: "确定",
+    },
+    echoRows: {
+      equipped: "已装备",
+      spare: "备用栏位",
+    },
+    breakthrough: {
+      character: "共鸣链",
+      weapon: "武器谐振",
+    },
+    imageManage: "管理角色图片",
     ocrEditor: {
       mainStat: "主词条",
       subOrder: "副词条顺序",

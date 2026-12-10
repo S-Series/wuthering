@@ -1,4 +1,5 @@
 import { character } from "@/datas/characters";
+import { constellNoteText } from "@/locales/constellNotes";
 import { getCharacterMeta } from "@/datas/characters.meta";
 import { characterConstellStats, type CharacterConstell } from "@/datas/characterConstellStats";
 import type { CharacterId } from "@/datas/ids";
@@ -101,7 +102,7 @@ export function gameTooltip(kind: string, id: string, context: TooltipContext): 
     const level = Number(id);
     if (!Number.isInteger(level) || level < 0 || level > 6) return null;
     const effects = characterConstellStats[characterId]?.[level as CharacterConstell] ?? [];
-    return { title: `${character[characterId][lang]} · C${level}`, description: tr(lang, "이 단계까지 돌파를 설정합니다. 전용 공격·고정값 효과는 전체 스탯에 합산하지 않습니다.", "Set the Resonance Chain to this level. Attack-specific and fixed-value effects are not added to general stats.", "この段階まで共鳴チェーンを設定します。特定攻撃・固定値の効果は全体ステータスに加算しません。", "设定到此共鸣链层数。专属攻击及固定数值效果不计入通用属性。"), lines: effects.flatMap(effect => [effect.note, ...(["specific", "fixed", "unknown"].includes(effect.scope) ? [] : values(effect.stats))].filter((s): s is string => Boolean(s))) };
+    return { title: `${character[characterId][lang]} · C${level}`, description: tr(lang, "이 단계까지 돌파를 설정합니다. 전용 공격·고정값 효과는 전체 스탯에 합산하지 않습니다.", "Set the Resonance Chain to this level. Attack-specific and fixed-value effects are not added to general stats.", "この段階まで共鳴チェーンを設定します。特定攻撃・固定値の効果は全体ステータスに加算しません。", "设定到此共鸣链层数。专属攻击及固定数值效果不计入通用属性。"), lines: effects.flatMap(effect => [effect.note && constellNoteText(effect.note, lang), ...(["specific", "fixed", "unknown"].includes(effect.scope) ? [] : values(effect.stats))].filter((s): s is string => Boolean(s))) };
   }
   if (kind === "skill" && valid(locale(lang).cardDetail.skills, id)) return {
     title: locale(lang).cardDetail.skills[id],

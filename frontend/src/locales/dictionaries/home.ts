@@ -18,6 +18,7 @@ export const home = {
     inGameInfo: "인게임 정보",
     reset: "초기화",
     seasonWaiting: "시즌 대기 중",
+    dayUnit: "일",
     showcase: "특별 진열대",
   },
   en: {
@@ -36,6 +37,7 @@ export const home = {
     inGameInfo: "In-Game Information",
     reset: "Reset",
     seasonWaiting: "Waiting for season",
+    dayUnit: "d",
     showcase: "Featured Showcase",
   },
   jp: {
@@ -54,6 +56,7 @@ export const home = {
     inGameInfo: "ゲーム内情報",
     reset: "リセット",
     seasonWaiting: "シーズン待機中",
+    dayUnit: "日",
     showcase: "特別展示",
   },
   zh: {
@@ -72,6 +75,7 @@ export const home = {
     inGameInfo: "游戏内信息",
     reset: "重置",
     seasonWaiting: "等待赛季",
+    dayUnit: "天",
     showcase: "特别展示",
   },
 } satisfies Record<LangType, LocaleSchema["home"]>;

@@ -28,7 +28,11 @@ worktree: `.worktrees/i18n-ocr-locale` (develop `f9703f6c`에서 분기). push�
   - 연결: Profile(Login, AccountRecovery, ProfileEdit, ProfileView), Footer aria-label, NotFound(`lang` prop, 앱에서는 `LocalizedNotFound`, prerender는 기본 kr 유지), CardGuideOverlay, EchoEditor placeholder, EchoOcrResultEditor.
   - OCR 오류: `api/ocr.errors.ts`(`OcrError` + 언어 없는 코드). `ocr.api/batch/browser/match/preprocess/regions.ts`, `echoOcr.helpers.ts`, `public/ocr/*.worker.js`가 코드를 던지고, `EchoOcrPanel`/`EchoBatchOcrDialog`가 `ocrErrorMessage()`로 표시 시점에 번역.
   - `characterCloudSync.api.ts`: 실패 결과에서 `message` 제거, `reason`만 반환. `CloudSyncManager`가 reason → 사전 문자열로 변환.
-- **검증 (D 커밋 시점)**
+- **E. 남은 한글 하드코딩 정리** (D 커밋 `27f244ff` 이후)
+  - `card.dragNotice`/`echoRows`/`breakthrough`/`imageManage`, `home.dayUnit` 추가(4개 언어). 연결: `EchoDragPerformanceNotice`, `EchoInventoryBoard`(착용/예비슬롯), `pages/Card/Character.tsx`(돌파 라벨), `pages/Card/index.tsx`(드래그 안내 제목, 이미지 관리 버튼), `pages/Home.tsx`(남은 시간의 "일").
+  - `utils/seasonUtils.ts` `RemainingTime.text` → `timeText`(일 단위 표기는 화면에서 붙임).
+  - `locales/constellNotes.ts` 추가: `characterConstellStats.ts`의 한글 조건 문구 92종 중 77종을 en/jp/zh로 번역. `tooltipContent.ts`가 `constellNoteText()`로 표시. 데이터 파일은 그대로.
+- **검증 (E 커밋 시점, D 커밋 때도 같은 결과)**
   - `npx tsc -p tsconfig.app.json --noEmit`: 22 errors (develop과 동일, 줄 번호만 이동)
   - `npx eslint .`: 196 errors (같은 시점에 메인 체크아웃 develop에서 잰 값도 196, 파일별 차이 없음)
   - `npm run build`: 성공
@@ -39,12 +43,13 @@ worktree: `.worktrees/i18n-ocr-locale` (develop `f9703f6c`에서 분기). push�
 - en/jp/zh 실제 에코 상세 스크린샷으로 아래 "스크린샷 필요" 항목 확인.
 - en/jp/zh 스탯 라벨 템플릿을 넣으려면 `public/ocr/<lang>/`에 kr과 같은 17개 파일을 두고 `ocr.match.ts`의 `STAT_TEMPLATE_LANGS`에 언어를 추가.
 - `public/flag-zh.png` 추가 (Navbar가 참조하지만 파일이 없음).
-- 범위 밖이라 남겨둔 한글 하드코딩: `components/common/tooltipContent.ts`, `Card/Stats/CardStatGauges.tsx`, `EchoDragPerformanceNotice.tsx`, `EchoInventoryBoard.tsx`, `GlobalNoticePopup.tsx`, `ocr.browser.ts` 진행 단계 문자열("모델 로딩"/"문자 인식"/"완료"), `datas/characterConstellStats.ts`의 `note` 92종.
+- 돌파 조건 문구 중 번역하지 않은 15종(한글 스킬명만 있어 공식 en/jp/zh 명칭 확인 필요, 다른 언어에서도 한글로 표시됨): 꿈내음/꿈결에 숨 쉬는 향기/꿈의 안식처(릴리 계열 4종), 종막·종말, 영원한 피어남, 합일 모드/합일 증폭(2종), 여우의 별자리, 전자기 모드 전도 이상, 금쇄의 계약자, 침습하는 음·황천길·타오르는 양·인도, 영혼 습격·성천 유랑·황천의 축복, 경연·이매망량, Ultimate Tactics 전도 이상 5스택. 번역은 `locales/constellNotes.ts`에 항목을 추가하면 됨.
+- 남은 한글: `ocr.browser.ts` 진행 단계 문자열("모델 로딩"/"문자 인식"/"완료", `/dev`의 LiveOcr에서만 표시), `firebase.ts`·`authStore.tsx`의 내부 오류 메시지 3개, `tooltipTarget.ts`의 "Language · 언어" 같은 병기 제목 3개, `App.tsx`의 개인정보처리방침/이용약관 제목(해당 페이지가 한국어 전용).
+- `tooltipContent.ts`, `CardStatGauges.tsx`, `GlobalNoticePopup.tsx`, `buildTargets.ts`는 사전 파일 밖에 있지만 이미 4개 언어가 들어 있어 옮기지 않았음.
 
 ## Blockers
 
 - 마스터 결정 필요: 첫 방문 시 `navigator.language`로 언어 자동 선택. 구현하지 않았음. Googlebot은 보통 en-US로 렌더링하므로 한국어 대상 페이지가 영어 UI·`html lang="en"`으로 색인될 수 있음.
-- 마스터 결정 필요: `characterConstellStats.ts` `note`(92종, 현재 `string`)를 4개 언어로 옮길지. 타입 변경과 번역 분량이 커서 이번 작업에서는 제외.
 
 ## Notes
 
@@ -63,6 +68,8 @@ worktree: `.worktrees/i18n-ocr-locale` (develop `f9703f6c`에서 분기). push�
 - 추측: Imagemaker는 zh에 NotoSansTC를 쓰는데 데이터는 간체라 일부 글자가 빠질 수 있음. 렌더 결과 확인 필요.
 
 ### 확인하지 못한 이름
+
+- `constellNotes.ts`: 데이터에 영어로 적힌 스킬명은 jp/zh에서도 영어 그대로 둠(공식 jp/zh 스킬명 미확인). 속성·스킬 종류 용어는 `stats.ts` 표기를 따름.
 
 - `echos.ts` zh 기계 변환 4개: 无铭探索者, 炉芯机骸, 共鸣回响·冠顶苍隼, 蚀脊龙.
 - `characters.ts` hsin의 kr "여우의 별자리"는 이상해 보이지만 그대로 둠.

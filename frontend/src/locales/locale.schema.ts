@@ -130,6 +130,7 @@ export type LocaleSchema = {
     inGameInfo: string;
     reset: string;
     seasonWaiting: string;
+    dayUnit: string;
     showcase: string;
   };
   characters: {
@@ -207,6 +208,20 @@ export type LocaleSchema = {
       subStat: string;
       subValue: string;
     };
+    dragNotice: {
+      title: string;
+      body: string;
+      confirm: string;
+    };
+    echoRows: {
+      equipped: string;
+      spare: string;
+    };
+    breakthrough: {
+      character: string;
+      weapon: string;
+    };
+    imageManage: string;
     ocrEditor: {
       mainStat: string;
       subOrder: string;

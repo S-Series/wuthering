@@ -183,7 +183,7 @@ export default function CardCharacterSection() {
         <div className="card-character-select__breakthrough">
           <BreakthroughButtons
             count={6}
-            label="캐릭터 돌파"
+            label={localeText.breakthrough.character}
             prefix="C"
             value={characterData.constell[0]}
             onChange={(value) =>
@@ -236,7 +236,7 @@ export default function CardCharacterSection() {
         <div className="card-character-select__breakthrough">
           <BreakthroughButtons
             count={5}
-            label="무기 돌파"
+            label={localeText.breakthrough.weapon}
             prefix="R"
             start={1}
             value={Math.max(1, characterData.constell[1])}
