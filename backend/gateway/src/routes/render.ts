@@ -12,8 +12,8 @@ import { getClientIp } from "../lib/getClientIp.js";
 import { safeLogEvent } from "../lib/logEvent.js";
 import {
   getActiveSupabaseMembership,
-  getOptionalSupabaseUserId,
   getRequiredSupabaseUser,
+  isActiveUser,
   isMembershipUser,
 } from "../services/supabaseUsers.js";
 import {
@@ -75,7 +75,43 @@ export async function registerRenderRoutes(app: FastifyInstance) {
       return reply.code(401).send({ error: "unauthorized" });
     }
 
-    const supabaseUserId = await getOptionalSupabaseUserId(req);
+    // One user lookup per request; the cooldown check below reuses it.
+    let supabaseUser: Awaited<ReturnType<typeof getRequiredSupabaseUser>>;
+
+    try {
+      supabaseUser = await getRequiredSupabaseUser(req);
+    } catch (error) {
+      req.log.error(error);
+
+      safeLogEvent({
+        service: "gateway",
+        feature: "render",
+        eventName: "render_request",
+        result: "fail",
+        statusCode: 503,
+        durationMs: Date.now() - startedAt,
+        ip: getClientIp(req),
+        message: "account check failed",
+      });
+      return reply.code(503).send({ error: "account check failed" });
+    }
+
+    const supabaseUserId = supabaseUser.id;
+
+    if (!isActiveUser(supabaseUser)) {
+      safeLogEvent({
+        service: "gateway",
+        feature: "render",
+        eventName: "render_request",
+        result: "fail",
+        statusCode: 403,
+        durationMs: Date.now() - startedAt,
+        userId: supabaseUserId,
+        ip: getClientIp(req),
+        message: "account inactive",
+      });
+      return reply.code(403).send({ error: "account inactive" });
+    }
 
     const cacheKey = createRenderCardCacheKey({
       uid,
