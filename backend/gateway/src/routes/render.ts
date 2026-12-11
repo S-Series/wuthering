@@ -189,6 +189,8 @@ export async function registerRenderRoutes(app: FastifyInstance) {
       const result = await upstreamRequest;
 
       if (!result.ok) {
+        req.log.warn({ statusCode: result.statusCode, detail: result.detail }, "render upstream error");
+
         safeLogEvent({
           service: "gateway",
           feature: "render",

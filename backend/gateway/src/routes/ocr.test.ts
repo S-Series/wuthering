@@ -61,12 +61,18 @@ try {
   upstream = () => new Response("boom", { status: 500 });
   const failed = await send("image-c");
   assert.equal(failed.statusCode, 502);
-  assert.equal(failed.json().upstreamStatus, 500);
+  assert.deepEqual(failed.json(), { error: "upstream error", upstreamStatus: 500 }, "upstream bodies stay server-side");
+
+  upstream = () => { throw new Error("connect ECONNREFUSED 10.0.0.5:7860"); };
+  const unreachable = await send("image-d");
+  assert.equal(unreachable.statusCode, 504);
+  assert.deepEqual(unreachable.json(), { error: "upstream fetch failed" }, "raw error text stays server-side");
+  upstream = () => Response.json({ texts: ["ok"] });
 
   assert.equal((await send("x", "shot.txt", "text/plain")).statusCode, 415);
   assert.equal((await send("x", "shot.gif")).statusCode, 415);
   assert.equal((await send("")).statusCode, 400);
-  console.log("PASS: single OCR forwarding, cache hit/miss, raw fallback, upstream error and upload validation");
+  console.log("PASS: single OCR forwarding, cache hit/miss, raw fallback, sanitized upstream errors and upload validation");
 } finally {
   globalThis.fetch = originalFetch;
   await app.close();
