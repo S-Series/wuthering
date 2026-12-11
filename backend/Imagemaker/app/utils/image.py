@@ -1,7 +1,27 @@
+import logging
 from pathlib import Path
 from io import BytesIO
 from PIL import Image, ImageDraw, ImageChops, ImageFilter
 import requests
+
+logger = logging.getLogger(__name__)
+
+# Applies to every outbound asset request so a stalled host cannot hang a render.
+REQUEST_TIMEOUT = 10
+
+
+class ImageLoadError(Exception):
+    """A required image could not be fetched or decoded."""
+
+
+def fetch_image(url: str) -> Image.Image:
+    try:
+        response = requests.get(url, timeout=REQUEST_TIMEOUT)
+        response.raise_for_status()
+        return Image.open(BytesIO(response.content)).convert("RGBA")
+    except (requests.RequestException, OSError) as err:
+        logger.warning("image fetch failed: %s (%s)", url, err)
+        raise ImageLoadError("image fetch failed") from err
 
 
 def premultiply_alpha(img: Image.Image) -> Image.Image:
@@ -45,9 +65,7 @@ def resize_and_crop_cover(img, target_size):
 
 def open_image(image_source: str) -> Image.Image:
     if image_source.startswith("http://") or image_source.startswith("https://"):
-        response = requests.get(image_source, timeout=10)
-        response.raise_for_status()
-        return Image.open(BytesIO(response.content)).convert("RGBA")
+        return fetch_image(image_source)
 
     return Image.open(image_source).convert("RGBA")
 
@@ -59,9 +77,7 @@ def paste_image(base, img_path, layout):
         img_path = str(img_path)
 
     if isinstance(img_path, str) and img_path.startswith("http"):
-        response = requests.get(img_path, timeout=10)
-        response.raise_for_status()
-        img = Image.open(BytesIO(response.content)).convert("RGBA")
+        img = fetch_image(img_path)
     else:
         img = Image.open(img_path).convert("RGBA")
 
@@ -78,8 +94,7 @@ def draw_image(base, path, xy1, xy2=(0, 0, 1), color_filter=(255, 255, 255), opa
             return
 
         if path.startswith("http"):
-            response = requests.get(path)
-            overlay = Image.open(BytesIO(response.content)).convert("RGBA")
+            overlay = fetch_image(path)
         else:
             overlay = Image.open(path).convert("RGBA")
 
@@ -181,10 +196,13 @@ def draw_rect_topleft_round(base, xy1, xy2, radius, fill = None, color_filter=(2
 
     if img_path:
         if img_path.startswith("http"):
-            response = requests.get(img_path)
-            img = Image.open(BytesIO(response.content)).convert("RGBA")
+            img = fetch_image(img_path)
         else:
-            img = Image.open(img_path).convert("RGBA")
+            try:
+                img = Image.open(img_path).convert("RGBA")
+            except OSError as err:
+                logger.warning("image open failed: %s (%s)", img_path, err)
+                raise ImageLoadError("image open failed") from err
 
         iw, ih = img.size
         cx, cy = w / 2, h / 2
@@ -251,8 +269,7 @@ def draw_icon(
             return
 
         if path.startswith("http"):
-            response = requests.get(path)
-            overlay = Image.open(BytesIO(response.content)).convert("RGBA")
+            overlay = fetch_image(path)
             overlay = premultiply_alpha(overlay)
         else:
             overlay = Image.open(path).convert("RGBA")
