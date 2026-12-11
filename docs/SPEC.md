@@ -48,7 +48,7 @@ Browser ─▶ Gateway (Fastify, /api/*) ─┬─▶ OCR 서버 (FastAPI + Padd
 
 ## 5. 환경변수 (이름만, 값은 커밋 금지)
 
-- Gateway: `PORT`, `CORS_ORIGINS`, `CLIENT_IP_SOURCE`, `OCR_URL`, `OCR_CONCURRENCY`, `OCR_MAX_PENDING`, `RENDER_UPSTREAM`, `RENDER_CARD_CACHE_*`, `YOUTUBE_LATEST_CACHE_*`, `REDIS_URL`, `VERCEL_TOKEN`, `VERCEL_PROJECT_ID`, `VERCEL_TEAM_ID`, Supabase/Firebase 관리자 자격 증명
+- Gateway: `PORT`, `CORS_ORIGINS`, `CLIENT_IP_SOURCE`, `OCR_URL`, `OCR_CONCURRENCY`, `OCR_MAX_PENDING`, `RENDER_UPSTREAM`, `LOG_SECRET` 또는 `SUPABASE_LOG_SECRET`(IP 해시 솔트, 둘 중 하나 필수 — 없으면 시작 실패), `RENDER_CARD_CACHE_*`, `YOUTUBE_LATEST_CACHE_*`, `REDIS_URL`, `VERCEL_TOKEN`, `VERCEL_PROJECT_ID`, `VERCEL_TEAM_ID`, Supabase/Firebase 관리자 자격 증명
 - Frontend: `VITE_*` (공개됨 — 비밀값 금지)
 - Imagemaker: `PORT`(기본 8080), `ENV`
 
