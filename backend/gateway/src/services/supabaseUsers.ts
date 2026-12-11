@@ -350,6 +350,28 @@ export function getRequiredSupabaseUser(req: FastifyRequest) {
   return request;
 }
 
+export class InactiveUserError extends Error {
+  constructor() {
+    super("inactive user");
+    this.name = "InactiveUserError";
+  }
+}
+
+export function isActiveUser(user: Pick<SupabaseMembershipUser, "status">) {
+  return user.status.toLowerCase() === "active";
+}
+
+// Suspended accounts are rejected here; any other failure means the caller is unauthenticated.
+export async function getActiveSupabaseUser(req: FastifyRequest) {
+  const user = await getRequiredSupabaseUser(req);
+
+  if (!isActiveUser(user)) {
+    throw new InactiveUserError();
+  }
+
+  return user;
+}
+
 export async function getActiveSupabaseMembership(userId: string) {
   return findSupabaseMembership(userId);
 }
@@ -358,5 +380,5 @@ export function isMembershipUser(
   user: SupabaseMembershipUser,
   membership: SupabaseMembershipRow | null
 ) {
-  return user.status.toLowerCase() === "active" && isActiveMembership(membership);
+  return isActiveUser(user) && isActiveMembership(membership);
 }

@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import type { FastifyInstance } from "fastify";
-import { getRequiredSupabaseUser } from "../services/supabaseUsers.js";
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import { getActiveSupabaseUser, InactiveUserError } from "../services/supabaseUsers.js";
 import { supabaseAdmin } from "../lib/supabaseAdmin.js";
 
 type CharacterDataBody = {
@@ -19,15 +19,24 @@ function isJsonObject(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
 }
 
+// Sends the 401/403 itself and returns null when the caller may not use cloud sync.
+async function resolveActiveUser(req: FastifyRequest, reply: FastifyReply) {
+  try {
+    return await getActiveSupabaseUser(req);
+  } catch (error) {
+    if (error instanceof InactiveUserError) {
+      reply.code(403).send({ error: "account inactive" });
+    } else {
+      reply.code(401).send({ error: "unauthorized" });
+    }
+    return null;
+  }
+}
+
 export async function registerCharacterDataRoutes(app: FastifyInstance) {
   app.get("/api/character-data", async (req, reply) => {
-    let user;
-
-    try {
-      user = await getRequiredSupabaseUser(req);
-    } catch {
-      return reply.code(401).send({ error: "unauthorized" });
-    }
+    const user = await resolveActiveUser(req, reply);
+    if (!user) return reply;
 
     const query = (req.query ?? {}) as CharacterDataQuery;
     const characterId = query.characterId?.trim();
@@ -73,13 +82,8 @@ export async function registerCharacterDataRoutes(app: FastifyInstance) {
   });
 
   app.put("/api/character-data", { bodyLimit: MAX_CHARACTER_DATA_BYTES + 1024 }, async (req, reply) => {
-    let user;
-
-    try {
-      user = await getRequiredSupabaseUser(req);
-    } catch {
-      return reply.code(401).send({ error: "unauthorized" });
-    }
+    const user = await resolveActiveUser(req, reply);
+    if (!user) return reply;
 
     reply.header("cache-control", "no-store");
     const body = (req.body ?? {}) as CharacterDataBody;

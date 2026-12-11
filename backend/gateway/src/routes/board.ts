@@ -1,6 +1,6 @@
 import type { FastifyInstance, FastifyReply } from "fastify";
 import { supabaseAdmin } from "../lib/supabaseAdmin.js";
-import { getRequiredSupabaseUser } from "../services/supabaseUsers.js";
+import { getActiveSupabaseUser } from "../services/supabaseUsers.js";
 import { createBoardCache } from "../services/boardCache.js";
 import type { BoardReadCache } from "../services/redisBoardCache.js";
 
@@ -157,16 +157,6 @@ function validatePostBody(body: BoardPostBody):
     ok: true,
     value: { category, title, content },
   };
-}
-
-async function getActiveUser(req: Parameters<typeof getRequiredSupabaseUser>[0]) {
-  const user = await getRequiredSupabaseUser(req);
-
-  if (user.status.toLowerCase() !== "active") {
-    throw new Error("inactive user");
-  }
-
-  return user;
 }
 
 export async function registerBoardRoutes(app: FastifyInstance, reads: BoardReadCache = createBoardCache(app.log)) {
@@ -353,7 +343,7 @@ export async function registerBoardRoutes(app: FastifyInstance, reads: BoardRead
     let user;
 
     try {
-      user = await getActiveUser(req);
+      user = await getActiveSupabaseUser(req);
     } catch {
       return reply.code(401).send({ error: "unauthorized" });
     }
@@ -404,7 +394,7 @@ export async function registerBoardRoutes(app: FastifyInstance, reads: BoardRead
     let user;
 
     try {
-      user = await getActiveUser(req);
+      user = await getActiveSupabaseUser(req);
     } catch {
       return reply.code(401).send({ error: "unauthorized" });
     }
@@ -456,7 +446,7 @@ export async function registerBoardRoutes(app: FastifyInstance, reads: BoardRead
     let user;
 
     try {
-      user = await getActiveUser(req);
+      user = await getActiveSupabaseUser(req);
     } catch {
       return reply.code(401).send({ error: "unauthorized" });
     }
@@ -505,7 +495,7 @@ export async function registerBoardRoutes(app: FastifyInstance, reads: BoardRead
     let user;
 
     try {
-      user = await getActiveUser(req);
+      user = await getActiveSupabaseUser(req);
     } catch {
       return reply.code(401).send({ error: "unauthorized" });
     }
@@ -546,7 +536,7 @@ export async function registerBoardRoutes(app: FastifyInstance, reads: BoardRead
     let user;
 
     try {
-      user = await getActiveUser(req);
+      user = await getActiveSupabaseUser(req);
     } catch {
       return reply.code(401).send({ error: "unauthorized" });
     }
@@ -584,7 +574,7 @@ export async function registerBoardRoutes(app: FastifyInstance, reads: BoardRead
     let user;
 
     try {
-      user = await getActiveUser(req);
+      user = await getActiveSupabaseUser(req);
     } catch {
       return reply.code(401).send({ error: "unauthorized" });
     }
@@ -633,7 +623,7 @@ export async function registerBoardRoutes(app: FastifyInstance, reads: BoardRead
     let user;
 
     try {
-      user = await getActiveUser(req);
+      user = await getActiveSupabaseUser(req);
     } catch {
       return reply.code(401).send({ error: "unauthorized" });
     }
