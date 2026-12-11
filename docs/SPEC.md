@@ -44,6 +44,9 @@ Browser ─▶ Gateway (Fastify, /api/*) ─┬─▶ OCR 서버 (FastAPI + Padd
 
 - `GET /`, `GET /render/test`
 - `POST /render/card` — JSON payload → `image/png`
+  - 경로·URL에 들어가는 값(캐릭터/무기/에코/스탯/하모니 id, rank 등)은 `[A-Za-z0-9_-]{1,64}`만 허용, 목록·문자열 길이 제한. 위반 시 422 `{ "detail": "<필드>: <사유>" }` (`app/services/payload_validation.py`)
+  - 필수 에셋을 못 불러오면 502 `{ "detail": "asset load failed" }`. 외부 에셋 요청 타임아웃 10초
+- 테스트: `backend/Imagemaker`에서 `pytest` (pytest 필요, API 테스트는 httpx가 있을 때만 실행)
 - 패널 렌더러: `app/renderers/*_panel.py`, 레이아웃 상수: `app/core/`
 
 ## 5. 환경변수 (이름만, 값은 커밋 금지)

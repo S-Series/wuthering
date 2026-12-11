@@ -1,5 +1,6 @@
 from app.core.constants import ASSET_DIR, ASSET_BASE_URL, IMAGE_VERSION
 from app.renderers.profile_card import render_profile_card
+from app.services.payload_validation import validate_render_payload
 
 
 def card_asset_url(path: str) -> str:
@@ -7,6 +8,9 @@ def card_asset_url(path: str) -> str:
 
 
 def prepare_render_data(payload: dict) -> bytes:
+    # Must run first: values below are interpolated into file paths and asset URLs.
+    validate_render_payload(payload)
+
     base = payload.get("base", {})
     lang = str(base.get("lang"))
 
