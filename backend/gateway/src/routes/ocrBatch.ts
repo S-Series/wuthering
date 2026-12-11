@@ -46,6 +46,11 @@ export function registerOcrBatchRoute(app: FastifyInstance, limitOcr: LimitFunct
           method: "POST", body: form, signal, headers: internalHeaders("ocr"), redirect: "error",
         });
         const body = await response.text();
+        if (!response.ok) {
+          // Upstream error bodies can carry internal detail; the client only gets the status.
+          req.log.warn({ upstreamStatus: response.status, upstreamBody: body.slice(0, 2000) }, "Batch OCR upstream error");
+          return reply.code(response.status).send({ error: "OCR upstream error", upstreamStatus: response.status });
+        }
         return reply.code(response.status).type("application/json").send(body);
       });
     } catch (error) {

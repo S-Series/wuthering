@@ -167,9 +167,7 @@ export type OcrHealthItem = {
   lang: string;
   ok: boolean;
   status?: number;
-  upstream: string;
   error?: string;
-  detail?: string;
 };
 
 export type OcrHealthResponse = {
@@ -222,10 +220,7 @@ export type OcrWakeResponse = {
   ok: boolean;
   lang: string;
   status?: number;
-  upstream?: string;
   error?: string;
-  detail?: string;
-  result?: unknown;
 };
 
 export async function wakeOcrByLang(

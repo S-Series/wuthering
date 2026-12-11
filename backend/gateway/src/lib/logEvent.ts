@@ -21,14 +21,18 @@ type LogErrorReporter = {
   warn: (...args: unknown[]) => void;
 };
 
-const LOG_SECRET =
-  process.env.LOG_SECRET ?? process.env.SUPABASE_LOG_SECRET ?? "dev-log-secret";
+/** IP hash salt. validateEnv() refuses to start the server without one. */
+function getLogSecret() {
+  return process.env.LOG_SECRET || process.env.SUPABASE_LOG_SECRET || "";
+}
 
 function hashIp(ip: string | null | undefined) {
-  if (!ip) return null;
+  const secret = getLogSecret();
+  // Without a salt the hash would be reversible by brute force, so record nothing.
+  if (!ip || !secret) return null;
 
   return createHash("sha256")
-    .update(`${ip}:${LOG_SECRET}`)
+    .update(`${ip}:${secret}`)
     .digest("hex");
 }
 

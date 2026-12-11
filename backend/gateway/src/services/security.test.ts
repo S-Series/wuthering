@@ -35,6 +35,15 @@ globalThis.fetch = async (_url, options) => {
   assert.equal(options?.redirect, "error");
   return new Response("image", { headers: { "content-type": "image/png" } });
 };
-try { assert.equal((await requestRenderUpstream({})).ok, true); }
-finally { globalThis.fetch = original; }
-console.log("PASS: fail-closed secrets, render forwarding, XFF rotation cannot evade rate limits, explicit Railway IP mode");
+try {
+  assert.equal((await requestRenderUpstream({})).ok, true);
+  // Client-facing bodies carry a stable error only; raw upstream text is kept for the server log.
+  globalThis.fetch = async () => new Response("Traceback: /srv/app/render.py", { status: 500 });
+  const rejected = await requestRenderUpstream({});
+  assert.deepEqual(rejected.ok ? null : rejected.body, { error: "render upstream error", upstreamStatus: 500 });
+  assert.equal(rejected.ok ? null : rejected.detail, "Traceback: /srv/app/render.py");
+  globalThis.fetch = async () => { throw new Error("connect ECONNREFUSED 10.0.0.5:8080"); };
+  const unreachable = await requestRenderUpstream({});
+  assert.deepEqual(unreachable.ok ? null : unreachable.body, { error: "upstream fetch failed" });
+} finally { globalThis.fetch = original; }
+console.log("PASS: fail-closed secrets, render forwarding without upstream detail, XFF rotation cannot evade rate limits, explicit Railway IP mode");

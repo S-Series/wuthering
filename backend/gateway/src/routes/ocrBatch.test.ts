@@ -13,6 +13,7 @@ const ids = ["name", "cost", "main_1", "main_2", "sub_1", "sub_2", "sub_3", "sub
 const originalFetch = globalThis.fetch;
 let forwarded = 0;
 let expectedCompareRaw: string | null = null;
+let upstreamFailure: Response | undefined;
 globalThis.fetch = async (url, options) => {
   assert.equal(String(url), "http://ocr.invalid/ocr/batch");
   assert.equal(new Headers(options?.headers).get("x-internal-secret"), process.env.OCR_INTERNAL_SECRET);
@@ -22,6 +23,7 @@ globalThis.fetch = async (url, options) => {
   assert.equal(form.get("compare_raw"), expectedCompareRaw);
   assert.deepEqual(form.getAll("files").map(file => (file as File).name), ids.map(id => `${id}.png`));
   forwarded++;
+  if (upstreamFailure) return upstreamFailure;
   return Response.json({ success: true, regions: ids.map(id => ({ id, success: true, texts: [] })) });
 };
 async function send(names: string[], compareRaw?: string) {
@@ -44,7 +46,11 @@ try {
   assert.equal((await send(ids, "true")).statusCode, 200);
   assert.equal((await send(ids, "invalid")).statusCode, 400);
   assert.equal(forwarded, 2);
-  console.log("PASS: nine-file multipart forwarding, canonical order, missing/duplicate/extra rejection");
+  upstreamFailure = Response.json({ detail: "Internal authentication is not configured" }, { status: 503 });
+  const failed = await send(ids, "true");
+  assert.equal(failed.statusCode, 503);
+  assert.deepEqual(failed.json(), { error: "OCR upstream error", upstreamStatus: 503 });
+  console.log("PASS: nine-file multipart forwarding, canonical order, missing/duplicate/extra rejection, sanitized upstream errors");
 } finally {
   globalThis.fetch = originalFetch;
   await app.close();

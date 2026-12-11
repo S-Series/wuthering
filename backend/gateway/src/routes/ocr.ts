@@ -2,7 +2,7 @@ import type { FastifyInstance, FastifyReply } from "fastify";
 import type { LimitFunction } from "p-limit";
 import { ALLOWED_MIME, MAX_BYTES, OCR_UPSTREAM, hasAllowedExt, normalizeLang } from "../config/env.js";
 import { getClientIp } from "../lib/getClientIp.js";
-import { getErrorMessage, isAbortError } from "../lib/errors.js";
+import { isAbortError } from "../lib/errors.js";
 import { internalHeaders } from "../lib/internalAuth.js";
 import { safeLogEvent } from "../lib/logEvent.js";
 import { cacheStore, createOcrCacheKey } from "../services/cacheStore.js";
@@ -161,11 +161,16 @@ export function registerOcrRoute(app: FastifyInstance, limitOcr: LimitFunction, 
       text = result.text;
     } catch (e: unknown) {
       const msg = isAbortError(e) ? "upstream timeout" : "upstream fetch failed";
+      req.log.warn({ err: e }, msg);
       logOcr("fail", 504, { message: msg, meta: { cache: "MISS", ...requestMeta } });
-      return reply.code(504).send({ error: msg, detail: getErrorMessage(e) });
+      return reply.code(504).send({ error: msg });
     }
 
     if (!upstreamRes.ok) {
+      req.log.warn(
+        { upstreamStatus: upstreamRes.status, upstreamBody: text.slice(0, 2000) },
+        "ocr upstream error"
+      );
       logOcr("fail", 502, {
         message: "upstream error",
         meta: { cache: "MISS", ...requestMeta, upstreamStatus: upstreamRes.status },
@@ -173,7 +178,6 @@ export function registerOcrRoute(app: FastifyInstance, limitOcr: LimitFunction, 
       return reply.code(502).send({
         error: "upstream error",
         upstreamStatus: upstreamRes.status,
-        upstreamBody: text.slice(0, 2000),
       });
     }
 

@@ -12,6 +12,8 @@ export type RenderUpstreamFailure = {
   ok: false;
   statusCode: number;
   body: Record<string, unknown>;
+  /** Server-side log context only; never sent to the client. */
+  detail: string;
 };
 
 export type RenderUpstreamResult =
@@ -49,8 +51,8 @@ export async function requestRenderUpstream(
       statusCode: 504,
       body: {
         error: msg,
-        detail: getErrorMessage(e),
       },
+      detail: getErrorMessage(e),
     };
   } finally {
     clearTimeout(timeoutId);
@@ -65,8 +67,8 @@ export async function requestRenderUpstream(
       body: {
         error: "render upstream error",
         upstreamStatus: upstreamRes.status,
-        upstreamBody: text.slice(0, 2000),
       },
+      detail: text.slice(0, 2000),
     };
   }
 

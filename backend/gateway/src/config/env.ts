@@ -99,6 +99,10 @@ export function validateEnv() {
   if (!RENDER_UPSTREAM) {
     throw new Error("RENDER_UPSTREAM is missing in .env");
   }
+
+  if (!(process.env.LOG_SECRET || process.env.SUPABASE_LOG_SECRET || "").trim()) {
+    throw new Error("LOG_SECRET or SUPABASE_LOG_SECRET is missing in .env");
+  }
 }
 
 export function hasAllowedExt(name?: string | null) {
