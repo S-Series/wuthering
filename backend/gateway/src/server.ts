@@ -8,7 +8,7 @@ import pLimit from "p-limit";
 import { OcrAdmission } from "./services/ocrAdmission.js";
 
 import { getClientKey } from "./utils/clientKey.js";
-import { internalHeaders } from "./lib/internalAuth.js";
+import { registerHealthRoutes } from "./routes/health.js";
 import { registerRenderRoutes } from "./routes/render.js";
 import { registerOcrBatchRoute } from "./routes/ocrBatch.js";
 import { registerOcrRoute } from "./routes/ocr.js";
@@ -19,16 +19,14 @@ import { registerBoardRoutes } from "./routes/board.js";
 import { registerDevAnalyticsRoutes } from "./routes/devAnalytics.js";
 import { startDevAnalyticsCollector } from "./services/devAnalyticsDaily.js";
 import { flushEventLogs } from "./lib/logEvent.js";
-import { getErrorMessage, isAbortError } from "./lib/errors.js";
+import { isAbortError } from "./lib/errors.js";
 
 import {
   CORS_ORIGINS,
   MAX_BYTES,
   OCR_CONCURRENCY,
   OCR_MAX_PENDING,
-  OCR_UPSTREAM,
   PORT,
-  RENDER_UPSTREAM,
   YOUTUBE_PLAYLISTS,
   normalizeLang,
   normalizeType,
@@ -95,150 +93,7 @@ async function main() {
     exposedHeaders: ["x-request-id", "x-cache", "x-cache-store", "server-timing", "etag", "retry-after"],
   });
 
-  app.get("/health", async () => ({
-    ok: true,
-    upstream: "gateway server is ready",
-  }));
-
-  app.get("/health/ocr", async (_req, reply) => {
-    const results = await Promise.all(
-      Object.entries(OCR_UPSTREAM).map(async ([lang, baseUrl]) => {
-        if (!baseUrl) {
-          return {
-            lang,
-            ok: false,
-            upstream: baseUrl,
-            error: "upstream url is missing",
-          };
-        }
-
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 5000);
-
-        try {
-          const upstream = new URL("/health", baseUrl);
-          upstream.searchParams.set("lang", lang);
-          const upstreamUrl = upstream.toString();
-
-          const res = await fetch(upstreamUrl, {
-            method: "GET",
-            headers: internalHeaders("ocr"), redirect: "error",
-            signal: controller.signal,
-          });
-
-          return {
-            lang,
-            ok: res.ok,
-            status: res.status,
-            upstream: upstreamUrl,
-          };
-        } catch (e) {
-          return {
-            lang,
-            ok: false,
-            upstream: baseUrl,
-            error: "upstream fetch failed",
-            detail: e instanceof Error ? e.message : String(e),
-          };
-        } finally {
-          clearTimeout(timeoutId);
-        }
-      })
-    );
-
-    const allOk = results.every((item) => item.ok);
-
-    return reply.code(200).send({
-      ok: allOk,
-      results,
-    });
-  });
-
-  app.post("/api/ocr/wake", async (req, reply) => {
-    const q = req.query as { lang?: string };
-    const lang = normalizeLang(q.lang);
-    const baseUrl = OCR_UPSTREAM[lang] ?? OCR_UPSTREAM.kr;
-
-    if (!baseUrl) {
-      return reply.code(500).send({
-        ok: false,
-        lang,
-        error: "upstream url is missing",
-      });
-    }
-
-    const controller = new AbortController();
-    const timeoutMs = 180_000;
-    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
-    const upstream = new URL("/wake", baseUrl);
-    upstream.searchParams.set("lang", lang);
-    const upstreamUrl = upstream.toString();
-
-    try {
-      const res = await fetch(upstreamUrl, {
-        method: "GET",
-        headers: internalHeaders("ocr"), redirect: "error",
-        signal: controller.signal,
-      });
-      const contentType = res.headers.get("content-type") ?? "";
-      const text = await res.text().catch(() => "");
-      const body = (() => {
-        if (!contentType.includes("application/json")) {
-          return { body: text.slice(0, 500) };
-        }
-
-        try {
-          return JSON.parse(text);
-        } catch {
-          return { body: text.slice(0, 500) };
-        }
-      })();
-
-      return reply.code(res.ok ? 200 : 502).send({
-        ok: res.ok,
-        lang,
-        status: res.status,
-        upstream: upstreamUrl,
-        result: body,
-      });
-    } catch (e: unknown) {
-      const msg = isAbortError(e)
-        ? "upstream wake timeout"
-        : "upstream wake failed";
-
-      return reply.code(504).send({
-        ok: false,
-        lang,
-        upstream: upstreamUrl,
-        error: msg,
-        detail: getErrorMessage(e),
-      });
-    } finally {
-      clearTimeout(timeoutId);
-    }
-  });
-
-  app.get("/health/render", async (_req, reply) => {
-    try {
-      const res = await fetch(
-        new URL("/render/test", RENDER_UPSTREAM).toString(),
-        { method: "GET", headers: internalHeaders("render"), redirect: "error" }
-      );
-
-      return {
-        ok: res.ok,
-        status: res.status,
-        upstream: RENDER_UPSTREAM,
-      };
-    } catch (e) {
-      return reply.code(502).send({
-        ok: false,
-        upstream: RENDER_UPSTREAM,
-        error: "upstream fetch failed",
-        detail: e instanceof Error ? e.message : String(e),
-      });
-    }
-  });
+  registerHealthRoutes(app);
 
   registerOcrBatchRoute(app, limitOcr, ocrAdmission);
 
@@ -306,10 +161,10 @@ async function main() {
     }
 
     if (!ytRes.ok) {
+      req.log.warn({ upstreamStatus: ytRes.status, upstreamBody: text.slice(0, 400), lang, type }, "youtube api error");
       return reply.code(502).send({
         error: "youtube api error",
         status: ytRes.status,
-        body: text.slice(0, 400),
         lang,
         type,
       });

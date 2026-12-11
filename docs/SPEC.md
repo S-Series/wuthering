@@ -17,10 +17,10 @@ Browser ─▶ Gateway (Fastify, /api/*) ─┬─▶ OCR 서버 (FastAPI + Padd
 
 | 메서드 | 경로 | 파일 | 설명 |
 |---|---|---|---|
-| GET | `/health` | server.ts | 게이트웨이 헬스 |
-| GET | `/health/ocr` | server.ts | OCR 업스트림 헬스 |
-| GET | `/health/render` | server.ts | 렌더러 업스트림 헬스 |
-| POST | `/api/ocr/wake` | server.ts | OCR Space 깨우기 |
+| GET | `/health` | routes/health.ts | 게이트웨이 헬스 |
+| GET | `/health/ocr` | routes/health.ts | OCR 업스트림 헬스 |
+| GET | `/health/render` | routes/health.ts | 렌더러 업스트림 헬스 |
+| POST | `/api/ocr/wake` | routes/health.ts | OCR Space 깨우기 |
 | POST | `/api/ocr` | routes/ocr.ts | 단일 이미지 OCR (multipart `file`, `lang`) |
 | POST | `/api/ocr/batch` | routes/ocrBatch.ts | 배치 OCR |
 | POST | `/api/render/card` | routes/render.ts | 카드 이미지 렌더 요청 |
