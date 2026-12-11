@@ -23,6 +23,8 @@ function route(path) {
       continue;
     }
     const match = new RegExp(`^${rule.src}$`).exec(path);
+    // "continue" rules only add response headers; matching goes on to the next rule.
+    if (match && rule.continue) continue;
     if (match) return { status: rule.status ?? 200, dest: rule.dest, location: rule.headers?.Location?.replace(/\$(\d+)/g, (_, index) => match[Number(index)]) };
   }
   throw new Error(`No rule for ${path}`);
@@ -57,6 +59,29 @@ test("public HTML contains distinct metadata and readable content before JavaScr
   }
   assert.match(read("dist/guide.html"), /OCR이 실패하거나 수치가 다를 때/);
   assert.match(read("dist/guide/scoring.html"), /52\.5 ÷ 30/);
+});
+
+test("security headers apply to every path without changing routing", () => {
+  const [first, ...rest] = config.routes;
+  assert.deepEqual(first, {
+    src: "/(.*)",
+    headers: {
+      "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "strict-origin-when-cross-origin",
+      "X-Frame-Options": "SAMEORIGIN",
+      // Screen capture (display-capture) is used by live OCR and is intentionally not restricted.
+      "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+    },
+    continue: true,
+  });
+  // A header-only rule must not rewrite, redirect or end matching.
+  assert.equal(first.dest ?? first.status ?? first.headers.Location, undefined);
+  assert.equal(rest.some(rule => rule.continue), false);
+  assert.equal(config.headers ?? config.rewrites ?? config.redirects, undefined, "legacy routes cannot be combined with these keys");
+  assert.equal(config.routes.findIndex(rule => rule.handle === "filesystem") > 0, true);
+  for (const path of ["/", "/card/lily", "/board/post-123", "/dev/live-ocr", "/assets/missing.js", "/about.html", "/robots.txt"]) {
+    assert.match(path, new RegExp(`^${first.src}$`), path);
+  }
 });
 
 test("sitemap contains exactly the intended static public pages", () => {
