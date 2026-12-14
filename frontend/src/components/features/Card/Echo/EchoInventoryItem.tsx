@@ -108,7 +108,7 @@ export default function EchoInventoryItem({ item, baseUrl, index, onSelect }: Pr
       </div>
 
       <div className="span-slot" data-info-kind="score" data-info-id="tv">
-        <span className={`${lang}-font`}> Av.</span>
+        <span className={`${lang}-font`}> Tv.</span>
         <span className="num-font">{item.avScore.toFixed(1)} <em>pts</em></span>
       </div>
 

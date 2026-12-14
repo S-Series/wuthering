@@ -47,7 +47,7 @@ import {
 } from "./cardHighlight";
 import { ATTACK_TYPE_STAT_MAP, ELEMENT_STAT_MAP, FixedStats, type StatId } from "@/datas/stats";
 
-import { getCharacterRank } from "@/types/character.type";
+import { getCharacterRankFor } from "@/runtime/characterRank";
 import { type WeaponData } from "@/runtime/character.runtime";
 import { patchConstell } from "@/runtime/characterData.helpers";
 
@@ -711,7 +711,7 @@ export default function Card() {
               <div className="namecard-score">
                 <img
                   alt="rank icon"
-                  src={`/ico/rank/${getCharacterRank(finalScore[1])}.png`}
+                  src={`/ico/rank/${getCharacterRankFor(characterId, finalScore[1])}.png`}
                 />
                 <span className="en-font">
                   Tv. <em className="num-font">{finalScore[1].toFixed(1)}</em>pt

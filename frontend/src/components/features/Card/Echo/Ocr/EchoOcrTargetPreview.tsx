@@ -121,7 +121,7 @@ export default function EchoOcrTargetPreview({
           </span>
         </div>
         <div className="textbox">
-          <span className="en-font">Av.</span>
+          <span className="en-font">Tv.</span>
           <span>
             <em className="num-font">{score[1].toFixed(1)}</em>
             pt

@@ -2,7 +2,6 @@ import { auth } from "@/firebase/firebase";
 import type { LangType } from "@/stores/appStore";
 import { harmony as hDict, type HarmonyId } from "@/datas/harmonies";
 import {
-  getCharacterRank,
   getEquipmentRank,
   type CharacterData,
   type CharacterStat,
@@ -11,6 +10,7 @@ import {
 import { character as cDict } from "@/datas/characters";
 import { characterStat } from "@/datas/characterStats";
 import type { CharacterId } from "@/datas/ids";
+import { getCharacterRankFor } from "@/runtime/characterRank";
 import { weaponDict, type WeaponId } from "@/datas/weapon";
 import { getWeaponPrimaryStat, weaponStat } from "@/datas/weaponStats";
 import { FixedStats, type StatId } from "@/datas/stats";
@@ -184,7 +184,7 @@ export function createPayloadData(
 
   const namecard: RenderCardPayload["namecard"] = {
     score: finalScore[1],
-    rank: getCharacterRank(finalScore[1]),
+    rank: getCharacterRankFor(cId, finalScore[1]),
   };
 
   const safeStatColors = statColors.map((row) => ["#fff", "#fff", ...row]);

@@ -1,6 +1,7 @@
 import type { CharacterId } from "@/datas/ids";
 import { type WeaponId } from "@/datas/weapon";
 import { createEmptyEchoRuntime, type EchoRuntime } from "@/runtime/echo.runtime";
+import { rankFromTotalScore } from "@/runtime/characterRank";
 
 export type ScoreList = [
   [number, number],
@@ -92,16 +93,8 @@ export const createEmptyCharacterData = (id: CharacterId): CharacterData => ({
   echoDataIndex: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
 });
 
-export const getCharacterRank = (score: number):CharacterRank => {
-    if (score >= 350) return "TT"
-    if (score >= 325) return "T"
-    if (score >= 300) return "SSS"
-    else if (score >= 250) return "SS"
-    else if (score >= 225) return "S"
-    else if (score >= 200) return "A"
-    else if (score === 0) return "Empty"
-    else return "B"
-}
+/** Thresholds live in runtime/characterRank.ts; use getCharacterRankFor when the character is known. */
+export const getCharacterRank = (score: number):CharacterRank => rankFromTotalScore(score)
 
 export const getEquipmentRank = (score: number):CharacterRank => {
     if (score >= 70) return "TT"
