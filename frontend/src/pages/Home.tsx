@@ -33,11 +33,13 @@ function GameInfoSlot({
   lang,
   resetLabel,
   waitingLabel,
+  dayLabel,
 }: {
   content: PeriodicContent;
   lang: LangType;
   resetLabel: string;
   waitingLabel: string;
+  dayLabel: string;
 }) {
   const remainingTime = useSeasonRemainingTime(content);
 
@@ -45,7 +47,9 @@ function GameInfoSlot({
     <div className={`inner-slot ${content.className ?? content.id}`}>
       <span className={`${lang}-font title`}>{content.name[lang]}</span>
       <span className={`${lang}-font`}>
-        {resetLabel}: <em>{remainingTime?.text ?? waitingLabel}</em>
+        {resetLabel}: <em>{remainingTime
+          ? `${remainingTime.days > 0 ? `${remainingTime.days}${dayLabel} ` : ""}${remainingTime.timeText}`
+          : waitingLabel}</em>
       </span>
     </div>
   );
@@ -305,6 +309,7 @@ export default function Home() {
                 lang={lang}
                 resetLabel={localeText.home.reset}
                 waitingLabel={localeText.home.seasonWaiting}
+                dayLabel={localeText.home.dayUnit}
               />
             ))}
           </div>

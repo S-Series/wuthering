@@ -2,6 +2,7 @@ import type { Worker as TesseractWorker } from "tesseract.js";
 import workerUrl from "tesseract.js/dist/worker.min.js?url";
 import type { LangType } from "@/stores/appStore";
 import type { CropMetadata } from "./ocr.preprocess";
+import { OcrError } from "./ocr.errors";
 import { createOcrRegionImages, type OcrRegionResult } from "./ocr.regions";
 
 export type BrowserOcrRegion = OcrRegionResult & { confidence?: number };
@@ -38,7 +39,7 @@ export async function recognizeBrowserOcr(
   const abort = () => { controller.abort(signal.reason); terminate(); };
   signal.addEventListener("abort", abort, { once: true });
   const timer = window.setTimeout(() => {
-    controller.abort(new Error("브라우저 OCR 시간이 초과되었습니다."));
+    controller.abort(new OcrError("browserTimeout"));
     terminate();
   }, 190_000);
   const report = (stage: string, progress = 0) => {

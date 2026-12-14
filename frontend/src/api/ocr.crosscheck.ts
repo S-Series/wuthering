@@ -2,6 +2,7 @@ import { OCR_REGION_IDS, type OcrRegionId, type OcrRegionResult } from "./ocr.re
 import { fuzzy } from "fast-fuzzy";
 import { FixedStats } from "@/datas/stats";
 import type { LocalMatches } from "./ocr.match";
+import { ALL_STAT_LABEL_KEYS, OCR_STAT_IDS, ocrLabelKey, ocrNameKey } from "./ocr.text";
 
 export type OcrSource = "backend" | "backend_raw" | "browser" | "image";
 export type OcrVote = { id: string | null; source: OcrSource; confidence: number | null };
@@ -48,29 +49,20 @@ export type OcrCrosscheck = {
   backendConfidence: number | null;
   browserConfidence: number | null;
 };
-const normalize = (text: string) => text.normalize("NFKC").toLowerCase().replace(/\s+/g, "").replace(/[·]/g, "");
+const normalize = ocrNameKey;
 const content = (region?: OcrRegionResult) => region?.success ? region.texts.join(" ").trim() : "";
-
-const aliases: Record<string, string[]> = {
-  atk: ["Attack", "ATK"], def: ["Defense", "DEF"],
-  critRate: ["Crit. Rate"], critDmg: ["Crit. DMG"],
-  resonanceBns: ["Energy Regen", "Energy Regeneration"],
-  skillBns: ["Resonance Skill DMG Bonus"],
-  liberationBns: ["Resonance Liberation DMG Bonus"],
-  healBns: ["Healing Bonus"],
-};
-const normalizeLabel = (text: string) => normalize(text).replace(/[\d.,%+\-:]/g, "");
+const normalizeLabel = ocrLabelKey;
 
 export function statKind(text: string, id: OcrRegionId): string | null {
   const query = normalizeLabel(text);
   if (!query) return null;
-  const candidates = Object.values(FixedStats)
-    .filter(stat => stat.id !== "dummy" && !stat.id.endsWith("Pct")
-      && (!id.startsWith("sub_") || stat.ValueSub.length > 0))
-    .map(stat => ({
-      id: stat.id,
-      score: Math.max(...[stat.kr, stat.en, stat.jp, stat.zh, ...(aliases[stat.id] ?? [])]
-        .filter(Boolean).map(label => fuzzy(query, normalizeLabel(label), { useSellers: false }))),
+  // Labels of every language are candidates, so a game language that differs
+  // from the site language still resolves its option rows.
+  const candidates = OCR_STAT_IDS
+    .filter(statId => !id.startsWith("sub_") || FixedStats[statId].ValueSub.length > 0)
+    .map(statId => ({
+      id: statId as string,
+      score: Math.max(0, ...ALL_STAT_LABEL_KEYS[statId].map(label => fuzzy(query, label, { useSellers: false }))),
     }))
     .sort((left, right) => right.score - left.score);
   const best = candidates[0];

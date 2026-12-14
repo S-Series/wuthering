@@ -34,7 +34,7 @@ self.onmessage = async ({ data }) => {
     }
     async function load(url, transform) {
       const response = await fetch(url);
-      if (!response.ok) throw new Error(`비교 이미지 로드 실패: ${url}`);
+      if (!response.ok) throw new Error(`Comparison image failed to load: ${url}`);
       const source = await createImageBitmap(await response.blob());
       try { return transform(source); } finally { source.close(); }
     }
@@ -96,7 +96,7 @@ self.onmessage = async ({ data }) => {
     }
     self.postMessage({ rows, harmony });
   } catch (error) {
-    self.postMessage({ error: error instanceof Error ? error.message : "이미지 비교 실패" });
+    self.postMessage({ error: error instanceof Error ? error.message : "matchFailed" });
   } finally {
     bitmap?.close();
     for (const mat of mats.reverse()) mat.delete();

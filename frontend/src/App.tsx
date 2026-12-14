@@ -19,7 +19,7 @@ import { AboutPage, GuidePage, InformationPage, ScoringPage } from "@/pages/Info
 import Privacy from "@/components/features/Profile/Privacy";
 import Terms from "@/components/features/Profile/Terms";
 import PageSeo from "@/seo/PageSeo";
-import NotFound from "@/pages/NotFound";
+import { LocalizedNotFound as NotFound } from "@/pages/NotFound";
 import { character } from "@/datas/characters";
 
 function CharacterCardRoute() {

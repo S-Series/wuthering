@@ -5,6 +5,7 @@ import { useAppStore } from "@/stores/appStore";
 import { useStyleStore } from "@/stores/styleStore";
 
 import { characterList } from "@/datas/characters";
+import { locale } from "@/locales/locale";
 
 import type { GameServer } from "@/firebase/user";
 import type { CharacterId } from "@/datas/ids";
@@ -15,6 +16,7 @@ import type { GameProfile } from "@/firebase/firebase";
 export default function GameProfileEdit() {
   const { user, gameProfile, saveUserNicknameAction, saveGameProfileAction } = useAuthStore();
   const { lang } = useAppStore();
+  const text = locale(lang).profile.edit;
   const { baseSelectStyles } = useStyleStore();
 
   const [nickName, setNickName] = useState<string>("");
@@ -25,6 +27,7 @@ export default function GameProfileEdit() {
 
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
+  const [messageIsError, setMessageIsError] = useState(false);
 
   const [uidVisible, setUidVisible] = useState(false);
 
@@ -81,12 +84,14 @@ export default function GameProfileEdit() {
     e.preventDefault();
 
     if (!user) {
-      setMessage("로그인이 필요합니다.");
+      setMessageIsError(true);
+      setMessage(text.loginRequired);
       return;
     }
 
     if (!isValid) {
-      setMessage("입력값을 다시 확인하세요.");
+      setMessageIsError(true);
+      setMessage(text.invalid);
       return;
     }
 
@@ -106,10 +111,12 @@ export default function GameProfileEdit() {
       await saveUserNicknameAction(nickName);
       await saveGameProfileAction(nextProfile);
 
-      setMessage("게임 프로필이 저장되었습니다.");
+      setMessageIsError(false);
+      setMessage(text.saved);
     } catch (error) {
       console.error(error);
-      setMessage("저장 중 오류가 발생했습니다.");
+      setMessageIsError(true);
+      setMessage(text.saveFailed);
     } finally {
       setSaving(false);
     }
@@ -119,9 +126,9 @@ export default function GameProfileEdit() {
     return (
       <div className="game-setting-shell">
         <div className="game-setting-empty">
-          <h1 className="game-setting-empty-title">로그인이 필요합니다</h1>
+          <h1 className="game-setting-empty-title">{text.loginRequiredTitle}</h1>
           <p className="game-setting-empty-desc">
-            게임 프로필을 수정하려면 먼저 로그인해야 합니다.
+            {text.loginRequiredDescription}
           </p>
         </div>
       </div>
@@ -134,22 +141,22 @@ export default function GameProfileEdit() {
         <header className="game-setting-hero">
           <div className="game-setting-hero__text">
             <p className="game-setting-hero__eyebrow">Game Profile</p>
-            <h1 className="game-setting-hero__title">게임 프로필 설정</h1>
+            <h1 className="game-setting-hero__title">{text.title}</h1>
             <p className="game-setting-hero__desc">
-              서버, 게임 UID, 레벨, 대표 캐릭터를 저장할 수 있습니다.
+              {text.description}
             </p>
           </div>
 
           <div className="game-setting-hero__meta">
             <div className="game-setting-stat">
-              <span className="game-setting-stat__label">계정 UID</span>
+              <span className="game-setting-stat__label">{text.accountUid}</span>
               <strong className={`game-setting-stat__value ${uidVisible ? "" : "hide"}`}
                 onClick={() => setUidVisible(p => !p)}>
                 {user.uid}
               </strong>
             </div>
             <div className="game-setting-stat">
-              <span className="game-setting-stat__label">마지막 수정</span>
+              <span className="game-setting-stat__label">{text.updatedAt}</span>
               <strong className="game-setting-stat__value">{updatedAtText}</strong>
             </div>
           </div>
@@ -158,7 +165,7 @@ export default function GameProfileEdit() {
         <form className="game-setting-panel" onSubmit={onSubmit}>
           <section className="game-setting-summary">
             <div className="game-setting-summary__row">
-              <span>유저이름</span>
+              <span>{text.nickname}</span>
               <input
                 id="game-nickname"
                 type="text"
@@ -171,7 +178,7 @@ export default function GameProfileEdit() {
             <div style={{width: "100%", height: "1px", background: "#ffffff22"}}/>
 
             <div className="game-setting-summary__row">
-              <span>현재 서버</span>
+              <span>{text.server}</span>
               <div style={{ width: "10rem", height: "100%" }}>
                 <Select
                   inputId="game-server"
@@ -182,7 +189,7 @@ export default function GameProfileEdit() {
                     setServer(option?.value as GameServer | "");
                   }}
                   value={serverOptions.find((item) => item.value === server) ?? null}
-                  placeholder="서버 선택"
+                  placeholder={text.serverPlaceholder}
                 />
               </div>
             </div>
@@ -190,7 +197,7 @@ export default function GameProfileEdit() {
             <div style={{width: "100%", height: "1px", background: "#ffffff22"}}/>
 
             <div className="game-setting-summary__row">
-              <span>현재 UID</span>
+              <span>{text.gameUid}</span>
               <input
                 id="game-uid"
                 type="text"
@@ -203,7 +210,7 @@ export default function GameProfileEdit() {
             <div style={{width: "100%", height: "1px", background: "#ffffff22"}}/>
 
             <div className="game-setting-summary__row">
-              <span>현재 레벨</span>
+              <span>{text.level}</span>
               <input
                 id="game-level"
                 type="number"
@@ -218,7 +225,7 @@ export default function GameProfileEdit() {
             <div style={{width: "100%", height: "1px", background: "#ffffff22"}}/>
 
             <div className="game-setting-summary__row">
-              <span>대표 캐릭터</span>
+              <span>{text.mainCharacter}</span>
               <div style={{ width: "10rem", height: "100%" }}>
                 <Select
                   id="game-character"
@@ -243,7 +250,7 @@ export default function GameProfileEdit() {
                 <p
                   className={[
                     "game-setting-message__text",
-                    message.includes("오류") || message.includes("확인")
+                    messageIsError
                       ? "is-error"
                       : "is-success",
                   ].join(" ")}
@@ -252,7 +259,7 @@ export default function GameProfileEdit() {
                 </p>
               ) : (
                 <p className="game-setting-message__placeholder">
-                  저장 전 입력값을 확인하세요.
+                  {text.hint}
                 </p>
               )}
             </div>
@@ -262,7 +269,7 @@ export default function GameProfileEdit() {
               type="submit"
               disabled={!isValid || !isChanged || saving}
             >
-              {saving ? "저장 중..." : "게임 프로필 저장"}
+              {saving ? text.saving : text.save}
             </button>
           </div>
         </form>

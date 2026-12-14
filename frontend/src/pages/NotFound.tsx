@@ -1,10 +1,21 @@
 import { Link } from "react-router-dom";
+import { locale } from "@/locales/locale";
+import { useAppStore, type LangType } from "@/stores/appStore";
 import "./InformationPages.css";
 
-export default function NotFound() {
-  return <article className="information-page site-document kr-font" lang="ko">
-    <h1>페이지를 찾을 수 없습니다</h1>
-    <p>주소가 올바른지 확인하거나 아래 링크로 이동해 주세요.</p>
-    <p><Link to="/">홈</Link> · <Link to="/card">명조 스펙카드 만들기</Link> · <Link to="/guide">사용법</Link></p>
+const HTML_LANG: Record<LangType, string> = { kr: "ko", en: "en", jp: "ja", zh: "zh-Hans" };
+
+// The prerender renders this without a store, so the language comes in as a prop.
+export default function NotFound({ lang = "kr" }: { lang?: LangType }) {
+  const text = locale(lang).common.notFound;
+  return <article className={`information-page site-document ${lang}-font`} lang={HTML_LANG[lang]}>
+    <h1>{text.title}</h1>
+    <p>{text.description}</p>
+    <p><Link to="/">{text.home}</Link> · <Link to="/card">{text.card}</Link> · <Link to="/guide">{text.guide}</Link></p>
   </article>;
+}
+
+export function LocalizedNotFound() {
+  const { lang } = useAppStore();
+  return <NotFound lang={lang} />;
 }

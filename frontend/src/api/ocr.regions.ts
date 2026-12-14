@@ -1,4 +1,5 @@
 import type { CropMetadata } from "./ocr.preprocess";
+import { OcrError } from "./ocr.errors";
 
 export const OCR_REGION_IDS = ["name", "cost", "main_1", "main_2", "sub_1", "sub_2", "sub_3", "sub_4", "sub_5"] as const;
 export type OcrRegionId = typeof OCR_REGION_IDS[number];
@@ -14,7 +15,7 @@ export async function createOcrRegionImages(file: File, metadata: CropMetadata, 
       || band.top < 0 || band.bottom > metadata.height
       || (band.left ?? 16) < 0 || (band.right ?? metadata.width - 16) > metadata.width
       || (band.right ?? metadata.width - 16) <= (band.left ?? 16))) {
-    throw new Error("9개 영역으로 자른 이미지가 필요합니다.");
+    throw new OcrError("regionsRequired");
   }
   const bitmap = await createImageBitmap(file);
   try {
@@ -30,7 +31,7 @@ export async function createOcrRegionImages(file: File, metadata: CropMetadata, 
       const scaledWidth = Math.round(width * scale), scaledHeight = Math.round(height * scale);
       const canvas = new OffscreenCanvas(scaledWidth + padding * 2, scaledHeight + padding * 2);
       const context = canvas.getContext("2d");
-      if (!context) throw new Error("이미지 분할에 실패했습니다.");
+      if (!context) throw new OcrError("cropFailed");
       context.fillStyle = "#14181e";
       context.fillRect(0, 0, canvas.width, canvas.height);
       context.drawImage(bitmap, left, band.top, width, height, padding, padding, scaledWidth, scaledHeight);

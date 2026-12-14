@@ -19,6 +19,7 @@ import { useCharacter } from "@/stores/characterDataStore";
 import type { EchoRuntime } from "@/runtime/echo.runtime";
 import { ECHO_CANDIDATES } from "@/datas/echos";
 import { useAppStore, type LangType } from "@/stores/appStore";
+import { locale } from "@/locales/locale";
 import { setEchoDataIndexes } from "@/runtime/characterData.helpers";
 import type { ScoreList } from "@/types/character.type";
 import EchoInventoryItem, { type EchoInventoryItemData } from "./EchoInventoryItem";
@@ -115,8 +116,8 @@ export default function EchoInventoryBoard({ num, onClick, ocrPanel }: Props) {
           strategy={rectSortingStrategy}
         >
           <div className="echo-drag-board">
-            <span className="echo-drag-row-label equipped">착용</span>
-            <span className="echo-drag-row-label spare">예비슬롯</span>
+            <span className="echo-drag-row-label equipped">{locale(lang).card.echoRows.equipped}</span>
+            <span className="echo-drag-row-label spare">{locale(lang).card.echoRows.spare}</span>
             <div className="echo-drag-list">
               {items.map((item) => (
                 <EchoInventoryItem
