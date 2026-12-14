@@ -15,7 +15,7 @@ export default function BuildTargetPanel({ data }: { data: CharacterData }) {
   const { lang } = useAppStore();
   const [choice, setChoice] = useState('auto');
   const text = buildTargetText[lang];
-  const profile = getBuildTargetProfile(data.characterId);
+  const profile = getBuildTargetProfile(data.characterId, data.constell[0]);
   if (!profile || profile.variants.length === 0) return (
     <section className={`build-target-panel ${lang}-font`} aria-label={text.title}>
       <div className="build-target-panel__heading">
@@ -31,10 +31,13 @@ export default function BuildTargetPanel({ data }: { data: CharacterData }) {
   if (!variant || !suggested) return null;
   const assessment = evaluateBuildTargets(data, variant);
   const provisional = profile.sourceKind === 'provisional';
+  // Characters the source does not cover: the site's own Energy Regen requirement only.
+  const siteStandard = profile.sourceKind === 'provisional' && !!profile.siteStandard;
+  const provisionalSource = siteStandard ? text.siteSource : text.provisionalSource;
   const tiers = provisional ? BUILD_TIERS.filter(tier => tier === 'wellBuilt') : BUILD_TIERS;
   const tierLabel = (tier: typeof BUILD_TIERS[number]) => provisional ? text.provisionalTarget : text[tier];
   const weaponId = variant.weaponId ?? profile.weaponId;
-  const rows: TargetStatId[] = provisional
+  const rows: TargetStatId[] = siteStandard ? ['resonanceBns'] : provisional
     ? [profile.primary, 'resonanceBns'] : [profile.primary, 'resonanceBns', 'critRate', 'critDmg'];
   const statName = (id: StatId) => FixedStats[id][lang];
   const format = (id: TargetStatId, value: number) => `${Number(value.toFixed(1)).toLocaleString()}${['critRate','critDmg','resonanceBns'].includes(id) ? '%' : ''}`;
@@ -93,7 +96,7 @@ export default function BuildTargetPanel({ data }: { data: CharacterData }) {
               const reached = (assessment.stats[id] ?? 0) + 1e-6 >= target;
               const gain = target - assessment.targets.wellBuilt[id]!;
               const substat = id === 'atk' && profile.primary === 'atk' ? 'atkPct' : id === 'critDmg' ? 'critDmg' : null;
-              const basis = tier === 'wellBuilt' ? (provisional ? text.provisionalSource : text.sourceTarget)
+              const basis = tier === 'wellBuilt' ? (provisional ? provisionalSource : text.sourceTarget)
                 : tier === 'nearFinal' ? `${text.midpoint}: (${format(id, assessment.targets.wellBuilt[id]!)} + ${format(id, assessment.targets.final[id]!)}) ÷ 2`
                 : substat ? `${text.substatTotal}: ${statName(substat)} ${FINAL_BUILD_SUBSTAT_TARGETS[substat]}%. ${text.substatProjection}`
                 : `${text.gain} ${gain >= 0 ? '+' : ''}${format(id, gain)}`;
@@ -109,7 +112,7 @@ export default function BuildTargetPanel({ data }: { data: CharacterData }) {
 
       <div className="build-target-panel__footnote">
         <span data-tooltip={text.normalizing} data-tooltip-description={text.normalizeHelp} tabIndex={0}>{text.normalizing} ⓘ</span>
-        {provisional ? <span>{text.provisionalSource}</span> : <>
+        {provisional ? <span>{provisionalSource}</span> : <>
           <a href={profile.sourceUrl} target="_blank" rel="noreferrer">{text.source} ↗</a>
           <span data-tooltip={text.policy} data-tooltip-description={text.policyHelp} tabIndex={0}>{text.policy} ⓘ</span>
         </>}
@@ -117,7 +120,7 @@ export default function BuildTargetPanel({ data }: { data: CharacterData }) {
       <details className="build-target-panel__details">
         <summary>{text.details}</summary>
         <p>{text.normalizeHelp}</p>
-        {provisional ? <p>{text.provisionalHelp}</p> : <>
+        {provisional ? <p>{siteStandard ? text.siteHelp : text.provisionalHelp}</p> : <>
         <p>{text.policyHelp}</p><p>{text.referenceHelp}</p>
         <p>{text.unregisteredHelp}</p><p>{text.manualUpdate}</p>
         <p>{text.sourceTarget}: {profile.sourcePrimary || text.unregistered} · {text.sourceEnergy}: {profile.sourceEnergy || text.unregistered}</p>

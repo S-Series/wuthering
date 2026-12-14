@@ -1,7 +1,7 @@
 import { useEffect, useId, useState, type CSSProperties } from "react";
 import { getCharacterMeta } from "@/datas/characters.meta";
 import { FixedStats } from "@/datas/stats";
-import { getSuggestedVariant } from "@/runtime/buildTargets";
+import { getEnergyRegenTarget } from "@/runtime/buildTargets";
 import type { GaugeStatId, StatContribution } from "@/runtime/characterData.helpers";
 import { useAppStore } from "@/stores/appStore";
 import { useCharacter } from "@/stores/characterDataStore";
@@ -173,14 +173,14 @@ export default function CardStatGauges() {
 
   const text = messages[lang];
   const meta = getCharacterMeta(characterData.characterId, characterData.constell[0]);
-  const energyTarget = getSuggestedVariant(characterData)?.baseline.resonanceBns;
+  const energyTarget = getEnergyRegenTarget(characterData);
   const gauges: { id: GaugeStatId; target?: number; targetLabel?: string; status?: string }[] = [
     { id: meta.statType },
     {
       id: "resonanceBns" as const,
       target: energyTarget,
       targetLabel: text.target,
-      status: energyTarget === undefined ? undefined : characterFinalStat.resonanceBns >= energyTarget
+      status: characterFinalStat.resonanceBns >= energyTarget
         ? text.reached
         : `${(energyTarget - characterFinalStat.resonanceBns).toFixed(1)}% ${text.shortage}`,
     },
