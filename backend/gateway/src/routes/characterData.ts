@@ -145,13 +145,8 @@ export async function registerCharacterDataRoutes(app: FastifyInstance) {
   // per-character RPC, so characters that are not listed are never rewritten.
   // A separate path keeps older gateways from reading the partial payload as a full snapshot.
   app.put("/api/character-data/selected", { bodyLimit: MAX_CHARACTER_DATA_BYTES + 1024 }, async (req, reply) => {
-    let user;
-
-    try {
-      user = await getRequiredSupabaseUser(req);
-    } catch {
-      return reply.code(401).send({ error: "unauthorized" });
-    }
+    const user = await resolveActiveUser(req, reply);
+    if (!user) return reply;
 
     reply.header("cache-control", "no-store");
     const body = (req.body ?? {}) as CharacterDataBody;

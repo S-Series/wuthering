@@ -754,7 +754,7 @@ export default function CloudSyncManager() {
         alert(
           selectedResult.savedCharacterIds.length > 0
             ? `${localeText.cloudSyncPartialUpload} (${selectedResult.savedCharacterIds.length}/${Object.keys(picked).length})`
-            : selectedResult.message
+            : cloudSyncFailureText(selectedResult, localeText)
         );
         return;
       }
@@ -826,7 +826,7 @@ export default function CloudSyncManager() {
       }
 
       if (!fullResult.ok) {
-        alert(fullResult.message);
+        alert(cloudSyncFailureText(fullResult, localeText));
         return;
       }
 
