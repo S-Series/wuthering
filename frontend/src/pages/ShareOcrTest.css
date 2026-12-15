@@ -1,0 +1,62 @@
+.share-ocr-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.share-ocr-actions button {
+  padding: 8px 14px;
+  color: var(--app-text);
+  background: var(--nav-control-bg);
+  border: 1px solid var(--nav-border-muted);
+  border-radius: 8px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.share-ocr-actions button:hover:not(:disabled) {
+  border-color: var(--nav-accent);
+}
+
+.share-ocr-actions button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.share-ocr-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.share-ocr-video {
+  display: block;
+  width: 100%;
+  max-height: 480px;
+  margin-bottom: 8px;
+  border-radius: 8px;
+  background: #000;
+  object-fit: contain;
+}
+
+.share-ocr figcaption {
+  margin-top: 6px;
+  color: var(--nav-muted-text);
+  font-size: 13px;
+}
+
+.share-ocr figcaption a {
+  color: var(--nav-accent);
+}
+
+.share-ocr pre {
+  max-height: 320px;
+  overflow: auto;
+  font-size: 12px;
+}
+
+@media (max-width: 860px) {
+  .share-ocr-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

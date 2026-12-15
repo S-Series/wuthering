@@ -47,7 +47,7 @@ export function getPageMetadata(pathname: string): PageMetadata {
   const applicationPages: Record<string, string> = {
     "/characters": "캐릭터 목록", "/profile": "프로필", "/board": "게시판",
     "/debug": "디버그", "/dev": "개발 도구", "/test": "OCR 테스트",
-    "/dev/live-ocr": "실시간 OCR",
+    "/dev/live-ocr": "실시간 OCR", "/dev/share-ocr": "화면 공유 OCR 테스트",
   };
   const section = Object.keys(applicationPages).find(key => path === key
     || (key === "/board" && /^\/board\/[^/]+(?:\/edit)?$/.test(path))

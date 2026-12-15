@@ -12,6 +12,7 @@ import DragDebugPage from "./pages/Debug";
 import OcrServerWatcher from "@/components/features/OcrServerWatcher";
 import OcrCropTest from "@/pages/OcrCropTest";
 import LiveOcr from "@/pages/LiveOcr";
+import ShareOcrTest from "@/pages/ShareOcrTest";
 import Dev from "@/pages/Dev";
 import DevAnalystic from "@/pages/DevAnalystic";
 import SiteTooltipLayer from "@/components/common/SiteTooltipLayer";
@@ -56,6 +57,7 @@ export default function App() {
             <Route path="test" element={<Navigate to="/dev/ocr" replace />} />
             <Route path="ocr" element={<OcrCropTest />} />
             <Route path="live-ocr" element={<LiveOcr />} />
+            <Route path="share-ocr" element={<ShareOcrTest />} />
             <Route path="analystic" element={<DevAnalystic />} />
           </Route>
           <Route path="*" element={<NotFound />} />

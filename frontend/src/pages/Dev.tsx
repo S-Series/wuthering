@@ -15,6 +15,7 @@ export default function Dev() {
         <NavLink to="/dev" end>개요</NavLink>
         <NavLink to="/dev/ocr">OCR 테스트</NavLink>
         <NavLink to="/dev/live-ocr">실시간 OCR</NavLink>
+        <NavLink to="/dev/share-ocr">화면 공유 OCR</NavLink>
         <NavLink to="/dev/analystic">통계</NavLink>
       </nav>
       {isIndex ? (
@@ -26,6 +27,10 @@ export default function Dev() {
           <NavLink to="/dev/live-ocr">
             <strong>실시간 OCR</strong>
             <span>공유한 게임 창에서 에코 스탯을 읽습니다.</span>
+          </NavLink>
+          <NavLink to="/dev/share-ocr">
+            <strong>화면 공유 OCR 테스트</strong>
+            <span>게임 창을 캡처해 실제 에코 OCR 경로로 인식합니다.</span>
           </NavLink>
           <NavLink to="/dev/analystic">
             <strong>Vercel 통계</strong>
