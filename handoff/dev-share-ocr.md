@@ -1,9 +1,9 @@
 ---
 task: dev-share-ocr
-owner: claude
-status: review
+owner: master
+status: done
 branch: feat/dev-share-ocr
-updated: 2026-12-15
+updated: 2026-12-17
 ---
 
 # /dev 화면 공유 OCR 테스트 페이지
