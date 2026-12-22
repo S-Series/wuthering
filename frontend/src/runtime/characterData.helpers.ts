@@ -383,8 +383,11 @@ export const calcCharacterStatDetails = (
 
     for (const option of activeOptions) {
       for (const stat of option.options) {
-        harmonyStats[stat.statId] += stat.value;
-        record(stat.statId, stat.value, { kind: "harmony", name: harmonyData, level: option.count });
+        const value = harmonyId === "Tomorrow" && option.count === 5
+          ? Math.min(stat.value, (C_baseStat.ResonanceBns + equipmentStats.resonanceBns) / 10)
+          : stat.value;
+        harmonyStats[stat.statId] += value;
+        record(stat.statId, value, { kind: "harmony", name: harmonyData, level: option.count });
       }
     }
   }

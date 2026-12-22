@@ -24,6 +24,24 @@ export type characterGuide = {
 };
 
 export const characterGuideData: Record<CharacterId, characterGuide> = {
+  lucielle: {
+    guideMainEcho: "A26",
+    guideWeapons: [
+      weapon.pistol.pistol010.id,
+      weapon.pistol.pistol009.id,
+      weapon.pistol.pistol001.id,
+    ],
+    guideSkillOrder: ["forte", "liberation", "skill", "outro", "basic"],
+  },
+  anna: {
+    guideMainEcho: "A25",
+    guideWeapons: [
+      weapon.rectifier.rectifier013.id,
+      weapon.rectifier.rectifier001.id,
+      weapon.rectifier.rectifier002.id,
+    ],
+    guideSkillOrder: ["forte", "basic", "skill", "liberation", "outro"],
+  },
   lily: {
     guideMainEcho: "X78",
     guideWeapons: [

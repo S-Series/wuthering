@@ -52,6 +52,9 @@ export const scoreSetEffects = {
   Song: effect(5, { critRate: 20, heavyBns: 35, atkPct: 25 }, "6000215"),
   Heart: effect(5, { critDmg: 20, aeroBns: 30 }, "6000205"),
   Lamp: effect(5, { critRate: 20, fusionBns: 15 }, "6000215"),
+  // Thorns buffs the next resonator only. Tomorrow assumes maximum ER scaling.
+  Thorns: effect(5, {}, "6000244"),
+  Tomorrow: effect(5, { typeBns: 25 }, "6000243"),
   Vigil: effect(5, { critRate: 15, electroBns: 22.5 }, "6000223"),
   Reflection: effect(5, { electroBns: 10 }, "6000205"),
   Yearning: effect(5, { atkPct: 25 }, "6000223"),

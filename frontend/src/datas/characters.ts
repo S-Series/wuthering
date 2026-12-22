@@ -54,6 +54,36 @@ export interface Character {
 }
 
 export const character: Record<CharacterId, Character> = {
+  //*== ver 4.0 ===========================//
+  lucielle: {
+    id: "lucielle",
+    en: "Lucielle",
+    kr: "루시엘",
+    jp: "ルシェル",
+    zh: "露希尔",
+    hasSkin: false,
+    weapon: "pistol",
+    element: "spectro",
+    type: "heal",
+    version: 4.0,
+    isElite: true,
+    region: "Federated Cities",
+  },
+  anna: {
+    id: "anna",
+    en: "Anna",
+    kr: "안나",
+    jp: "アンナ",
+    zh: "安娜",
+    hasSkin: false,
+    weapon: "rectifier",
+    element: "fusion",
+    type: "basic",
+    version: 4.0,
+    isElite: true,
+    region: "Federated Cities",
+  },
+
   //$== ver 3.X ===========================//
   /* temp: {
     en: "",

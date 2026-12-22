@@ -28,6 +28,24 @@ const baseMeta: CharacterMetaBase = {
 };
 
 export const characterMeta: Record<CharacterId, CharacterMeta> = {
+  lucielle: {
+    ...baseMeta,
+    harmonySets: [harmony.Tomorrow.id, harmony.Rejuvent.id],
+    cost4MainStats: [FixedStats.healBns.id, FixedStats.hpPct.id],
+    cost3MainStats: [FixedStats.resonanceBns.id, FixedStats.hpPct.id],
+    statType: "hp",
+    isNeedCrit: false,
+    resReq: 260,
+    subResReq: 50,
+  },
+  anna: {
+    ...baseMeta,
+    harmonySets: [harmony.Thorns.id, harmony.Clouds.id],
+    cost3MainStats: [FixedStats.fusionBns.id, FixedStats.atkPct.id, FixedStats.resonanceBns.id],
+    // Provisional rotation targets.
+    resReq: 125,
+    subResReq: 25,
+  },
   lily: {
     ...baseMeta,
     harmonySets: [harmony.Rejuvent.id, harmony.Yearning.id, ],

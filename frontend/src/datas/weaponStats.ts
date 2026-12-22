@@ -335,6 +335,12 @@ export const weaponStat = {
     value: [72.0, 12],
     statType: [FixedStats.critDmg.id, FixedStats.atkPct.id],
   },
+  // https://www.encore.moe/weapon/21030086?lang=ko
+  pistol010: { //* 미야오 (루시엘)
+    atk: 412,
+    value: [77.04, 12],
+    statType: [FixedStats.resonanceBns.id, FixedStats.hpPct.id],
+  },
   pistol009: {
     atk: 412,
     value: [77.04, 12],
@@ -384,6 +390,13 @@ export const weaponStat = {
   //#endregion
 
   //#region Amplifter
+  // https://www.encore.moe/weapon/21050126?lang=ko
+  // Only the unconditional ATK passive is included in the card.
+  rectifier013: { //* 악몽의 욕망 (안나)
+    atk: 587,
+    value: [24.3, 12],
+    statType: [FixedStats.critRate.id, FixedStats.atkPct.id],
+  },
   rectifier012: { //* 옥궐에 피는 꽃 (여우의 별자리)
     atk: 587,
     value: [24.3, 12],

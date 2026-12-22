@@ -130,3 +130,65 @@ test('ATK, HP and DEF sources convert percentages against the correct base and i
     close(contributions.find(s => s.kind === 'echoSub' && s.statId === 'critDmg').value, 18.6);
   }
 });
+
+test('Anna uses Polemos and only gains permanent ATK from chain 4', () => {
+  const data = createEmptyCharacterData('anna');
+  data.weaponId = getDefaultCharacterWeaponId('anna');
+  assert.equal(data.weaponId, 'rectifier013');
+  const weaponStats = rank => {
+    data.constell = [0, rank];
+    return calcCharacterStatDetails(data, data.echoDataIndex, {});
+  };
+  for (const rank of [1, 2, 3, 4, 5]) {
+    const result = weaponStats(rank);
+    close(result.stats.critRate, 37.3);
+    close(result.contributions.find(s => s.kind === 'weaponEffect').percent, 12 + 3 * (rank - 1));
+  }
+  data.constell = [0, 1];
+  const main = echoDict.Cost4[characterGuideData.anna.guideMainEcho];
+  assert.equal(main.kr, '폴레모스');
+  assert.equal(main.type[0], characterMeta.anna.harmonySets[0]);
+  const base = calcCharacterStatDetails(data, data.echoDataIndex, {});
+  const full = calcCharacterStatDetails(data, data.echoDataIndex, { Thorns: 5 });
+  close(full.stats.fusion - base.stats.fusion, 10);
+  close(full.stats.atk, base.stats.atk);
+  data.constell = [6, 1];
+  const chain = calcCharacterStatDetails(data, data.echoDataIndex, {});
+  assert.equal(chain.contributions.filter(s => s.kind === 'chain').length, 1);
+  close(chain.contributions.find(s => s.kind === 'chain').percent, 20);
+});
+
+test('4.0 echoes have localized names and Tomorrow scales with ER up to 25%', () => {
+  for (const [cost, count] of [[1, 9], [3, 10], [4, 3]]) {
+    const items = Object.values(echoDict['Cost' + cost]).filter(e => e.type.includes('Tomorrow') || e.type.includes('Thorns'));
+    assert.equal(items.length, count);
+    for (const item of items) for (const lang of ['kr', 'en', 'jp', 'zh']) assert.ok(item[lang]);
+  }
+  const data = createEmptyCharacterData('anna');
+  data.weaponId = getDefaultCharacterWeaponId('anna');
+  for (const er of [0, 180]) {
+    data.echoData[0].mainOption = { statId: 'resonanceBns', statValue: er };
+    const stats = n => calcCharacterStatDetails(data, data.echoDataIndex, { Tomorrow: n }).stats;
+    const base = stats(0);
+    close(stats(2).heal - base.heal, 10);
+    close(stats(5).fusion - base.fusion, Math.min(25, base.resonanceBns / 10));
+  }
+});
+
+test('Lucielle equips Meow and Satoris and keeps attack-specific chain bonuses scoped', () => {
+  const data = createEmptyCharacterData('lucielle');
+  data.weaponId = getDefaultCharacterWeaponId('lucielle');
+  assert.equal(data.weaponId, 'pistol010');
+  const main = echoDict.Cost4[characterGuideData.lucielle.guideMainEcho];
+  assert.equal(main.kr, '공명의 메아리 · 사토리스');
+  assert.equal(main.type[0], characterMeta.lucielle.harmonySets[0]);
+  close(main.getStats('lucielle')[0].value, 10);
+  data.constell = [6, 1];
+  const result = calcCharacterStatDetails(data, data.echoDataIndex, { Tomorrow: 5 });
+  assert.equal(getCharacterConstellEffects('lucielle', 6).length, 6);
+  close(result.stats.resonanceBns, 177.04);
+  close(result.stats.heal, 22);
+  close(result.stats.critRate, 5);
+  close(result.stats.critDmg, 150);
+  close(result.contributions.find(s => s.kind === 'weaponEffect').percent, 12);
+});
