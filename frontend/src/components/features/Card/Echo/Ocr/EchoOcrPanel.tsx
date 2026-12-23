@@ -395,7 +395,20 @@ export default function EchoOcrPanel({
                 {isSharing ? (
                   <div className="ocr-share-preview">
                     <video ref={shareVideoRef} muted playsInline autoPlay />
-                    <span className="ocr-share-preview__count">{images.length}/{MAX_OCR_IMAGES}</span>
+                    <span key={images.length} className="ocr-share-preview__count">{images.length}/{MAX_OCR_IMAGES}</span>
+                    {images.length > 0 && (
+                      <ul className="ocr-share-queue">
+                        {images.map(image => <li key={image.id}>
+                          <img
+                            src={image.result?.echoId ? `${import.meta.env.VITE_IMAGE_BASE}/ico/echos/${image.result.echoId}.webp` : image.previewUrl}
+                            alt={image.result?.echoName ?? image.file.name}
+                            title={image.result?.echoName ?? image.file.name}
+                            onError={event => { event.currentTarget.onerror = null; event.currentTarget.src = "/default.webp"; }}
+                          />
+                          <button type="button" disabled={isProcessing} aria-label={`Remove ${image.result?.echoName ?? image.file.name}`} onClick={() => removeImage(image.id)}>×</button>
+                        </li>)}
+                      </ul>
+                    )}
                   </div>
                 ) : !activeImage ? (
                   <button
@@ -486,7 +499,7 @@ export default function EchoOcrPanel({
                     <>
                       <button
                         type="button"
-                        className="ocr-file-slot__request ocr-file-slot__request--accent"
+                        className={`ocr-file-slot__request ${isLive ? "" : "ocr-file-slot__request--accent"}`}
                         disabled={isCapturing || isProcessing || share.status === "paused" || images.length >= MAX_OCR_IMAGES}
                         onClick={() => void captureGameWindow()}
                       >
@@ -494,7 +507,7 @@ export default function EchoOcrPanel({
                       </button>
                       <button
                         type="button"
-                        className={`ocr-file-slot__request ${isLive ? "ocr-file-slot__request--accent" : ""}`}
+                        className={`ocr-file-slot__request ${isLive ? "ocr-file-slot__request--live" : ""}`}
                         aria-pressed={isLive}
                         disabled={isProcessing || (!isLive && images.length >= MAX_OCR_IMAGES)}
                         onClick={() => setLive(current => !current)}
