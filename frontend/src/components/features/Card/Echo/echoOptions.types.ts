@@ -1,4 +1,5 @@
 import type { HarmonyId } from "@/datas/harmonies";
+import type { EchoRuntime } from "@/runtime/echo.runtime";
 
 export type SelectOption<T = unknown> = {
   value: T;
@@ -40,6 +41,8 @@ export type SelectOpt = { value: number; label: string };
 
 export interface EchoEditorProps {
     index?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+    /** Edit this echo instead of the one stored in the slot. */
+    draft?: { echo: EchoRuntime; onChange: (echo: EchoRuntime) => void };
 }
 
 export type Cost = 1 | 3 | 4;

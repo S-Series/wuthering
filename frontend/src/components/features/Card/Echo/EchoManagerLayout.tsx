@@ -6,6 +6,7 @@ import { locale } from "@/locales/locale";
 import { useAppStore } from "@/stores/appStore";
 import type { ReactNode } from "react";
 import type { EchoOcrPool } from "./Ocr/useEchoOcrPool";
+import type { EchoEditorProps } from "./echoOptions.types";
 
 type EchoIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 
@@ -14,12 +15,15 @@ type Props = {
   setSelectIdx: React.Dispatch<React.SetStateAction<EchoIndex>>;
   ocrPanel: ReactNode;
   pool: EchoOcrPool;
+  /** Set while an OCR result, not a slot, is being edited. */
+  draft?: EchoEditorProps["draft"];
 };
 export default function EchoManagerLayout({
   selectIdx,
   setSelectIdx,
   ocrPanel,
   pool,
+  draft,
 }: Props) {
 	const { lang } = useAppStore();
   const localeText = locale(lang);
@@ -35,7 +39,7 @@ export default function EchoManagerLayout({
 
           <div className="item-slot-container">
             <EchoInventoryBoard
-              num={selectIdx}
+              num={draft ? -1 : selectIdx}
               onClick={setSelectIdx}
               ocrPanel={ocrPanel}
               pool={pool}
@@ -44,10 +48,10 @@ export default function EchoManagerLayout({
         </div>
 
         <div className="select-item-slot">
-          <span className="item-slot-title">{localeText.ocr.echoData}</span>
+          <span className="item-slot-title">{localeText.ocr.echoData}{draft ? ` · ${localeText.ocr.inputTitle}` : ""}</span>
 
           <div className="item-slot-container">
-            <EchoEditor index={selectIdx as EchoIndex} />
+            <EchoEditor index={selectIdx as EchoIndex} draft={draft} />
           </div>
         </div>
       </div>

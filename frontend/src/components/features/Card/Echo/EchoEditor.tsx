@@ -43,11 +43,20 @@ function SortableSubOption({ id, children, label }: { id: number; children: Reac
   </div>;
 }
 
-export default function EchoEditor({ index = 0 }: EchoEditorProps) {
+export default function EchoEditor({ index = 0, draft }: EchoEditorProps) {
   const BASE_URL = import.meta.env.VITE_IMAGE_BASE;
   const { lang, imgVer } = useAppStore();
   const { baseSelectStyles } = useStyleStore();
-  const { characterData, patchCharacterData } = useCharacter();
+  const { characterData: storedData, patchCharacterData: patchStoredData } = useCharacter();
+  // With a draft, the editor works on that echo (an OCR result not yet in a slot) instead of the slot's echo.
+  const draftEcho = draft?.echo;
+  const characterData = useMemo(() => draftEcho
+    ? { ...storedData, echoData: storedData.echoData.map((echo, i) => i === index ? draftEcho : echo) as typeof storedData.echoData }
+    : storedData, [storedData, draftEcho, index]);
+  const patchCharacterData: typeof patchStoredData = patch => {
+    if (!draft) return patchStoredData(patch);
+    if (patch.echoData) draft.onChange(patch.echoData[index]);
+  };
   const { openElevatedOverlay, closeElevatedOverlay } = useElevatedOverlay();
   const localeText = locale(lang).card;
   const placeholders = localeText.echoPlaceholders;

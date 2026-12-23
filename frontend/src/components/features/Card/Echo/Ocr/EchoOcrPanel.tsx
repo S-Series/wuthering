@@ -27,15 +27,13 @@ export type EchoOcrResult = {
   setId?: HarmonyId | null;
 };
 
-type EchoIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
-
-function PoolTile({ entry, name, isRequesting, onPlace, onRetry, onRemove }: {
-  entry: EchoPoolEntry; name: string; isRequesting: boolean; onPlace: () => void; onRetry: () => void; onRemove: () => void;
+function PoolTile({ entry, name, isRequesting, isSelected, onSelect, onRetry, onRemove }: {
+  entry: EchoPoolEntry; name: string; isRequesting: boolean; isSelected: boolean; onSelect: () => void; onRetry: () => void; onRemove: () => void;
 }) {
   const isDone = entry.status === "done";
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: poolDragId(entry.id), disabled: !isDone });
   return (
-    <li className={`ocr-pool-tile ${entry.status} ${isRequesting ? "requesting" : ""} ${isDragging ? "dragging" : ""}`}>
+    <li className={`ocr-pool-tile ${entry.status} ${isRequesting ? "requesting" : ""} ${isSelected ? "selected" : ""} ${isDragging ? "dragging" : ""}`}>
       <button
         type="button"
         ref={setNodeRef}
@@ -43,9 +41,10 @@ function PoolTile({ entry, name, isRequesting, onPlace, onRetry, onRemove }: {
         title={entry.error ?? name}
         aria-label={entry.error ?? name}
         disabled={entry.status === "queued"}
-        onClick={isDone ? onPlace : onRetry}
+        onClick={isDone ? onSelect : onRetry}
         {...attributes}
         {...listeners}
+        aria-pressed={isDone ? isSelected : undefined}
       >
         <img
           src={isDone ? echoIconUrl(entry.echo?.echoId ?? null) : entry.previewUrl ?? "/default.webp"}
@@ -60,16 +59,19 @@ function PoolTile({ entry, name, isRequesting, onPlace, onRetry, onRemove }: {
 }
 
 type Props = {
-  selectIdx: EchoIndex;
   pool: EchoOcrPool;
+  /** The result being edited in the echo editor, if any. */
+  selectedId: string | null;
+  onSelect: (id: string) => void;
 };
 
 /**
  * OCR input of the echo manager. Images (file, paste, drop, shared game window) go to the pool,
- * are recognized one by one, and show up as tiles that can be dragged onto a slot.
+ * are recognized one by one, and show up as tiles. Clicking a tile edits it in the echo editor;
+ * dragging it onto a slot puts it there.
  * Must be rendered inside the manager's DndContext.
  */
-export default function EchoOcrPanel({ selectIdx, pool }: Props) {
+export default function EchoOcrPanel({ pool, selectedId, onSelect }: Props) {
   const { lang } = useAppStore();
   const { openElevatedOverlay } = useElevatedOverlay();
   const slotRef = useRef<HTMLDivElement | null>(null);
@@ -80,7 +82,7 @@ export default function EchoOcrPanel({ selectIdx, pool }: Props) {
   const canShare = useMemo(() => isDisplayCaptureSupported(), []);
 
   const localeText = useMemo(() => locale(lang).ocr, [lang]);
-  const { entries, addFiles, addPrepared, remove, retry, place } = pool;
+  const { entries, addFiles, addPrepared, remove, retry } = pool;
   const room = MAX_OCR_IMAGES - entries.length;
   const failed = entries.find(entry => entry.status === "failed");
   const requestingId = entries.find(entry => entry.status === "queued")?.id;
@@ -90,7 +92,11 @@ export default function EchoOcrPanel({ selectIdx, pool }: Props) {
 
   const openShare = () => {
     openElevatedOverlay(
-      <EchoShareCapture capacity={room} onApply={addPrepared} />,
+      <EchoShareCapture
+        capacity={room}
+        known={entries.flatMap(entry => entry.source && "prepared" in entry.source && entry.source.prepared.signature ? [entry.source.prepared.signature] : [])}
+        onApply={addPrepared}
+      />,
       { title: localeText.shareWindow, width: "min(96vw, 68rem)", height: "min(88vh, 42rem)", ratio: null, closeOnBackdrop: false },
     );
   };
@@ -232,7 +238,8 @@ export default function EchoOcrPanel({ selectIdx, pool }: Props) {
                     entry={entry}
                     name={entryName(entry)}
                     isRequesting={entry.id === requestingId}
-                    onPlace={() => place(entry.id, selectIdx)}
+                    isSelected={entry.id === selectedId}
+                    onSelect={() => onSelect(entry.id)}
                     onRetry={() => retry(entry.id)}
                     onRemove={() => remove(entry.id)}
                   />)}

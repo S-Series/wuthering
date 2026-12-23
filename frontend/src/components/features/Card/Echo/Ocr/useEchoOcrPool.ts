@@ -21,7 +21,8 @@ export function echoIconUrl(echoId: string | null) {
   return echoId ? `${import.meta.env.VITE_IMAGE_BASE}/ico/echos/${echoId}.webp` : "/default.webp";
 }
 
-export type PreparedEchoImage = { file: File; metadata: CropMetadata };
+/** signature: small grayscale copy of the crop, used to skip an echo that is already waiting. */
+export type PreparedEchoImage = { file: File; metadata: CropMetadata; signature?: Uint8Array };
 type EchoIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 
 /**
@@ -119,6 +120,11 @@ export function useEchoOcrPool() {
     commit(current => current.map(entry => entry.id === id && entry.status === "failed" ? { ...entry, status: "queued", error: null } : entry));
   }, [commit]);
 
+  /** Replaces a finished result with an edited one. */
+  const update = useCallback((id: string, echo: EchoRuntime) => {
+    commit(current => current.map(entry => entry.id === id && entry.status === "done" ? { ...entry, echo } : entry));
+  }, [commit]);
+
   /** Puts a finished result into a slot. The echo that was there moves to the row instead of being lost. */
   const place = (id: string, index: EchoIndex) => {
     const target = entriesRef.current.find(entry => entry.id === id);
@@ -140,7 +146,7 @@ export function useEchoOcrPool() {
     });
   }, []);
 
-  return { entries, addFiles, addPrepared, remove, retry, place };
+  return { entries, addFiles, addPrepared, remove, retry, update, place };
 }
 
 export type EchoOcrPool = ReturnType<typeof useEchoOcrPool>;

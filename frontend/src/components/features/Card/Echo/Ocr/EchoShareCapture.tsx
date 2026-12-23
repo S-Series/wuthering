@@ -23,6 +23,8 @@ type Detected = { id: string; prepared: PreparedEchoImage; url: string; signatur
 type Props = {
   /** How many more echoes the manager can take. */
   capacity: number;
+  /** Signatures of echoes already waiting in the manager; these are not detected again. */
+  known: Uint8Array[];
   onApply: (images: PreparedEchoImage[]) => void;
 };
 
@@ -31,7 +33,7 @@ type Props = {
  * Echo panels found in the shared window are cropped in the browser and kept here as images;
  * nothing is sent to the OCR server until the user presses Apply.
  */
-export default function EchoShareCapture({ capacity, onApply }: Props) {
+export default function EchoShareCapture({ capacity, known, onApply }: Props) {
   const { lang, isBeta } = useAppStore();
   const text = locale(lang).ocr;
   const { closeElevatedOverlay } = useElevatedOverlay();
@@ -75,11 +77,12 @@ export default function EchoShareCapture({ capacity, onApply }: Props) {
   /** Keeps a crop unless the same echo is already in the list. */
   const keep = useCallback((prepared: PreparedEchoImage, signature: Uint8Array) => {
     if (detectedRef.current.length >= capacity) return false;
-    if (detectedRef.current.some(item => signatureDiff(item.signature, signature) < LIVE_SAME_DIFF)) return false;
+    const isSame = (other: Uint8Array) => signatureDiff(other, signature) < LIVE_SAME_DIFF;
+    if (known.some(isSame) || detectedRef.current.some(item => isSame(item.signature))) return false;
     detectedRef.current = [...detectedRef.current, { id: crypto.randomUUID(), prepared, url: URL.createObjectURL(prepared.file), signature }];
     setDetected(detectedRef.current);
     return true;
-  }, [capacity]);
+  }, [capacity, known]);
 
   // Auto detection: add each echo once the panel stops changing.
   const isWatching = isAuto && status === "sharing" && !isFull;
@@ -131,7 +134,7 @@ export default function EchoShareCapture({ capacity, onApply }: Props) {
   };
 
   const apply = () => {
-    onApply(detected.map(item => item.prepared));
+    onApply(detected.map(item => ({ ...item.prepared, signature: item.signature })));
     closeElevatedOverlay();
   };
 

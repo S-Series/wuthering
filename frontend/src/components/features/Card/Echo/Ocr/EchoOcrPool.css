@@ -9,6 +9,7 @@
 .ocr-pool-tile__main { display:block; position:relative; width:100%; height:100%; padding:0; border:1px solid #c0d4e4; background:#0d171d; cursor:grab; touch-action:none; }
 .ocr-pool-tile__main:hover, .ocr-pool-tile__main:focus-visible { border-color:#ffd764; outline:none; }
 .ocr-pool-tile__main > img { display:block; width:100%; height:100%; object-fit:cover; pointer-events:none; }
+.ocr-pool-tile.selected .ocr-pool-tile__main { border-color:#ffd764; box-shadow:inset 0 0 0 2px #ffd764; }
 .ocr-pool-tile.queued .ocr-pool-tile__main, .ocr-pool-tile.requesting .ocr-pool-tile__main { border-style:dashed; border-color:#697486; cursor:progress; }
 .ocr-pool-tile.queued img, .ocr-pool-tile.requesting img { opacity:0.45; }
 .ocr-pool-tile.requesting .ocr-pool-tile__main { border-color:#ffd764; animation:ocr-pool-pulse 1.2s ease-in-out infinite; }
