@@ -1,11 +1,27 @@
 /* Classic worker: OpenCV/WASM stays off the UI thread and is freed on termination.
-   Errors are posted as codes from src/api/ocr.errors.ts; the UI owns the wording. */
+   The page keeps one worker and sends it many images, so scripts, profiles and templates load once.
+   Every reply carries the request's id. Errors are posted as codes from src/api/ocr.errors.ts; the UI owns the wording. */
+let scriptsLoaded = false;
+const fetched = new Map();
+// Fetches a profile asset once; a failed fetch is not remembered.
+function fetchOnce(url, read) {
+  if (!fetched.has(url)) {
+    fetched.set(url, fetch(url).then(response => {
+      if (!response.ok) throw new Error("profileLoadFailed");
+      return read(response);
+    }).catch(error => { fetched.delete(url); throw error; }));
+  }
+  return fetched.get(url);
+}
 self.onmessage = async ({ data }) => {
   let bitmap;
   const mats = [];
   try {
-    importScripts(new URL("row-geometry.js", data.assetBase).href);
-    importScripts(data.cvUrl);
+    if (!scriptsLoaded) {
+      importScripts(new URL("row-geometry.js", data.assetBase).href);
+      importScripts(data.cvUrl);
+      scriptsLoaded = true;
+    }
     const cv = await self.cv;
     bitmap = await createImageBitmap(data.file);
     const originalWidth = bitmap.width, originalHeight = bitmap.height;
@@ -24,9 +40,7 @@ self.onmessage = async ({ data }) => {
       bitmap = await createImageBitmap(resized);
     }
     const w = bitmap.width, h = bitmap.height;
-    const profilesResponse = await fetch(new URL("profiles.json", data.assetBase));
-    if (!profilesResponse.ok) throw new Error("profileLoadFailed");
-    const profiles = await profilesResponse.json();
+    const profiles = await fetchOnce(new URL("profiles.json", data.assetBase).href, response => response.json());
     const ratio = w / h, compact = ratio < 1.22;
     const expected = compact ? "panel" : ratio < 1.4 ? "fold" : ratio < 1.65 ? "tablet" : ratio < 1.95 ? "desktop-en" : ratio < 2.25 ? "phone" : "wide";
     const profile = profiles.find(p => p.id === expected);
@@ -39,9 +53,7 @@ self.onmessage = async ({ data }) => {
     const rgba = cv.matFromImageData(ctx.getImageData(0, 0, canvas.width, canvas.height)); mats.push(rgba);
     const search = new cv.Mat(); mats.push(search);
     cv.cvtColor(rgba, search, cv.COLOR_RGBA2GRAY);
-    const response = await fetch(new URL(profile.template, data.assetBase));
-    if (!response.ok) throw new Error("profileLoadFailed");
-    const needleBitmap = await createImageBitmap(await response.blob());
+    const needleBitmap = await createImageBitmap(await fetchOnce(new URL(profile.template, data.assetBase).href, response => response.blob()));
     const tc = new OffscreenCanvas(needleBitmap.width, needleBitmap.height);
     const tx = tc.getContext("2d", { willReadFrequently: true });
     tx.drawImage(needleBitmap, 0, 0); needleBitmap.close();
@@ -123,10 +135,10 @@ self.onmessage = async ({ data }) => {
     const icon = [16+(iconSource[0]-atlasLeft)*factor, 16+(iconSource[1]-headers[0][1])*factor,
       16+(iconSource[2]-atlasLeft)*factor, 16+(iconSource[3]-headers[0][1])*factor].map(Math.round);
     const blob = await atlas.convertToBlob({ type: "image/png" });
-    self.postMessage({ blob, metadata: { version: 1, width: atlas.width, height: atlas.height, bands, icon,
+    self.postMessage({ id: data.id, blob, metadata: { version: 1, width: atlas.width, height: atlas.height, bands, icon,
       sourceWidth: originalWidth, sourceHeight: originalHeight } });
   } catch (error) {
-    self.postMessage({ error: error instanceof Error ? error.message : "preprocessFailed" });
+    self.postMessage({ id: data.id, error: error instanceof Error ? error.message : "preprocessFailed" });
   } finally {
     bitmap?.close();
     for (const mat of mats.reverse()) mat.delete();
