@@ -13,6 +13,7 @@ const CARD_GUIDE_DISMISSED_STORAGE_KEY =
 const CARD_GUIDE_AUTO_OPEN_HANDLED_SESSION_KEY =
     "wuthering.cardGuide.autoOpenHandled";
 const APP_THEME_STORAGE_KEY = "wuthering.theme";
+const APP_BETA_STORAGE_KEY = "wuthering.beta";
 
 export interface AppStore {
     imgVer: number;
@@ -21,6 +22,9 @@ export interface AppStore {
     setLang: (v: LangType) => void;
     theme: ThemeType;
     toggleTheme: () => void;
+    /** Opt-in for features that are still being tested (Navbar "Beta" toggle). */
+    isBeta: boolean;
+    toggleBeta: () => void;
 
     characterId: string | null;
     setCharacterId: (v: string | null) => void;
@@ -65,6 +69,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
         return "dark";
     });
+    const [isBeta, setBeta] = useState(() => localStorage.getItem(APP_BETA_STORAGE_KEY) === "true");
     const [cardGuideDismissed, setCardGuideDismissed] = useState(false);
     const [cardGuideAutoOpenHandled, setCardGuideAutoOpenHandled] =
         useState(false);
@@ -112,6 +117,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
         );
     };
 
+    const toggleBeta = () => {
+        localStorage.setItem(APP_BETA_STORAGE_KEY, String(!isBeta));
+        setBeta(!isBeta);
+    };
+
     const toggleTheme = () => {
         setTheme((current) => (current === "dark" ? "light" : "dark"));
     };
@@ -123,6 +133,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setLang,
         theme,
         toggleTheme,
+        isBeta,
+        toggleBeta,
         characterId,
         setCharacterId,
         cardGuideDismissed,

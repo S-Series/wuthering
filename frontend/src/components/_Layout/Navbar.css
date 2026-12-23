@@ -473,3 +473,13 @@ body[data-theme="dark"] #navbar-sidebar .sidebar-social-slot a:nth-of-type(2) .n
         height: 2.25rem;
     }
 }
+
+/* Beta 기능 토글 */
+#navbar-body .navbar-beta-toggle { min-width: 0; font-weight: 800; }
+#navbar-body .navbar-beta-toggle p { margin: 0; opacity: 0.6; }
+#navbar-body .navbar-beta-toggle.active,
+#navbar-sidebar button.navbar-beta-toggle.active { border-color: var(--nav-accent); background: var(--nav-accent-bg); }
+#navbar-body .navbar-beta-toggle.active p { opacity: 1; }
+@media (max-width: 780px) {
+  #navbar-body .navbar-beta-toggle { display: none; }
+}

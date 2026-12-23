@@ -18,6 +18,7 @@ updated: 2026-12-23
 - `echoOcr.helpers.ts`: `recognizeEchoImage`에서 자른 이미지를 받는 `recognizePreparedEcho`를 분리.
 - `echoOcr.live.ts`: 화면 비교(`signatureDiff`), 결과 키(`echoResultKey`), 기준값. 테스트 `tests/ocr-live.test.cjs`.
 - UI: 공유 미리보기 위에 쌓인 에코를 작은 타일(에코 아이콘, 수동 캡처는 프레임)로 보여 주고 ×로 뺄 수 있음. 자동 인식이 켜지면 버튼이 채워진 노란색과 깜빡이는 점으로 바뀌고, 개수 배지가 추가될 때 잠깐 강조됨.
+- Beta 토글: Navbar(상단 바, 사이드바)에 "Beta" 버튼 추가. `appStore`의 `isBeta`/`toggleBeta`, localStorage `wuthering.beta`에 저장. 꺼져 있으면(기본) "자동 인식" 버튼이 보이지 않고 자동 인식도 돌지 않는다. 게임 창 공유와 수동 캡처는 Beta와 상관없이 그대로다.
 - locale 4개 언어에 `shareLive`, `liveHint`, `liveRecognizing` 추가.
 - 확인: `npx tsc -p tsconfig.app.json --noEmit` 오류 22개(기존과 같음), 바꾼 파일 eslint 오류 없음(기존 경고 2개), `npm run test:ocr` 통과, 가짜 화면 스트림으로 토글 켜기/끄기, 안내 문구, 에코 화면이 아닐 때 조용히 넘어가는 것, 끄면 확인이 멈추는 것까지 브라우저에서 확인.
 

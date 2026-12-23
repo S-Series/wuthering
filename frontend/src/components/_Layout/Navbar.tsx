@@ -29,7 +29,7 @@ const LANG_OPTION: LangOption[] = [
 
 export default function Navbar() {
 
-  const { lang, setLang, theme, toggleTheme } = useAppStore();
+  const { lang, setLang, theme, toggleTheme, isBeta, toggleBeta } = useAppStore();
   const { user } = useAuthStore();
   const [isActive, setIsActive] = useState(false);
 
@@ -159,6 +159,15 @@ export default function Navbar() {
             <span aria-hidden="true">{themeIcon}</span>
             <p className="en-font">{themeLabel}</p>
           </button>
+          <button
+            className={`navbar-theme-toggle navbar-beta-toggle ${isBeta ? "active" : ""}`}
+            type="button"
+            aria-pressed={isBeta}
+            title={localeText.betaHint}
+            onClick={toggleBeta}
+          >
+            <p className="en-font">Beta</p>
+          </button>
           <a href="/characters">
             <img className="navbar-icon"
               alt="characters"
@@ -222,6 +231,16 @@ export default function Navbar() {
           >
             <span aria-hidden="true" className="navbar-theme-icon">{themeIcon}</span>
             <p className="en-font">{themeLabel} mode</p>
+          </button>
+          <button
+            type="button"
+            className={`sidebar-theme-toggle-slot navbar-beta-toggle ${isBeta ? "active" : ""}`}
+            aria-pressed={isBeta}
+            title={localeText.betaHint}
+            onClick={toggleBeta}
+          >
+            <span aria-hidden="true" className="navbar-theme-icon">β</span>
+            <p className="en-font">Beta {isBeta ? "ON" : "OFF"}</p>
           </button>
           <a
             href="/characters"

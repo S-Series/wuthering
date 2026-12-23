@@ -21,6 +21,7 @@ export type LocaleSchema = {
     board: string;
     login: string;
     menu: string;
+    betaHint: string;
   };
   board: {
     eyebrow: string;

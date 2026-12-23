@@ -57,7 +57,7 @@ type Props = {
 export default function EchoOcrPanel({
   selectIdx,
 }: Props) {
-  const { lang } = useAppStore();
+  const { lang, isBeta } = useAppStore();
   const { openElevatedOverlay } = useElevatedOverlay();
   const slotRef = useRef<HTMLDivElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -73,11 +73,13 @@ export default function EchoOcrPanel({
   const share = useDisplayCapture();
   const shareVideoRef = useRef<HTMLVideoElement | null>(null);
   const [isCapturing, setCapturing] = useState(false);
-  const [isLive, setLive] = useState(false);
+  const [isLiveRequested, setLive] = useState(false);
   const [isLiveBusy, setLiveBusy] = useState(false);
   const liveKeysRef = useRef<Set<string>>(new Set());
   const canShare = useMemo(() => isDisplayCaptureSupported(), []);
   const isSharing = share.status === "sharing" || share.status === "paused";
+  // Live recognition is a Beta feature (Navbar toggle).
+  const isLive = isBeta && isLiveRequested;
 
   const localeText = useMemo(() => locale(lang).ocr, [lang]);
   const activeImage = images.find(image => image.id === activeImageId) ?? null;
@@ -505,7 +507,7 @@ export default function EchoOcrPanel({
                       >
                         {localeText.shareCapture}
                       </button>
-                      <button
+                      {isBeta && <button
                         type="button"
                         className={`ocr-file-slot__request ${isLive ? "ocr-file-slot__request--live" : ""}`}
                         aria-pressed={isLive}
@@ -513,7 +515,7 @@ export default function EchoOcrPanel({
                         onClick={() => setLive(current => !current)}
                       >
                         {localeText.shareLive}
-                      </button>
+                      </button>}
                       <button type="button" className="ocr-file-slot__request" onClick={share.stop}>
                         {localeText.shareStop}
                       </button>
