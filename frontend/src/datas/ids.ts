@@ -1,6 +1,8 @@
 // Single source of truth for character ids. Every per-character table is
 // typed as Record<CharacterId, ...> (or satisfies it), so a missing or extra key is a type error.
 export const CHARACTER_IDS = [
+  "lucielle",
+  "anna",
   "lily",
   "hsin",
   "suoming",

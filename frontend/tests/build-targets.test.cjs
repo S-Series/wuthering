@@ -319,7 +319,7 @@ test('the milestone panel keeps the Arca Energy Regen even where the meta differ
 test('characters without Arca data get a provisional Energy-Regen-only target from the character meta', () => {
   const ids=new Set(source.characters.map(row=>row.characterId));
   const missing=Object.keys(character).filter(id=>!ids.has(id)&&id!=='lily');
-  assert.equal(missing.length,15);
+  assert.equal(missing.length,17);
   assert.ok(missing.includes('sanhua'));
   for (const id of missing) {
     for (const constell of [0,...(characterMetaOverrides[id]??[]).map(item=>item.minConstell),6]) {

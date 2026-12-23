@@ -31,7 +31,6 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.critRate.id]: 0,
     [FixedStats.critDmg.id]: 0,
     [FixedStats.resonanceBns.id]: 3,
-    maxResCount: 2,
   },
   // Provisional weights for Anna's basic attacks and skill.
   anna: {
@@ -40,7 +39,6 @@ export const characterScoreSheet: Record<CharacterId, CharacterScore> = {
     [FixedStats.basicBns.id]: 1.4,
     [FixedStats.skillBns.id]: 0.1,
     [FixedStats.resonanceBns.id]: 0.1,
-    maxResCount: 3,
   },
   lily: {
     ...BaseSheet,
