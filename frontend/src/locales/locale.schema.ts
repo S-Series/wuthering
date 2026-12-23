@@ -469,6 +469,9 @@ export type LocaleSchema = {
     shareWindow: string;
     shareStop: string;
     shareCapture: string;
+    shareLive: string;
+    liveHint: string;
+    liveRecognizing: string;
     shareRequesting: string;
     sharePaused: string;
     shareHint: string;

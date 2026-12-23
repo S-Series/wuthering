@@ -11,7 +11,9 @@ import { useAppStore } from "@/stores/appStore";
 import type { StatId } from "@/datas/stats";
 import type { HarmonyId } from "@/datas/harmonies";
 
-import { recognizeEchoImage } from "./echoOcr.helpers";
+import { recognizeEchoImage, recognizePreparedEcho } from "./echoOcr.helpers";
+import { prepareOcrImage } from "@/api/ocr.preprocess";
+import { echoResultKey, imageSignature, signatureDiff, sleep, LIVE_INTERVAL_MS, LIVE_MAX_INTERVAL_MS, LIVE_SAME_DIFF, LIVE_SETTLED_DIFF } from "./echoOcr.live";
 import { ocrErrorMessage } from "@/api/ocr.errors";
 import "./EchoOcrPanel.css";
 import { useElevatedOverlay } from "@/contexts/useElevatedOverlay";
@@ -71,15 +73,16 @@ export default function EchoOcrPanel({
   const share = useDisplayCapture();
   const shareVideoRef = useRef<HTMLVideoElement | null>(null);
   const [isCapturing, setCapturing] = useState(false);
+  const [isLive, setLive] = useState(false);
+  const [isLiveBusy, setLiveBusy] = useState(false);
+  const liveKeysRef = useRef<Set<string>>(new Set());
   const canShare = useMemo(() => isDisplayCaptureSupported(), []);
   const isSharing = share.status === "sharing" || share.status === "paused";
 
   const localeText = useMemo(() => locale(lang).ocr, [lang]);
   const activeImage = images.find(image => image.id === activeImageId) ?? null;
   const isProcessing = images.some((image) => image.status === "Requested");
-  const hasPendingImages = images.some(
-    (image) => image.status === "Queued" || image.status === "Failed",
-  );
+  const hasImages = images.length > 0;
 
   const cancelActiveOcrRequest = useCallback(() => {
     ocrAbortRef.current?.abort();
@@ -130,10 +133,7 @@ export default function EchoOcrPanel({
   }, [selectImage]);
 
   const runOcr = useCallback(async () => {
-    const pendingImages = images.filter(
-      (image) => image.status === "Queued" || image.status === "Failed",
-    );
-    if (pendingImages.length === 0 || ocrAbortRef.current) return;
+    if (images.length === 0 || ocrAbortRef.current) return;
 
     cancelActiveOcrRequest();
     const controller = new AbortController();
@@ -154,11 +154,14 @@ export default function EchoOcrPanel({
       ocrAbortRef.current = null;
       setFocused(false);
       openElevatedOverlay(
-        <EchoBatchOcrDialog files={images.map(image => image.file)} first={first} startIndex={selectIdx} requestLang={lang} />,
+        <EchoBatchOcrDialog files={images.map(image => image.file)} first={first} startIndex={selectIdx} requestLang={lang}
+          known={images.map(image => image.result ? { result: image.result, error: null } : null)} />,
         { title: localeText.batchTitle, width: "min(96vw, 68rem)", height: "min(88vh, 42rem)", ratio: null, closeOnBackdrop: false },
       );
       previewUrlsRef.current.forEach(url => URL.revokeObjectURL(url));
       previewUrlsRef.current.clear();
+      liveKeysRef.current.clear();
+      setLive(false);
       setImages([]);
       selectImage(null);
       return;
@@ -177,6 +180,66 @@ export default function EchoOcrPanel({
     }
   }, [isCapturing, images.length, share, queueFile]);
 
+  /** Adds a live-recognized echo to the queue. Returns false when the same echo is already there. */
+  const addRecognized = useCallback((file: File, result: EchoOcrResult) => {
+    const key = echoResultKey(result);
+    if (liveKeysRef.current.has(key) || previewUrlsRef.current.size >= MAX_OCR_IMAGES) return false;
+    liveKeysRef.current.add(key);
+    const previewUrl = URL.createObjectURL(file);
+    previewUrlsRef.current.add(previewUrl);
+    const image: OcrImageItem = { id: crypto.randomUUID(), file, previewUrl, status: "Successed", result, error: null };
+    setImages(current => [...current, image]);
+    if (!activeImageIdRef.current) selectImage(image);
+    return true;
+  }, [selectImage]);
+
+  // Live recognition: watch the shared window and recognize each new echo once it stops moving.
+  // The crop runs in the browser, so the OCR server is only called when the echo panel changed.
+  const { captureFrame, status: shareStatus } = share;
+  const isWatching = isLive && shareStatus === "sharing";
+  useEffect(() => {
+    if (!isWatching) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    let previous: Uint8Array | null = null;
+    let recognized: Uint8Array | null = null;
+    let wait = LIVE_INTERVAL_MS;
+
+    void (async () => {
+      while (!signal.aborted) {
+        await sleep(wait, signal);
+        if (signal.aborted) return;
+        if (previewUrlsRef.current.size >= MAX_OCR_IMAGES) {
+          setLive(false);
+          return;
+        }
+        if (ocrAbortRef.current) continue;
+        try {
+          const frame = await captureFrame(shareVideoRef.current);
+          if (!frame) continue;
+          const prepared = await prepareOcrImage(frame, signal, { splitHeader: true, source: "window" });
+          const crop = await imageSignature(prepared.file);
+          const isSettled = previous !== null && signatureDiff(previous, crop) < LIVE_SETTLED_DIFF;
+          previous = crop;
+          if (!isSettled || (recognized && signatureDiff(recognized, crop) < LIVE_SAME_DIFF)) continue;
+
+          recognized = crop;
+          setLiveBusy(true);
+          const result = await recognizePreparedEcho(prepared, lang, signal);
+          if (signal.aborted) return;
+          wait = addRecognized(frame, result) ? LIVE_INTERVAL_MS : Math.min(wait * 2, LIVE_MAX_INTERVAL_MS);
+        } catch {
+          // Not an echo screen, or this frame could not be read: keep watching.
+          previous = null;
+        } finally {
+          setLiveBusy(false);
+        }
+      }
+    })();
+
+    return () => controller.abort();
+  }, [isWatching, captureFrame, lang, addRecognized]);
+
   useEffect(() => {
     const video = shareVideoRef.current;
     if (!video) return;
@@ -191,6 +254,7 @@ export default function EchoOcrPanel({
 
     URL.revokeObjectURL(target.previewUrl);
     previewUrlsRef.current.delete(target.previewUrl);
+    if (target.result) liveKeysRef.current.delete(echoResultKey(target.result));
 
     const nextImages = images.filter((image) => image.id !== id);
     setImages(nextImages);
@@ -410,7 +474,11 @@ export default function EchoOcrPanel({
                         ? localeText.shareRequesting
                         : share.status === "paused"
                           ? localeText.sharePaused
-                          : localeText.shareHint}
+                          : isLiveBusy
+                            ? localeText.liveRecognizing
+                            : isLive
+                              ? localeText.liveHint
+                              : localeText.shareHint}
                   </p>
                 )}
                 <div className="ocr-file-slot__actions">
@@ -423,6 +491,15 @@ export default function EchoOcrPanel({
                         onClick={() => void captureGameWindow()}
                       >
                         {localeText.shareCapture}
+                      </button>
+                      <button
+                        type="button"
+                        className={`ocr-file-slot__request ${isLive ? "ocr-file-slot__request--accent" : ""}`}
+                        aria-pressed={isLive}
+                        disabled={isProcessing || (!isLive && images.length >= MAX_OCR_IMAGES)}
+                        onClick={() => setLive(current => !current)}
+                      >
+                        {localeText.shareLive}
                       </button>
                       <button type="button" className="ocr-file-slot__request" onClick={share.stop}>
                         {localeText.shareStop}
@@ -441,7 +518,7 @@ export default function EchoOcrPanel({
                   <button
                     type="button"
                     className="ocr-file-slot__request"
-                    disabled={!hasPendingImages || isProcessing}
+                    disabled={!hasImages || isProcessing}
                     onClick={() => void runOcr()}
                   >
                     {localeText.request}
