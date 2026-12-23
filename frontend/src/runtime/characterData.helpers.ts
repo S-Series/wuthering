@@ -315,6 +315,7 @@ export const calcCharacterStatDetails = (
   }
 
   //* Harmony sets
+  const resonanceBeforeHarmony = bonus.resonanceBns;
   for (const [harmonyId, activeCount] of Object.entries(harmonySet) as [HarmonyId, number | undefined][]) {
     if (!activeCount) continue;
 
@@ -324,7 +325,11 @@ export const calcCharacterStatDetails = (
     for (const option of harmonyData.option) {
       if (activeCount < option.count) continue;
       for (const stat of option.options) {
-        add(stat.statId, stat.value, { kind: "harmony", name: harmonyData, level: option.count });
+        // Tomorrow 5-set scales with energy regen from everything except harmony sets.
+        const value = harmonyId === "Tomorrow" && option.count === 5
+          ? Math.min(stat.value, (C_baseStat.resonanceBns + resonanceBeforeHarmony) / 10)
+          : stat.value;
+        add(stat.statId, value, { kind: "harmony", name: harmonyData, level: option.count });
       }
     }
   }

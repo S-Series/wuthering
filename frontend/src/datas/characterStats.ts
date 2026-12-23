@@ -39,6 +39,37 @@ export const characterStat = {
   },
   */
 
+  // == 4.0 ======================================= //
+  // https://www.encore.moe/character/1513?lang=ko (Lv. 90, full skill tree)
+  lucielle: {
+    baseHp: 16713,
+    baseAtk: 288,
+    baseDef: 1100,
+    CritRate: 5.0,
+    CritDmg: 150.0,
+    healBns: 12.0,
+    ResonanceBns: 100.0,
+    atkPct: 0.0,
+    hpPct: 12.0,
+    defPct: 0.0,
+    typeBns: [0, 0.0],
+  },
+
+  // https://www.encore.moe/character/1213?lang=ko (Lv. 90, full skill tree)
+  anna: {
+    baseHp: 12238,
+    baseAtk: 375,
+    baseDef: 1198,
+    CritRate: 13.0,
+    CritDmg: 150.0,
+    healBns: 0.0,
+    ResonanceBns: 100.0,
+    atkPct: 12.0,
+    hpPct: 0.0,
+    defPct: 0.0,
+    typeBns: [0, 0.0],
+  },
+
   // == 3.8 ======================================= //
   lily: {
     baseHp: 16713,

@@ -530,6 +530,14 @@ export const weapon = {
       zh: "碎骨",
       imgKey: "ico008",
     },
+    pistol010: { //* 루시엘
+      id: "pistol010",
+      en: "Meow",
+      kr: "미야오",
+      jp: "ミァウ",
+      zh: "喵呜",
+      imgKey: "ico010",
+    },
     pistol009: {
       id: "pistol009",
       en: "Lullaby",
@@ -606,6 +614,14 @@ export const weapon = {
   },
   rectifier: { //* 증폭기
     //$ 5-Starts
+    rectifier013: { //* 안나
+      id: "rectifier013",
+      en: "Nightmare's Desire",
+      kr: "악몽의 욕망",
+      jp: "ナイトメア・デザイアー",
+      zh: "魇欲",
+      imgKey: "ico013",
+    },
     rectifier012:{ //* 여우의 별자리
 			id: "rectifier012",
       en: "Blooming Jadehaven",

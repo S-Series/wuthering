@@ -43,6 +43,35 @@ export const harmony = {
   },
   */
 
+  //#region Ver4.0 Echos
+  Tomorrow: {
+    id: "Tomorrow",
+    en: "Vow for Tomorrow",
+    kr: "내일을 품은 맹세",
+    jp: "トゥモローズ・ヴァウ",
+    zh: "心怀明日之誓",
+    option: [
+      { count: 2, options: [{ statId: FixedStats.healBns.id, value: 10 }] },
+      // Maximum at 250% ER. Runtime scales with the wearer’s ER.
+      { count: 5, options: [{ statId: FixedStats.typeBns.id, value: 25 }] },
+    ],
+    colorCode: "#59bdbc",
+  },
+  Thorns: {
+    id: "Thorns",
+    en: "Thorns of Ambition",
+    kr: "욕망의 핏빛 가시관",
+    jp: "ソーンズ・アンビション",
+    zh: "血棘权欲之路",
+    option: [
+      { count: 2, options: [{ statId: FixedStats.fusionBns.id, value: 10 }] },
+      // Only the incoming resonator gains ATK.
+      { count: 5, options: [] },
+    ],
+    colorCode: "#bf4756",
+  },
+  //#endregion
+
   //#region Ver3.7 Echos
   Vigil: {
     id: "Vigil",
