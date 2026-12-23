@@ -1,7 +1,7 @@
 import { requestOcrBatch } from "@/api/ocr.batch";
 import { resolveBatchOcr } from "@/api/ocr.batch.resolve";
 import { matchOcrImages } from "@/api/ocr.match";
-import { prepareOcrImage } from "@/api/ocr.preprocess";
+import { prepareOcrImage, type CropMetadata } from "@/api/ocr.preprocess";
 import { recognizeBrowserOcr } from "@/api/ocr.browser";
 import { OcrError } from "@/api/ocr.errors";
 import { FixedStats } from "@/datas/stats";
@@ -17,7 +17,15 @@ export async function recognizeEchoImage(
 ): Promise<EchoOcrResult> {
   const prepared = await prepareOcrImage(file, signal, { splitHeader: true });
   signal.throwIfAborted();
+  return recognizePreparedEcho(prepared, lang, signal);
+}
 
+/** Recognizes an image that prepareOcrImage already cropped (live recognition crops first to compare frames). */
+export async function recognizePreparedEcho(
+  prepared: { file: File; metadata: CropMetadata },
+  lang: LangType,
+  signal: AbortSignal,
+): Promise<EchoOcrResult> {
   const [backend, browser, vision] = await Promise.allSettled([
     requestOcrBatch(prepared.file, prepared.metadata, lang, signal, { compareRaw: true }),
     recognizeBrowserOcr(prepared.file, prepared.metadata, lang, signal),

@@ -16,7 +16,8 @@ import { placeBatchEntry, placeBatchPoolEntry, type BatchLayout } from "./echoBa
 import "./EchoBatchOcrDialog.css";
 
 type Outcome = { result: EchoOcrResult | null; error: string | null };
-type Props = { files: File[]; first: Outcome; startIndex: number; requestLang: LangType };
+/** known: results recognized before the dialog opened (live recognition); those files are not requested again. */
+type Props = { files: File[]; first: Outcome; known?: (Outcome | null)[]; startIndex: number; requestLang: LangType };
 type Entry = { id: string; echo: EchoRuntime; fresh: boolean };
 
 function BatchTile({ entry, position, selected, name, rank, onSelect }: {
@@ -35,19 +36,23 @@ function BatchTile({ entry, position, selected, name, rank, onSelect }: {
   </button>;
 }
 
-export default function EchoBatchOcrDialog({ files, first, startIndex, requestLang }: Props) {
+export default function EchoBatchOcrDialog({ files, first, known, startIndex, requestLang }: Props) {
   const { lang } = useAppStore();
   const { characterData, patchCharacterData } = useCharacter();
   const text = locale(lang).ocr;
   const { closeElevatedOverlay } = useElevatedOverlay();
   const [initial] = useState(() => ({ order: [...characterData.echoDataIndex], echoes: structuredClone(characterData.echoData) }));
+  const [seed] = useState<(Outcome | null)[]>(() => files.map((_, i) => i === 0 ? first : known?.[i] ?? null));
   const [entries, setEntries] = useState<Record<string, Entry>>(() => {
     const existing: Record<string, Entry> = Object.fromEntries(initial.echoes.map((echo, i) => [`existing:${i}`, { id: `existing:${i}`, echo, fresh: false }]));
-    if (first.result) existing["new:0"] = { id: "new:0", echo: echoOcrResultToRuntime(first.result), fresh: true };
+    seed.forEach((outcome, i) => {
+      if (outcome?.result) existing[`new:${i}`] = { id: `new:${i}`, echo: echoOcrResultToRuntime(outcome.result), fresh: true };
+    });
     return existing;
   });
-  const [layout, setLayout] = useState<BatchLayout>(() => ({ slots: initial.order.map(i => `existing:${i}`), pool: first.result ? ["new:0"] : [] }));
-  const [outcomes, setOutcomes] = useState<(Outcome | null)[]>(() => files.map((_, i) => i === 0 ? first : null));
+  const [layout, setLayout] = useState<BatchLayout>(() => ({ slots: initial.order.map(i => `existing:${i}`),
+    pool: seed.flatMap((outcome, i) => outcome?.result ? [`new:${i}`] : []) }));
+  const [outcomes, setOutcomes] = useState<(Outcome | null)[]>(seed);
   const [selection, setSelection] = useState(() => ({ id: `existing:${startIndex}`, seed: initial.echoes[startIndex] }));
   const [retrying, setRetrying] = useState<number | null>(null);
   const retryRef = useRef<AbortController | null>(null);
@@ -66,6 +71,7 @@ export default function EchoBatchOcrDialog({ files, first, startIndex, requestLa
     const controller = new AbortController();
     void (async () => {
       for (let i = 1; i < files.length; i++) {
+        if (seed[i]) continue;
         try {
           const result = await recognizeEchoImage(files[i], requestLang, controller.signal);
           if (controller.signal.aborted) return;
@@ -77,7 +83,7 @@ export default function EchoBatchOcrDialog({ files, first, startIndex, requestLa
       }
     })();
     return () => { controller.abort(); retryRef.current?.abort(); };
-  }, [files, requestLang, storeOutcome]);
+  }, [files, requestLang, storeOutcome, seed]);
 
   const edit = useCallback((echo: EchoRuntime) => {
     setEntries(previous => ({ ...previous, [selection.id]: { ...previous[selection.id], echo } }));
