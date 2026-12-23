@@ -1,13 +1,11 @@
-// Helpers for live recognition while the game window is shared.
+// Helpers for detecting echoes while the game window is shared.
 // A "signature" is a small grayscale copy of the cropped echo panel; comparing two of them
 // tells whether the player moved to another echo without calling the OCR server.
 
 export const LIVE_INTERVAL_MS = 1_000;
-/** Longest wait between checks, reached by doubling while the same echo keeps coming back. */
-export const LIVE_MAX_INTERVAL_MS = 8_000;
 /** Two consecutive crops closer than this mean the screen stopped moving. */
 export const LIVE_SETTLED_DIFF = 0.02;
-/** A settled crop closer than this to the last recognized one is the same echo. */
+/** A crop closer than this to one already kept is the same echo. */
 export const LIVE_SAME_DIFF = 0.0015;
 
 const SIGNATURE_SIZE = 256;
@@ -39,11 +37,6 @@ export async function imageSignature(image: Blob) {
     gray[index] = (data[index * 4] * 77 + data[index * 4 + 1] * 150 + data[index * 4 + 2] * 29) >> 8;
   }
   return gray;
-}
-
-/** Two results with the same key are the same echo, so live recognition adds it only once. */
-export function echoResultKey(result: { echoId: string | null; cost: number; setId?: string | null; echoStats: [string, number][] }) {
-  return JSON.stringify([result.echoId, result.cost, result.setId ?? null, result.echoStats]);
 }
 
 /** Resolves after `ms`, or right away once the signal aborts. */

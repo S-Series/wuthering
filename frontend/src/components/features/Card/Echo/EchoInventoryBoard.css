@@ -115,3 +115,13 @@
         grid-template-rows: repeat(5, minmax(0, 1fr));
     }
 }
+
+.echo-pool-drag-preview {
+    display: block;
+    width: 48px;
+    height: 48px;
+    border: 2px solid #80d9ff;
+    background: #0d171d;
+    object-fit: cover;
+    cursor: grabbing;
+}

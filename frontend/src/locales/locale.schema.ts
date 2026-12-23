@@ -472,7 +472,9 @@ export type LocaleSchema = {
     shareCapture: string;
     shareLive: string;
     liveHint: string;
-    liveRecognizing: string;
+    shareDetected: string;
+    shareDuplicate: string;
+    poolHint: string;
     shareRequesting: string;
     sharePaused: string;
     shareHint: string;

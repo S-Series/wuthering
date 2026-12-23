@@ -5,6 +5,7 @@ import "./EchoManagerLayout.css";
 import { locale } from "@/locales/locale";
 import { useAppStore } from "@/stores/appStore";
 import type { ReactNode } from "react";
+import type { EchoOcrPool } from "./Ocr/useEchoOcrPool";
 
 type EchoIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 
@@ -12,11 +13,13 @@ type Props = {
   selectIdx: EchoIndex;
   setSelectIdx: React.Dispatch<React.SetStateAction<EchoIndex>>;
   ocrPanel: ReactNode;
+  pool: EchoOcrPool;
 };
 export default function EchoManagerLayout({
   selectIdx,
   setSelectIdx,
   ocrPanel,
+  pool,
 }: Props) {
 	const { lang } = useAppStore();
   const localeText = locale(lang);
@@ -35,6 +38,7 @@ export default function EchoManagerLayout({
               num={selectIdx}
               onClick={setSelectIdx}
               ocrPanel={ocrPanel}
+              pool={pool}
             />
           </div>
         </div>

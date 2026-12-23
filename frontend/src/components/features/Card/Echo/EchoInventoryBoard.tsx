@@ -1,11 +1,14 @@
-import React, { useMemo, type ReactNode } from "react";
+import React, { useMemo, useState, type ReactNode } from "react";
 import {
   DndContext,
+  DragOverlay,
   closestCenter,
+  pointerWithin,
   MouseSensor,
   TouchSensor,
   useSensor,
   useSensors,
+  type CollisionDetection,
   type DragEndEvent,
 } from "@dnd-kit/core";
 import {
@@ -23,6 +26,12 @@ import { locale } from "@/locales/locale";
 import { setEchoDataIndexes } from "@/runtime/characterData.helpers";
 import type { ScoreList } from "@/types/character.type";
 import EchoInventoryItem, { type EchoInventoryItemData } from "./EchoInventoryItem";
+import { echoIconUrl, poolEntryId, type EchoOcrPool } from "./Ocr/useEchoOcrPool";
+
+// Slots reorder by nearest slot; an OCR result only lands on the slot under the pointer,
+// so letting go of it anywhere else changes nothing.
+const collisionDetection: CollisionDetection = args =>
+  poolEntryId(args.active.id) ? pointerWithin(args) : closestCenter(args);
 
 const createItems = (
   num: number,
@@ -60,9 +69,13 @@ type Props = {
   num: number;
   onClick?: React.Dispatch<React.SetStateAction<0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9>>;
   ocrPanel?: ReactNode;
+  /** OCR results that can be dragged onto a slot. The panel shows them; the board handles the drop. */
+  pool?: EchoOcrPool;
 }
 
-export default function EchoInventoryBoard({ num, onClick, ocrPanel }: Props) {
+export default function EchoInventoryBoard({ num, onClick, ocrPanel, pool }: Props) {
+  const [draggedPoolId, setDraggedPoolId] = useState<string | null>(null);
+  const draggedEntry = pool?.entries.find(entry => entry.id === draggedPoolId);
   const { lang } = useAppStore();
   const { characterData, equipmentScore, patchCharacterData } = useCharacter();
   const BASE_URL = import.meta.env.VITE_IMAGE_BASE;
@@ -92,6 +105,16 @@ export default function EchoInventoryBoard({ num, onClick, ocrPanel }: Props) {
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
+    setDraggedPoolId(null);
+
+    const poolId = poolEntryId(active.id);
+    if (poolId) {
+      if (typeof over?.id === "number") {
+        pool?.place(poolId, over.id as 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9);
+        onClick?.(over.id as 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9);
+      }
+      return;
+    }
 
     if (!over || active.id === over.id) return;
 
@@ -108,7 +131,9 @@ export default function EchoInventoryBoard({ num, onClick, ocrPanel }: Props) {
     <div className="echo-inventory-board">
       <DndContext
         sensors={sensors}
-        collisionDetection={closestCenter}
+        collisionDetection={collisionDetection}
+        onDragStart={event => setDraggedPoolId(poolEntryId(event.active.id))}
+        onDragCancel={() => setDraggedPoolId(null)}
         onDragEnd={handleDragEnd}
       >
         <SortableContext
@@ -131,11 +156,15 @@ export default function EchoInventoryBoard({ num, onClick, ocrPanel }: Props) {
             </div>
           </div>
         </SortableContext>
-      </DndContext>
 
-      <div className="echo-ocr-board">
-        {ocrPanel}
-      </div>
+        <div className="echo-ocr-board">
+          {ocrPanel}
+        </div>
+
+        <DragOverlay dropAnimation={null}>
+          {draggedEntry && <img className="echo-pool-drag-preview" src={echoIconUrl(draggedEntry.echo?.echoId ?? null)} alt="" />}
+        </DragOverlay>
+      </DndContext>
     </div>
   );
 }

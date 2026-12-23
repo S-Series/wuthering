@@ -8,7 +8,7 @@ const exportsObject = {};
 vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.join(__dirname, "../src/components/features/Card/Echo/Ocr/echoOcr.live.ts"), "utf8"), {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
 }).outputText, { exports: exportsObject, setTimeout, clearTimeout });
-const { signatureDiff, echoResultKey, sleep, LIVE_SETTLED_DIFF, LIVE_SAME_DIFF } = exportsObject;
+const { signatureDiff, sleep, LIVE_SETTLED_DIFF, LIVE_SAME_DIFF } = exportsObject;
 
 const SIZE = 256 * 256;
 const panel = () => new Uint8Array(SIZE).fill(30);
@@ -34,14 +34,6 @@ test("a screen transition is not settled, and mismatched sizes never match", () 
   assert.ok(signatureDiff(a, b) > LIVE_SETTLED_DIFF);
   assert.equal(signatureDiff(a, new Uint8Array(4)), 1);
   assert.equal(signatureDiff(new Uint8Array(0), new Uint8Array(0)), 1);
-});
-
-test("the result key separates echoes by id, cost, set and options", () => {
-  const base = { echoId: "A25", echoName: "Polemos", cost: 4, setId: "Thorns", echoStats: [["critRate", 22], ["atk", 150]] };
-  assert.equal(echoResultKey(base), echoResultKey({ ...base, echoName: "폴레모스" }));
-  assert.notEqual(echoResultKey(base), echoResultKey({ ...base, echoStats: [["critRate", 22], ["atk", 140]] }));
-  assert.notEqual(echoResultKey(base), echoResultKey({ ...base, setId: "Tomorrow" }));
-  assert.equal(echoResultKey({ ...base, setId: undefined }), echoResultKey({ ...base, setId: null }));
 });
 
 test("sleep ends early when aborted", async () => {

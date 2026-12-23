@@ -1,0 +1,29 @@
+/* 새 결과 줄: OCR 대기·완료 타일 */
+.ocr-pool-count { position:absolute; top:8px; right:10px; z-index:3; padding:1px 6px; border:1px solid #697486; background:rgba(8, 11, 17, 0.9); color:#f4f7ff; font-size:11px; font-weight:700; pointer-events:none; }
+.ocr-pool { display:flex; width:100%; height:100%; padding:34px 12px 42px; flex-direction:column; gap:6px; box-sizing:border-box; }
+.ocr-pool__list { display:flex; flex:1 1 auto; min-height:0; margin:0; padding:6px 2px 2px; flex-wrap:wrap; align-content:flex-start; gap:10px; overflow-y:auto; list-style:none; }
+.ocr-pool__hint { flex:0 0 auto; margin:0; color:#cfe6ef; font-size:11px; line-height:1.4; text-align:center; }
+.ocr-pool__hint[role="alert"] { color:#ffb0aa; }
+
+.ocr-pool-tile { position:relative; width:52px; height:52px; flex:0 0 auto; }
+.ocr-pool-tile__main { display:block; position:relative; width:100%; height:100%; padding:0; border:1px solid #c0d4e4; background:#0d171d; cursor:grab; touch-action:none; }
+.ocr-pool-tile__main:hover, .ocr-pool-tile__main:focus-visible { border-color:#ffd764; outline:none; }
+.ocr-pool-tile__main > img { display:block; width:100%; height:100%; object-fit:cover; pointer-events:none; }
+.ocr-pool-tile.queued .ocr-pool-tile__main, .ocr-pool-tile.requesting .ocr-pool-tile__main { border-style:dashed; border-color:#697486; cursor:progress; }
+.ocr-pool-tile.queued img, .ocr-pool-tile.requesting img { opacity:0.45; }
+.ocr-pool-tile.requesting .ocr-pool-tile__main { border-color:#ffd764; animation:ocr-pool-pulse 1.2s ease-in-out infinite; }
+.ocr-pool-tile.failed .ocr-pool-tile__main { border-color:#ff8a80; cursor:pointer; }
+.ocr-pool-tile.failed img { opacity:0.35; }
+.ocr-pool-tile.dragging { opacity:0.35; }
+.ocr-pool-tile__state { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#f4f7ff; font-size:18px; font-weight:800; pointer-events:none; }
+.ocr-pool-tile.failed .ocr-pool-tile__state { color:#ff8a80; }
+.ocr-pool-tile__remove { position:absolute; top:-6px; right:-6px; width:16px; height:16px; padding:0; border:1px solid #697486; border-radius:50%; background:#1b1e25; color:#f4f7ff; font-size:11px; line-height:1; cursor:pointer; }
+.ocr-pool-tile__remove:hover, .ocr-pool-tile__remove:focus-visible { border-color:#ffb0aa; color:#ffb0aa; outline:none; }
+@keyframes ocr-pool-pulse { 50% { border-color:#697486; } }
+@media (prefers-reduced-motion: reduce) { .ocr-pool-tile.requesting .ocr-pool-tile__main { animation:none; } }
+
+body[data-theme="light"] .ocr-pool-count { background:rgba(247, 250, 255, 0.94); color:#253047; }
+body[data-theme="light"] .ocr-pool__hint { color:#253047; }
+body[data-theme="light"] .ocr-pool__hint[role="alert"] { color:#b42318; }
+body[data-theme="light"] .ocr-pool-tile__main { border-color:#66879e; background:#e8eef5; }
+body[data-theme="light"] .ocr-pool-tile__state { color:#253047; }
