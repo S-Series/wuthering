@@ -425,3 +425,92 @@ def test_background_canvas_matches_paste_onto_a_transparent_canvas(monkeypatch, 
 
     _replace_file(path, Image.new("RGBA", (12, 9), (0, 200, 0, 255)))
     assert image_utils.new_canvas_with_background((120, 90), path).getpixel((60, 45)) == (0, 200, 0, 255)
+
+
+TEXT_CASES = [
+    # text, xy, lang, size, color, anchor, bold
+    ("Lv.80 Tester", (12, 10), "en", 22, (255, 255, 255, 255), "lt", True),
+    ("크리티컬 피해", (20.5, 40.25), "kr", 28, (255, 255, 255, 255), "lm", True),
+    ("251.4%", (290, 40), "num", 28, (255, 170, 0), "rm", False),
+    ("251.4%", (290.5, 70), "num", 28, (255, 255, 255, 180), "rm", False),
+    ("✦✦✦", (150, 95), "symbol", 30, (100, 100, 100), "lt", False),
+    ("Unofficial", (150, 130), "en", 22.5, (255, 255, 255, 180), "mb", False),
+]
+
+
+def _draw_text_cases(draw_one) -> bytes:
+    base = _noise((300, 140))
+    for case in TEXT_CASES:
+        draw_one(base, *case)
+    return base.tobytes()
+
+
+def _plain_pillow_text(base, text, xy, lang, size, color, anchor, bold):
+    from PIL import ImageFont
+
+    from app.utils import text as text_utils
+
+    font = ImageFont.truetype(text_utils.FONT_MAP[lang + ("_bold" if bold else "")], size)
+    ImageDraw.Draw(base).text(xy, text, fill=color, font=font, anchor=anchor)
+
+
+def _cached_text(base, text, xy, lang, size, color, anchor, bold):
+    from app.utils import text as text_utils
+
+    text_utils.draw_text(base, text, xy, lang, size, color, anchor, bold)
+
+
+def test_cached_text_masks_draw_the_same_pixels_as_plain_pillow(monkeypatch):
+    from PIL import ImageFont
+
+    from app.utils import text as text_utils
+
+    monkeypatch.chdir(Path(__file__).resolve().parents[1])  # font paths are relative
+    monkeypatch.setattr(text_utils, "_font_cache", text_utils.threading.local())
+    expected = _draw_text_cases(_plain_pillow_text)
+
+    rasterized = []
+    real_getmask2 = ImageFont.FreeTypeFont.getmask2
+
+    def counting_getmask2(self, text, *args, **kwargs):
+        rasterized.append(text)
+        return real_getmask2(self, text, *args, **kwargs)
+
+    monkeypatch.setattr(ImageFont.FreeTypeFont, "getmask2", counting_getmask2)
+
+    for attempt in ("build", "hit", "hit again"):
+        assert _draw_text_cases(_cached_text) == expected, attempt
+
+    # "251.4%" is drawn twice but at a different fractional x, which is a different mask.
+    assert sorted(rasterized) == sorted(case[0] for case in TEXT_CASES)
+
+
+def test_text_mask_cache_drops_least_recently_used_over_the_cap(monkeypatch):
+    from app.utils import text as text_utils
+
+    monkeypatch.chdir(Path(__file__).resolve().parents[1])
+    monkeypatch.setattr(text_utils, "_font_cache", text_utils.threading.local())
+    monkeypatch.setattr(text_utils, "TEXT_MASK_CACHE_MAX_ENTRIES", 2)
+    base = Image.new("RGBA", (200, 60))
+
+    for text in ("a", "b", "a", "c"):  # a is used again before c arrives, so b goes
+        text_utils.draw_text(base, text, (5, 5), "num", 28)
+
+    assert [key[3] for key in text_utils._mask_cache] == ["a", "c"]
+
+
+def test_text_mask_cache_is_safe_under_concurrent_use(monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+
+    from app.utils import text as text_utils
+
+    monkeypatch.chdir(Path(__file__).resolve().parents[1])
+    monkeypatch.setattr(text_utils, "_font_cache", text_utils.threading.local())
+    monkeypatch.setattr(text_utils, "TEXT_MASK_CACHE_MAX_ENTRIES", 4)  # keeps evicting while threads draw
+    expected = _draw_text_cases(_plain_pillow_text)
+
+    with ThreadPoolExecutor(8) as pool:
+        results = list(pool.map(lambda _: _draw_text_cases(_cached_text), range(160)))
+
+    assert all(pixels == expected for pixels in results)
+    assert len(text_utils._mask_cache) <= 4
