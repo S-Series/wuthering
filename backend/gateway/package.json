@@ -2,7 +2,9 @@
   "type": "module",
   "scripts": {
     "test:security": "tsx src/services/security.test.ts && tsx src/routes/ocrBatch.test.ts",
-    "start": "tsx src/server.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/server.js",
+    "dev": "tsx src/server.ts",
     "test:analytics": "tsx src/services/devAnalyticsDaily.test.ts",
     "test:board": "tsx src/services/readThroughCache.test.ts && tsx src/routes/board.test.ts",
     "test:redis": "tsx src/services/redisBoardCache.test.ts",

@@ -10,12 +10,23 @@ function positiveSetting(name: string, fallback: number) {
   return value;
 }
 
+function nonNegativeSetting(name: string, fallback: number) {
+  const value = Number(process.env[name] ?? fallback);
+  if (!Number.isSafeInteger(value) || value < 0) throw new Error(`${name} must be a non-negative integer`);
+  return value;
+}
+
 /** Standard RESP/TLS works with Redis, Aiven Valkey and Upstash Redis. */
 export function createRedisExecutor(url: string, log: CacheLogger): RedisExecutor {
   let parsed: URL;
   try { parsed = new URL(url); } catch { throw new Error("Invalid REDIS_URL"); }
   if (!["redis:", "rediss:"].includes(parsed.protocol)) throw new Error("REDIS_URL must use redis:// or rediss://");
   const commandTimeout = positiveSetting("REDIS_COMMAND_TIMEOUT_MS", 300);
+  // An always-open connection (and the provider dropping it every few minutes)
+  // keeps sending packets while nobody uses the board, which stops the host
+  // from ever counting the service as idle. Connect on demand and hang up
+  // after a quiet period instead. 0 restores the always-connected behaviour.
+  const idleDisconnectMs = nonNegativeSetting("REDIS_IDLE_DISCONNECT_MS", 60_000);
   const ca = process.env.REDIS_CA_CERT?.replace(/\\n/g, "\n");
   const client = createClient({
     url,
@@ -31,6 +42,7 @@ export function createRedisExecutor(url: string, log: CacheLogger): RedisExecuto
   let cooldownUntil = 0;
   let disposed = false;
   let reconnectTimer: ReturnType<typeof setTimeout> | undefined;
+  let idleTimer: ReturnType<typeof setTimeout> | undefined;
   const warn = () => {
     if (Date.now() - lastWarning > 30_000) {
       // Never include the connection URL, password or raw client errors.
@@ -43,11 +55,29 @@ export function createRedisExecutor(url: string, log: CacheLogger): RedisExecuto
   };
   client.on("error", warn);
   client.on("ready", () => log.info("Board Redis cache connection ready"));
-  connect();
+  const keepAwake = () => {
+    if (!idleDisconnectMs) return;
+    if (idleTimer) clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => {
+      idleTimer = undefined;
+      if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = undefined; }
+      // Also stops the client's own reconnect attempts to an unreachable server.
+      if (client.isOpen) client.destroy();
+    }, idleDisconnectMs);
+    idleTimer.unref();
+  };
+  if (!idleDisconnectMs) connect();
 
   return {
     async eval(script, options) {
-      if (disposed || !client.isReady || Date.now() < cooldownUntil) throw new Error("Redis not ready");
+      if (disposed) throw new Error("Redis not ready");
+      keepAwake();
+      if (!client.isReady) {
+        // The caller reads the database this time; later reads use the cache.
+        if (Date.now() >= cooldownUntil && !reconnectTimer) connect();
+        throw new Error("Redis not ready");
+      }
+      if (Date.now() < cooldownUntil) throw new Error("Redis not ready");
       try {
         return await client.withCommandOptions({ timeout: commandTimeout }).eval(script, options);
       } catch {
@@ -66,6 +96,7 @@ export function createRedisExecutor(url: string, log: CacheLogger): RedisExecuto
     async close() {
       disposed = true;
       if (reconnectTimer) clearTimeout(reconnectTimer);
+      if (idleTimer) clearTimeout(idleTimer);
       if (client.isOpen) client.destroy();
     },
   };
