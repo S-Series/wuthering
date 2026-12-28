@@ -22,23 +22,24 @@ def _shape_overlay(base: Image.Image, x0, y0, x1, y1, pad: int):
 
 def draw_rect(base: Image.Image, rect: tuple[int, int, int, int], fill, border=None, border_width=1):
     x, y, w, h = rect
+    x1, y1 = x + w, y + h
 
-    target = _shape_overlay(base, x, y, x + w, y + h, (border_width if border else 0) + 2)
+    target = _shape_overlay(base, x, y, x1, y1, (border_width if border else 0) + 2)
     if target is None:
         return
     overlay, left, top = target
-    x -= left
-    y -= top
+    # Far corners are summed before shifting so float rounding matches unshifted drawing.
+    x, y, x1, y1 = x - left, y - top, x1 - left, y1 - top
 
     draw = ImageDraw.Draw(overlay)
-    draw.rectangle((x, y, x + w, y + h), fill=fill)
+    draw.rectangle((x, y, x1, y1), fill=fill)
 
     if border:
         bw = border_width
-        draw.line([(x, y), (x + w, y)], fill=border, width=bw)
-        draw.line([(x + w, y), (x + w, y + h)], fill=border, width=bw)
-        draw.line([(x + w, y + h), (x, y + h)], fill=border, width=bw)
-        draw.line([(x, y + h), (x, y)], fill=border, width=bw)
+        draw.line([(x, y), (x1, y)], fill=border, width=bw)
+        draw.line([(x1, y), (x1, y1)], fill=border, width=bw)
+        draw.line([(x1, y1), (x, y1)], fill=border, width=bw)
+        draw.line([(x, y1), (x, y)], fill=border, width=bw)
 
     base.alpha_composite(overlay, dest=(left, top))
 
