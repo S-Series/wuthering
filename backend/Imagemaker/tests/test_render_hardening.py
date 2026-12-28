@@ -166,7 +166,7 @@ def test_every_outbound_request_has_a_timeout(monkeypatch):
         seen.append(kwargs.get("timeout"))
         raise requests.Timeout("stalled")
 
-    monkeypatch.setattr(image_utils.requests, "get", fake_get)
+    monkeypatch.setattr(image_utils._session, "get", fake_get)
     base = Image.new("RGBA", (64, 64))
     url = "https://assets.invalid/x.png"
 
@@ -194,7 +194,7 @@ def test_error_page_is_not_decoded_as_an_image(monkeypatch):
         def raise_for_status(self):
             raise requests.HTTPError("404")
 
-    monkeypatch.setattr(image_utils.requests, "get", lambda url, **kwargs: NotFound())
+    monkeypatch.setattr(image_utils._session, "get", lambda url, **kwargs: NotFound())
     with pytest.raises(image_utils.ImageLoadError):
         image_utils.fetch_image("https://assets.invalid/missing.png")
 

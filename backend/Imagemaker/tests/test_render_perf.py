@@ -1,5 +1,6 @@
 """The speed-ups must not move a pixel: each is compared with the plain way of drawing."""
 import random
+from io import BytesIO
 from pathlib import Path
 
 from PIL import Image, ImageDraw
@@ -102,3 +103,141 @@ def test_missing_font_still_falls_back_and_is_not_cached(monkeypatch):
 
     assert base.getbbox() is not None
     assert text_utils._font_cache.__dict__.get("fonts", {}) == {}
+
+
+def _png_bytes(color, size=(4, 4)) -> bytes:
+    buffer = BytesIO()
+    Image.new("RGBA", size, color).save(buffer, format="PNG")
+    return buffer.getvalue()
+
+
+class _Response:
+    def __init__(self, content: bytes):
+        self.content = content
+
+    def raise_for_status(self):
+        pass
+
+
+def _serve(monkeypatch, pages: dict) -> list:
+    from app.utils import image as image_utils
+
+    requested = []
+
+    def fake_get(url, **kwargs):
+        requested.append(url)
+        return _Response(pages[url])
+
+    monkeypatch.setattr(image_utils._session, "get", fake_get)
+    return requested
+
+
+def test_remote_asset_is_downloaded_once_and_callers_get_separate_images(monkeypatch):
+    from app.utils import image as image_utils
+
+    url = "https://assets.invalid/a.png"
+    requested = _serve(monkeypatch, {url: _png_bytes((10, 20, 30, 255))})
+
+    first = image_utils.fetch_image(url)
+    first.putpixel((0, 0), (0, 0, 0, 0))  # a caller editing its image must not affect the next one
+    second = image_utils.fetch_image(url)
+
+    assert requested == [url]
+    assert second.getpixel((0, 0)) == (10, 20, 30, 255)
+    assert isinstance(image_utils._remote_cache[url], bytes)
+
+
+def test_remote_cache_drops_least_recently_used_over_the_cap(monkeypatch):
+    from app.utils import image as image_utils
+
+    pages = {f"https://assets.invalid/{name}.png": _png_bytes((i, i, i, 255)) for i, name in enumerate("abc")}
+    a, b, c = pages
+    size = len(pages[a])
+    assert all(len(data) == size for data in pages.values())
+    monkeypatch.setattr(image_utils, "REMOTE_CACHE_MAX_BYTES", size * 2)
+    requested = _serve(monkeypatch, pages)
+
+    image_utils.fetch_image(a)
+    image_utils.fetch_image(b)
+    image_utils.fetch_image(a)  # a is now the most recently used
+    image_utils.fetch_image(c)  # over the cap: b goes
+
+    assert list(image_utils._remote_cache) == [a, c]
+    assert image_utils._remote_cache_bytes == size * 2
+    image_utils.fetch_image(b)
+    assert requested == [a, b, c, b]
+
+
+def test_remote_response_that_is_not_an_image_is_not_cached(monkeypatch):
+    from app.utils import image as image_utils
+
+    url = "https://assets.invalid/page.png"
+    requested = _serve(monkeypatch, {url: b"<html>maintenance</html>"})
+
+    for _ in range(2):
+        try:
+            image_utils.fetch_image(url)
+        except image_utils.ImageLoadError:
+            pass
+        else:
+            raise AssertionError("an HTML page was decoded as an image")
+
+    assert requested == [url, url]
+    assert image_utils._remote_cache_bytes == 0
+
+
+def test_local_asset_is_decoded_once_and_callers_get_copies(monkeypatch, tmp_path):
+    from app.utils import image as image_utils
+
+    path = tmp_path / "icon.png"
+    path.write_bytes(_png_bytes((10, 20, 30, 255)))
+
+    opened = []
+    real_open = Image.open
+    monkeypatch.setattr(image_utils.Image, "open", lambda source: opened.append(source) or real_open(source))
+
+    first = image_utils.load_local_image(str(path))
+    first.putpixel((0, 0), (0, 0, 0, 0))
+    second = image_utils.load_local_image(str(path))
+
+    assert len(opened) == 1
+    assert second.getpixel((0, 0)) == (10, 20, 30, 255)
+
+    # A replaced file is decoded again.
+    path.write_bytes(_png_bytes((200, 0, 0, 255), size=(5, 5)))
+    assert image_utils.load_local_image(str(path)).size == (5, 5)
+    assert len(opened) == 2
+
+
+def test_missing_local_asset_raises_like_image_open(tmp_path):
+    from app.utils import image as image_utils
+
+    try:
+        image_utils.load_local_image(str(tmp_path / "missing.png"))
+    except FileNotFoundError:
+        pass
+    else:
+        raise AssertionError("expected FileNotFoundError")
+
+
+def test_caches_are_safe_under_concurrent_use(monkeypatch, tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+
+    from app.utils import image as image_utils
+
+    pages = {f"https://assets.invalid/{i}.png": _png_bytes((i, i, i, 255), size=(32, 32)) for i in range(12)}
+    monkeypatch.setattr(image_utils, "REMOTE_CACHE_MAX_BYTES", len(next(iter(pages.values()))) * 4)
+    _serve(monkeypatch, pages)
+    local = tmp_path / "icon.png"
+    local.write_bytes(_png_bytes((1, 2, 3, 255)))
+
+    def work(i):
+        url = f"https://assets.invalid/{i % 12}.png"
+        remote = image_utils.fetch_image(url).getpixel((0, 0))
+        return remote == (i % 12, i % 12, i % 12, 255) and image_utils.load_local_image(str(local)).getpixel((0, 0)) == (1, 2, 3, 255)
+
+    with ThreadPoolExecutor(8) as pool:
+        assert all(pool.map(work, range(400)))
+
+    assert image_utils._remote_cache_bytes == sum(len(data) for data in image_utils._remote_cache.values())
+    assert image_utils._remote_cache_bytes <= image_utils.REMOTE_CACHE_MAX_BYTES

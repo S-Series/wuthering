@@ -1,4 +1,7 @@
 import logging
+import os
+import threading
+from collections import OrderedDict
 from pathlib import Path
 from io import BytesIO
 from PIL import Image, ImageDraw, ImageChops, ImageFilter
@@ -9,19 +12,88 @@ logger = logging.getLogger(__name__)
 # Applies to every outbound asset request so a stalled host cannot hang a render.
 REQUEST_TIMEOUT = 10
 
+# One session so consecutive asset requests reuse the connection to the asset host.
+_session = requests.Session()
+
+# Downloaded bytes of remote assets, least recently used first.
+# Bytes rather than decoded images: a decoded stand image is several times larger.
+# An asset replaced under the same URL is only picked up after a restart.
+REMOTE_CACHE_MAX_BYTES = 64 * 1024 * 1024
+_remote_cache: OrderedDict[str, bytes] = OrderedDict()
+_remote_cache_bytes = 0
+_remote_cache_lock = threading.Lock()
+
+# Decoded local asset files, keyed by path and file stamp. Bounded by the files in ./assets.
+_local_cache: dict[str, tuple[tuple[int, int], Image.Image]] = {}
+_local_cache_lock = threading.Lock()
+
 
 class ImageLoadError(Exception):
     """A required image could not be fetched or decoded."""
 
 
+def _remote_cache_get(url: str) -> bytes | None:
+    with _remote_cache_lock:
+        data = _remote_cache.get(url)
+        if data is not None:
+            _remote_cache.move_to_end(url)
+        return data
+
+
+def _remote_cache_put(url: str, data: bytes) -> None:
+    global _remote_cache_bytes
+
+    if len(data) > REMOTE_CACHE_MAX_BYTES:
+        return
+
+    with _remote_cache_lock:
+        previous = _remote_cache.pop(url, None)
+        if previous is not None:
+            _remote_cache_bytes -= len(previous)
+
+        _remote_cache[url] = data
+        _remote_cache_bytes += len(data)
+
+        while _remote_cache_bytes > REMOTE_CACHE_MAX_BYTES:
+            _, evicted = _remote_cache.popitem(last=False)
+            _remote_cache_bytes -= len(evicted)
+
+
 def fetch_image(url: str) -> Image.Image:
     try:
-        response = requests.get(url, timeout=REQUEST_TIMEOUT)
+        data = _remote_cache_get(url)
+        if data is not None:
+            return Image.open(BytesIO(data)).convert("RGBA")
+
+        response = _session.get(url, timeout=REQUEST_TIMEOUT)
         response.raise_for_status()
-        return Image.open(BytesIO(response.content)).convert("RGBA")
+        img = Image.open(BytesIO(response.content)).convert("RGBA")
+        # Only after a successful decode, so an error page is never kept.
+        _remote_cache_put(url, response.content)
+        return img
     except (requests.RequestException, OSError) as err:
         logger.warning("image fetch failed: %s (%s)", url, err)
         raise ImageLoadError("image fetch failed") from err
+
+
+def load_local_image(path) -> Image.Image:
+    """Image.open(path).convert("RGBA"), decoded once per file. Always returns a fresh copy."""
+    key = str(path)
+    try:
+        stat = os.stat(key)
+    except OSError:
+        return Image.open(path).convert("RGBA")  # raises the same error as before
+    stamp = (stat.st_mtime_ns, stat.st_size)
+
+    with _local_cache_lock:
+        cached = _local_cache.get(key)
+    if cached is not None and cached[0] == stamp:
+        return cached[1].copy()
+
+    img = Image.open(path).convert("RGBA")
+    with _local_cache_lock:
+        _local_cache[key] = (stamp, img)
+    return img.copy()
 
 
 def premultiply_alpha(img: Image.Image) -> Image.Image:
@@ -67,7 +139,7 @@ def open_image(image_source: str) -> Image.Image:
     if image_source.startswith("http://") or image_source.startswith("https://"):
         return fetch_image(image_source)
 
-    return Image.open(image_source).convert("RGBA")
+    return load_local_image(image_source)
 
 
 def paste_image(base, img_path, layout):
@@ -79,7 +151,7 @@ def paste_image(base, img_path, layout):
     if isinstance(img_path, str) and img_path.startswith("http"):
         img = fetch_image(img_path)
     else:
-        img = Image.open(img_path).convert("RGBA")
+        img = load_local_image(img_path)
 
     img = img.resize((w, h))
     base.paste(img, (x, y), img)
@@ -96,7 +168,7 @@ def draw_image(base, path, xy1, xy2=(0, 0, 1), color_filter=(255, 255, 255), opa
         if path.startswith("http"):
             overlay = fetch_image(path)
         else:
-            overlay = Image.open(path).convert("RGBA")
+            overlay = load_local_image(path)
 
         src_w, src_h = overlay.size
         src_ratio = src_w / src_h
@@ -199,7 +271,7 @@ def draw_rect_topleft_round(base, xy1, xy2, radius, fill = None, color_filter=(2
             img = fetch_image(img_path)
         else:
             try:
-                img = Image.open(img_path).convert("RGBA")
+                img = load_local_image(img_path)
             except OSError as err:
                 logger.warning("image open failed: %s (%s)", img_path, err)
                 raise ImageLoadError("image open failed") from err
@@ -272,7 +344,7 @@ def draw_icon(
             overlay = fetch_image(path)
             overlay = premultiply_alpha(overlay)
         else:
-            overlay = Image.open(path).convert("RGBA")
+            overlay = load_local_image(path)
             overlay = premultiply_alpha(overlay)
 
         if alpha_boost != 1.0:
