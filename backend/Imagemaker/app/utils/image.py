@@ -233,6 +233,25 @@ def paste_image(base, img_path, layout):
     base.paste(img, (x, y), img)
 
 
+def new_canvas_with_background(size, img_path) -> Image.Image:
+    """A new canvas of this size with img_path pasted over all of it.
+
+    Same pixels as paste_image() onto a transparent canvas; the caller owns the result.
+    """
+    w, h = size
+
+    if isinstance(img_path, Path):
+        img_path = str(img_path)
+
+    def build():
+        canvas = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        img = _paste_layer(img_path, w, h)
+        canvas.paste(img, (0, 0), img)
+        return canvas
+
+    return _cached_layer("canvas", img_path, (w, h), build).copy()
+
+
 def _image_layer(path, w, h, x_off, y_off, scale, color_filter, opacity):
     if path.startswith("http"):
         overlay = fetch_image(path)

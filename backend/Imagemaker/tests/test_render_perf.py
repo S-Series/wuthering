@@ -1,4 +1,5 @@
 """The speed-ups must not move a pixel: each is compared with the plain way of drawing."""
+import os
 import random
 from io import BytesIO
 from pathlib import Path
@@ -12,6 +13,13 @@ def _noise(size=(300, 200)) -> Image.Image:
     img = Image.new("RGBA", size)
     img.putdata([(i * 7 % 256, i * 13 % 256, i * 29 % 256, i * 3 % 256) for i in range(size[0] * size[1])])
     return img
+
+
+def _replace_file(path, img: Image.Image):
+    """Overwrite an asset the way a later edit would: a fast rewrite can keep the same timestamp."""
+    stamp = os.stat(path).st_mtime_ns + 2_000_000_000
+    img.save(path)
+    os.utime(path, ns=(stamp, stamp))
 
 
 def _full_canvas_rect(base, rect, fill, border, border_width):
@@ -204,7 +212,7 @@ def test_local_asset_is_decoded_once_and_callers_get_copies(monkeypatch, tmp_pat
     assert second.getpixel((0, 0)) == (10, 20, 30, 255)
 
     # A replaced file is decoded again.
-    path.write_bytes(_png_bytes((200, 0, 0, 255), size=(5, 5)))
+    _replace_file(path, Image.new("RGBA", (5, 5), (200, 0, 0, 255)))
     assert image_utils.load_local_image(str(path)).size == (5, 5)
     assert len(opened) == 2
 
@@ -316,7 +324,7 @@ def test_layer_is_built_once_and_rebuilt_when_the_file_changes(monkeypatch, tmp_
     image_utils.draw_icon(first, path, (10, 12, 30, 30))
     assert len(loads) == 2
 
-    Image.new("RGBA", (41, 30), (255, 0, 0, 255)).save(path)
+    _replace_file(path, Image.new("RGBA", (41, 30), (255, 0, 0, 255)))
     second = Image.new("RGBA", (120, 90))
     image_utils.draw_icon(second, path, (10, 12, 50, 40))
     assert len(loads) == 3
@@ -393,3 +401,27 @@ def test_layer_cache_is_safe_under_concurrent_use(monkeypatch, tmp_path):
     assert all(pixels == expected[i] for i, pixels in results)
     assert image_utils._layer_cache_bytes == sum(size for _, size in image_utils._layer_cache.values())
     assert image_utils._layer_cache_bytes <= image_utils.LAYER_CACHE_MAX_BYTES
+
+
+def test_background_canvas_matches_paste_onto_a_transparent_canvas(monkeypatch, tmp_path):
+    from app.utils import image as image_utils
+
+    # Translucent background: the mask paste is not a plain copy of the image.
+    path = _asset(tmp_path, "bg.png", size=(37, 23))
+    expected = Image.new("RGBA", (120, 90), (0, 0, 0, 0))
+    image_utils.paste_image(expected, path, (0, 0, 120, 90))
+
+    loads = []
+    real_load = image_utils.load_local_image
+    monkeypatch.setattr(image_utils, "load_local_image", lambda p: loads.append(p) or real_load(p))
+
+    first = image_utils.new_canvas_with_background((120, 90), Path(path))
+    assert first.tobytes() == expected.tobytes()
+
+    first.paste((255, 0, 0, 255), (0, 0, 120, 90))  # a render drawing on its canvas
+    second = image_utils.new_canvas_with_background((120, 90), Path(path))
+    assert second.tobytes() == expected.tobytes()
+    assert len(loads) == 1
+
+    _replace_file(path, Image.new("RGBA", (12, 9), (0, 200, 0, 255)))
+    assert image_utils.new_canvas_with_background((120, 90), path).getpixel((60, 45)) == (0, 200, 0, 255)

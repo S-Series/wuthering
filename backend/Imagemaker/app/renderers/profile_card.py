@@ -1,11 +1,10 @@
 from io import BytesIO
-from PIL import Image
 
 from app.core.constants import CANVAS_WIDTH, CANVAS_HEIGHT, BG_IMAGE_PATH
 from app.core.layout import DEFAULT_LAYOUT
 from app.utils.draw import draw_rect
 from app.utils.text import draw_text
-from app.utils.image import draw_image, paste_image
+from app.utils.image import draw_image, new_canvas_with_background
 
 from app.renderers.character_panel import draw_character_panel
 from app.renderers.user_panel import draw_user_panel
@@ -16,8 +15,7 @@ from app.renderers.echo_panel import draw_echo_panel
 
 
 def render_profile_card(payload: dict) -> bytes:
-    base = Image.new("RGBA", (CANVAS_WIDTH, CANVAS_HEIGHT), (0, 0, 0, 0))
-    paste_image(base, BG_IMAGE_PATH, (0, 0, CANVAS_WIDTH, CANVAS_HEIGHT))
+    base = new_canvas_with_background((CANVAS_WIDTH, CANVAS_HEIGHT), BG_IMAGE_PATH)
 
     layout = DEFAULT_LAYOUT
 
