@@ -17,3 +17,5 @@ def empty_image_caches(monkeypatch):
     monkeypatch.setattr(image_utils, "_remote_cache", OrderedDict())
     monkeypatch.setattr(image_utils, "_remote_cache_bytes", 0)
     monkeypatch.setattr(image_utils, "_local_cache", {})
+    monkeypatch.setattr(image_utils, "_layer_cache", OrderedDict())
+    monkeypatch.setattr(image_utils, "_layer_cache_bytes", 0)

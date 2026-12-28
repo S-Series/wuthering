@@ -241,3 +241,155 @@ def test_caches_are_safe_under_concurrent_use(monkeypatch, tmp_path):
 
     assert image_utils._remote_cache_bytes == sum(len(data) for data in image_utils._remote_cache.values())
     assert image_utils._remote_cache_bytes <= image_utils.REMOTE_CACHE_MAX_BYTES
+
+
+def _asset(tmp_path, name="asset.png", size=(40, 30)) -> str:
+    path = tmp_path / name
+    img = Image.new("RGBA", size)
+    img.putdata([(i * 5 % 256, i * 11 % 256, i * 17 % 256, 55 + i * 7 % 200) for i in range(size[0] * size[1])])
+    img.save(path)
+    return str(path)
+
+
+def _layer_draw_calls(path):
+    from app.utils import image as image_utils
+
+    return {
+        "paste": lambda base: image_utils.paste_image(base, path, (10, 12, 50, 40)),
+        "image": lambda base: image_utils.draw_image(base, path, (10, 12, 50, 40), (3, -2, 1.2), (200, 180, 255), 0.7),
+        "contain": lambda base: image_utils.draw_contain_image(
+            base, path, (10, 12, 50, 40), (3, -2, 0.9), opacity=0.8,
+            glow_color=(255, 225, 120), glow_radius=4, glow_opacity=0.3,
+        ),
+        "topleft_round": lambda base: image_utils.draw_rect_topleft_round(
+            base, (10, 12, 50, 40), (3, -2, 1.1), 8, border=((200, 200, 200), 3), img_path=path,
+        ),
+        "topleft_round_fill": lambda base: image_utils.draw_rect_topleft_round(
+            base, (10, 12, 50, 40), (0, 0, 1), 8, fill=(1, 2, 3), color_filter=(250, 240, 230), img_path=path,
+        ),
+        "icon": lambda base: image_utils.draw_icon(base, path, (10, 12, 50, 40), (3, -2, 1.2), opacity=0.4),
+    }
+
+
+def test_cached_layers_draw_the_same_pixels_as_uncached(monkeypatch, tmp_path):
+    from app.utils import image as image_utils
+
+    path = _asset(tmp_path)
+    noise = _noise((120, 90))
+
+    calls = _layer_draw_calls(path)
+
+    monkeypatch.setattr(image_utils, "LAYER_CACHE_MAX_BYTES", 0)  # nothing fits: every call builds
+    expected = {}
+    for name, call in calls.items():
+        expected[name] = noise.copy()
+        call(expected[name])
+        assert expected[name].tobytes() != noise.tobytes(), name
+    assert not image_utils._layer_cache
+
+    monkeypatch.setattr(image_utils, "LAYER_CACHE_MAX_BYTES", 10**7)
+    for attempt in ("build", "hit", "hit again"):
+        for name, call in calls.items():
+            actual = noise.copy()
+            call(actual)
+            assert actual.tobytes() == expected[name].tobytes(), (name, attempt)
+
+    assert len(image_utils._layer_cache) == 6
+
+
+def test_layer_is_built_once_and_rebuilt_when_the_file_changes(monkeypatch, tmp_path):
+    from app.utils import image as image_utils
+
+    path = _asset(tmp_path)
+    loads = []
+    real_load = image_utils.load_local_image
+    monkeypatch.setattr(image_utils, "load_local_image", lambda p: loads.append(p) or real_load(p))
+
+    first = Image.new("RGBA", (120, 90))
+    for _ in range(3):
+        image_utils.draw_icon(first, path, (10, 12, 50, 40))
+    assert len(loads) == 1
+
+    # Same call at another position reuses the layer; another size does not.
+    image_utils.draw_icon(first, path, (60, 40, 50, 40))
+    assert len(loads) == 1
+    image_utils.draw_icon(first, path, (10, 12, 30, 30))
+    assert len(loads) == 2
+
+    Image.new("RGBA", (41, 30), (255, 0, 0, 255)).save(path)
+    second = Image.new("RGBA", (120, 90))
+    image_utils.draw_icon(second, path, (10, 12, 50, 40))
+    assert len(loads) == 3
+    assert second.getpixel((35, 32)) == (255, 0, 0, 255)
+
+
+def test_layer_cache_drops_least_recently_used_over_the_cap(monkeypatch, tmp_path):
+    from app.utils import image as image_utils
+
+    paths = [_asset(tmp_path, f"{name}.png") for name in "abc"]
+    layer_bytes = 50 * 40 * 4
+    monkeypatch.setattr(image_utils, "LAYER_CACHE_MAX_BYTES", layer_bytes * 2)
+    base = Image.new("RGBA", (120, 90))
+
+    def draw(path):
+        image_utils.draw_icon(base, path, (0, 0, 50, 40))
+
+    draw(paths[0])
+    draw(paths[1])
+    draw(paths[0])  # a is now the most recently used
+    draw(paths[2])  # over the cap: b goes
+
+    assert [key[1][0] for key in image_utils._layer_cache] == [paths[0], paths[2]]
+    assert image_utils._layer_cache_bytes == layer_bytes * 2
+
+
+def test_failed_layer_is_not_cached_and_errors_stay_the_same(monkeypatch, tmp_path):
+    from app.utils import image as image_utils
+
+    url = "https://assets.invalid/stand.png"
+    requested = _serve(monkeypatch, {url: b"<html>maintenance</html>"})
+    base = Image.new("RGBA", (64, 64))
+    missing = str(tmp_path / "missing.png")
+
+    for _ in range(2):
+        image_utils.draw_icon(base, url, (0, 0, 8, 8))  # optional image: skipped
+        image_utils.draw_image(base, missing, (0, 0, 8, 8))
+        for call in (
+            lambda: image_utils.paste_image(base, url, (0, 0, 8, 8)),
+            lambda: image_utils.draw_rect_topleft_round(base, (0, 0, 8, 8), (0, 0, 1), 2, img_path=url),
+            lambda: image_utils.draw_rect_topleft_round(base, (0, 0, 8, 8), (0, 0, 1), 2, img_path=missing),
+        ):
+            try:
+                call()
+            except image_utils.ImageLoadError:
+                pass
+            else:
+                raise AssertionError("expected ImageLoadError")
+
+    assert len(requested) == 6
+    assert not image_utils._layer_cache
+    assert base.getbbox() is None
+
+
+def test_layer_cache_is_safe_under_concurrent_use(monkeypatch, tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+
+    from app.utils import image as image_utils
+
+    paths = [_asset(tmp_path, f"{i}.png") for i in range(6)]
+    monkeypatch.setattr(image_utils, "LAYER_CACHE_MAX_BYTES", 50 * 40 * 4 * 3)
+    noise = _noise((120, 90))
+
+    def render(i):
+        base = noise.copy()
+        for call in _layer_draw_calls(paths[i % 6]).values():
+            call(base)
+        return i % 6, base.tobytes()
+
+    expected = dict(render(i) for i in range(6))
+    with ThreadPoolExecutor(8) as pool:
+        results = list(pool.map(render, range(240)))
+
+    assert all(pixels == expected[i] for i, pixels in results)
+    assert image_utils._layer_cache_bytes == sum(size for _, size in image_utils._layer_cache.values())
+    assert image_utils._layer_cache_bytes <= image_utils.LAYER_CACHE_MAX_BYTES
