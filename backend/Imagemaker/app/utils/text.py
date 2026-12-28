@@ -1,3 +1,5 @@
+import threading
+
 from PIL import Image, ImageDraw, ImageFont
 
 KR_FONT_PATH = "./fonts/PretendardVariable.ttf"
@@ -30,9 +32,23 @@ FONT_MAP = {
 }
 
 
+# A card asks for the same few (font, size) pairs about a hundred times.
+# Kept per thread: renders run in parallel threads and a FreeType face is not safe to share.
+_font_cache = threading.local()
+
+
+def _truetype(font_path: str, size):
+    fonts = _font_cache.__dict__.setdefault("fonts", {})
+    key = (font_path, size)
+    font = fonts.get(key)
+    if font is None:
+        font = fonts[key] = ImageFont.truetype(font_path, size)
+    return font
+
+
 def get_text_size(lang:str, text:str, size:int, is_bold:bool):
     font_code = f"{lang}{"_bold" if is_bold else ""}"
-    font = ImageFont.truetype(FONT_MAP[font_code] or FONT_MAP["kr"], size)
+    font = _truetype(FONT_MAP[font_code] or FONT_MAP["kr"], size)
     bbox = font.getbbox(text)
     width = bbox[2] - bbox[0]
     height = bbox[3] - bbox[1]
@@ -43,7 +59,7 @@ def load_font(lang, font_size: int, is_bold: bool):
     try:
         key = key = lang.lower() + ("_bold" if is_bold else "")
         font_path = FONT_MAP.get(key, NUM_FONT_PATH)
-        return ImageFont.truetype(font_path, font_size)
+        return _truetype(font_path, font_size)
     except OSError:
         return ImageFont.load_default()
 

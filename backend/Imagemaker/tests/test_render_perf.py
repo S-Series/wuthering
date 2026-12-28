@@ -1,5 +1,6 @@
 """The speed-ups must not move a pixel: each is compared with the plain way of drawing."""
 import random
+from pathlib import Path
 
 from PIL import Image, ImageDraw
 
@@ -65,3 +66,39 @@ def test_shape_sized_overlays_match_full_canvas_drawing():
             case = ("line", start, end, color, width)
 
         assert actual.tobytes() == expected.tobytes(), case
+
+
+def test_fonts_are_loaded_once_per_path_and_size(monkeypatch):
+    from app.utils import text as text_utils
+
+    loads = []
+    real_truetype = text_utils.ImageFont.truetype
+
+    def counting_truetype(path, size):
+        loads.append((path, size))
+        return real_truetype(path, size)
+
+    monkeypatch.setattr(text_utils.ImageFont, "truetype", counting_truetype)
+    monkeypatch.setattr(text_utils, "_font_cache", text_utils.threading.local())
+    monkeypatch.chdir(Path(__file__).resolve().parents[1])  # font paths are relative
+
+    base = Image.new("RGBA", (200, 60), (0, 0, 0, 255))
+    for _ in range(3):
+        text_utils.draw_text(base, "Lv.80", (5, 5), "num", 28)
+        text_utils.get_text_size("num", "Lv.80", 28, False)
+    text_utils.draw_text(base, "Lv.80", (5, 30), "num", 21)
+
+    assert loads == [(text_utils.NUM_FONT_PATH, 28), (text_utils.NUM_FONT_PATH, 21)]
+
+
+def test_missing_font_still_falls_back_and_is_not_cached(monkeypatch):
+    from app.utils import text as text_utils
+
+    monkeypatch.setattr(text_utils, "_font_cache", text_utils.threading.local())
+    monkeypatch.setitem(text_utils.FONT_MAP, "num", "./fonts/does-not-exist.ttf")
+
+    base = Image.new("RGBA", (200, 60), (0, 0, 0, 255))
+    text_utils.draw_text(base, "Lv.80", (5, 5), "num", 28)  # default font, no exception
+
+    assert base.getbbox() is not None
+    assert text_utils._font_cache.__dict__.get("fonts", {}) == {}
