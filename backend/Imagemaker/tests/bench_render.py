@@ -77,11 +77,34 @@ def _local_request(self, method, url, **kwargs):
     return _LocalResponse(REMOTE_ASSET_DIR / urlsplit(url).path.lstrip("/"))
 
 
-def render_hash() -> str:
-    png = render_service.prepare_render_data(copy.deepcopy(PAYLOAD))
+def render(payload=PAYLOAD) -> tuple[bytes, float]:
+    start = time.perf_counter()
+    png = render_service.prepare_render_data(copy.deepcopy(payload))
+    return png, time.perf_counter() - start
+
+
+def pixel_hash(png: bytes) -> str:
     img = Image.open(BytesIO(png))
     assert img.mode == "RGBA", img.mode
     return hashlib.sha256(img.tobytes()).hexdigest()
+
+
+def encode_seconds(png: bytes) -> float:
+    """Time of the PNG save alone, re-saving the same pixels the way the renderer does."""
+    img = Image.open(BytesIO(png))
+    img.load()
+    times = []
+    for _ in range(5):
+        start = time.perf_counter()
+        img.save(BytesIO(), format="PNG")
+        times.append(time.perf_counter() - start)
+    return statistics.median(times)
+
+
+def other_character_payload() -> dict:
+    payload = copy.deepcopy(PAYLOAD)
+    payload["character"].update({"id": "changli", "name": "장리"})
+    return payload
 
 
 def main():
@@ -93,22 +116,31 @@ def main():
     # requests.get and Session.get both end up here.
     requests.sessions.Session.request = _local_request
 
-    first = render_hash()
+    png, first_seconds = render()
+    first = pixel_hash(png)
+    encode = encode_seconds(png)
     print("sha256", first)
+    print(f"first render after start {first_seconds * 1000:.0f} ms")
 
     times = []
     for _ in range(args.runs):
-        start = time.perf_counter()
-        digest = render_hash()
-        times.append(time.perf_counter() - start)
-        assert digest == first, "hash changed between runs"
+        png, seconds = render()
+        times.append(seconds)
+        assert pixel_hash(png) == first, "hash changed between runs"
     if times:
-        print(f"median {statistics.median(times) * 1000:.0f} ms over {len(times)} runs "
-              f"(min {min(times) * 1000:.0f}, max {max(times) * 1000:.0f})")
+        warm = statistics.median(times)
+        print(f"warm median {warm * 1000:.0f} ms over {len(times)} runs "
+              f"(min {min(times) * 1000:.0f}, max {max(times) * 1000:.0f}) "
+              f"= draw {(warm - encode) * 1000:.0f} ms + png encode {encode * 1000:.0f} ms")
+
+    # A different character while everything else is already warm.
+    png, seconds = render(other_character_payload())
+    print("sha256 other character", pixel_hash(png))
+    print(f"other character, first time {seconds * 1000:.0f} ms")
 
     if args.threads:
         with ThreadPoolExecutor(args.threads) as pool:
-            digests = list(pool.map(lambda _: render_hash(), range(args.threads * 3)))
+            digests = list(pool.map(lambda _: pixel_hash(render()[0]), range(args.threads * 3)))
         assert set(digests) == {first}, "hash differs under concurrent renders"
         print(f"concurrent ok: {len(digests)} renders on {args.threads} threads, same hash")
 
