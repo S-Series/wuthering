@@ -2,7 +2,7 @@
 // 실행: npm run discord:register
 //   DISCORD_GUILD_ID를 주면 그 서버에만 등록한다(즉시 반영, 테스트용).
 //   없으면 전역 등록이다(모든 서버, 반영에 시간이 걸릴 수 있음).
-import { COMMAND_DEFINITIONS } from "../../src/discord/commands";
+import { COMMAND_DEFINITIONS } from "../../src/wuwa-bot/commands";
 import { discordApi, requireEnv } from "./api";
 
 const applicationId = requireEnv("DISCORD_APPLICATION_ID");

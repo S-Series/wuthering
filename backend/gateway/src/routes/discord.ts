@@ -7,9 +7,9 @@ import {
   interactionUserId,
   rateLimitedResponse,
   type Interaction,
-} from "../discord/commands.js";
-import { UserLimiter } from "../discord/userLimiter.js";
-import { parseDiscordPublicKey, verifyDiscordSignature } from "../discord/verify.js";
+} from "../wuwa-bot/commands.js";
+import { UserLimiter } from "../wuwa-bot/userLimiter.js";
+import { parseDiscordPublicKey, verifyDiscordSignature } from "../wuwa-bot/verify.js";
 
 const MAX_BODY_BYTES = 64 * 1024;
 
