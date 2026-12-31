@@ -20,7 +20,7 @@ import {
   type Localized,
   type PostInfo,
   type PostSection,
-} from "../../src/discord/types";
+} from "../../src/wuwa-bot/types";
 
 installJsxGlobal();
 const { HOME_POSTS } = await import("../../../../frontend/src/posts/homePosts");
@@ -214,7 +214,7 @@ export function render(): string {
   ].join("\n");
 }
 
-const target = fileURLToPath(new URL("../../src/discord/data.generated.ts", import.meta.url));
+const target = fileURLToPath(new URL("../../src/wuwa-bot/data.generated.ts", import.meta.url));
 
 if (process.argv.includes("--check")) {
   if (readFileSync(target, "utf8") !== render()) {

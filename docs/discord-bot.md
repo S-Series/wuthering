@@ -17,9 +17,9 @@
 ## 구조
 
 - `backend/gateway/src/routes/discord.ts`: `POST /api/discord/interactions`. Ed25519 서명 검증, PING 응답.
-- `backend/gateway/src/discord/commands.ts`: 명령 정의와 응답 생성.
-- `backend/gateway/src/discord/data.generated.ts`: 프런트 데이터에서 뽑아낸 캐릭터, 공지 데이터(자동 생성).
-- `backend/gateway/scripts/discord/`: 데이터 생성, 명령 등록, 공지 전송 스크립트. 서버에는 배포되지 않는다.
+- `backend/gateway/src/wuwa-bot/commands.ts`: 명령 정의와 응답 생성.
+- `backend/gateway/src/wuwa-bot/data.generated.ts`: 프런트 데이터에서 뽑아낸 캐릭터, 공지 데이터(자동 생성).
+- `backend/gateway/scripts/wuwa-bot/`: 데이터 생성, 명령 등록, 공지 전송 스크립트. 서버에는 배포되지 않는다.
 
 게이트웨이는 `backend/gateway`만 배포되어 `frontend/`를 읽을 수 없다. 그래서 캐릭터 데이터나
 공지를 고치면 아래 명령으로 생성 파일을 다시 만들어 함께 커밋해야 봇에 반영된다.

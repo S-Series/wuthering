@@ -3,9 +3,9 @@
 //   --post     올릴 공지 id. 생략하면 가장 최근 공지.
 //   --publish  올린 글을 "게시"해서 이 채널을 팔로우한 다른 서버에도 전달한다(공지 채널에서만 가능).
 //   --dry-run  Discord에 보내지 않고 보낼 내용만 출력한다.
-import { postEmbed } from "../../src/discord/commands";
-import { POSTS } from "../../src/discord/data.generated";
-import { DISCORD_LANGS, type DiscordLang } from "../../src/discord/types";
+import { postEmbed } from "../../src/wuwa-bot/commands";
+import { POSTS } from "../../src/wuwa-bot/data.generated";
+import { DISCORD_LANGS, type DiscordLang } from "../../src/wuwa-bot/types";
 import { discordApi, requireEnv } from "./api";
 
 function arg(name: string): string | undefined {

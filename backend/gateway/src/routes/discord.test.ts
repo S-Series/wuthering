@@ -8,10 +8,10 @@ const publicKeyHex = publicKey.export({ format: "der", type: "spki" }).subarray(
 process.env.DISCORD_PUBLIC_KEY = publicKeyHex;
 
 const { registerDiscordRoutes } = await import("./discord.js");
-const { UserLimiter } = await import("../discord/userLimiter.js");
+const { UserLimiter } = await import("../wuwa-bot/userLimiter.js");
 const { COMMAND_DEFINITIONS, findCharacter, searchCharacters, postEmbed, characterEmbed } =
-  await import("../discord/commands.js");
-const { CHARACTERS, POSTS } = await import("../discord/data.generated.js");
+  await import("../wuwa-bot/commands.js");
+const { CHARACTERS, POSTS } = await import("../wuwa-bot/data.generated.js");
 
 const app = Fastify();
 // 실제 서버와 같은 전역 제한(IP 기준)을 걸어 이 경로가 면제되는지 확인한다.
