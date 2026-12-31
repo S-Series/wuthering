@@ -1,4 +1,4 @@
-# Discord 봇 (첫 버전)
+# Discord 봇 "미쿠봇" (첫 버전)
 
 여러 서버에서 쓰는 공개 봇이다. 상시 접속 프로세스 없이, Discord가 보내는 HTTP 요청을
 기존 게이트웨이가 받아 처리한다(Interactions Endpoint 방식).
