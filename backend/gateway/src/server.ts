@@ -17,6 +17,7 @@ import { registerUserRoutes } from "./routes/users.js";
 import { registerCharacterDataRoutes } from "./routes/characterData.js";
 import { registerBoardRoutes } from "./routes/board.js";
 import { registerDevAnalyticsRoutes } from "./routes/devAnalytics.js";
+import { registerDiscordRoutes } from "./routes/discord.js";
 import { startDevAnalyticsCollector } from "./services/devAnalyticsDaily.js";
 import { flushEventLogs } from "./lib/logEvent.js";
 import { isAbortError } from "./lib/errors.js";
@@ -105,6 +106,7 @@ async function main() {
   await registerCharacterDataRoutes(app);
   await registerBoardRoutes(app);
   registerDevAnalyticsRoutes(app);
+  await registerDiscordRoutes(app);
 
   app.get("/api/youtube/latest", async (req, reply) => {
     const q = req.query as { lang?: string; type?: string };
