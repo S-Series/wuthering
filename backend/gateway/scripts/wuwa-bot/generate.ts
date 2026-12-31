@@ -216,8 +216,9 @@ export function render(): string {
 
 const target = fileURLToPath(new URL("../../src/wuwa-bot/data.generated.ts", import.meta.url));
 
+// Windows(core.autocrlf)에서는 생성 파일이 CRLF로 체크아웃되므로 줄바꿈을 맞춰 비교한다.
 if (process.argv.includes("--check")) {
-  if (readFileSync(target, "utf8") !== render()) {
+  if (readFileSync(target, "utf8").replace(/\r\n/g, "\n") !== render()) {
     console.error("data.generated.ts is out of date. Run: npm run discord:generate");
     process.exit(1);
   }
