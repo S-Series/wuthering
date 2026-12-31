@@ -59,7 +59,7 @@ export const CHARACTERS: CharacterInfo[] = [
         "kr": "공명 효율",
         "en": "Resonance Bonus",
         "jp": "共鳴効率",
-        "zh": "共鳴効率"
+        "zh": "共鸣效率"
       }
     ],
     "energyRegenTarget": 125,
@@ -127,7 +127,7 @@ export const CHARACTERS: CharacterInfo[] = [
         "kr": "치료 효과 보너스",
         "en": "Heal Bonus",
         "jp": "HP回復効果アップ",
-        "zh": "治療效果加成"
+        "zh": "治疗效果加成"
       },
       {
         "kr": "HP%",
@@ -141,7 +141,7 @@ export const CHARACTERS: CharacterInfo[] = [
         "kr": "공명 효율",
         "en": "Resonance Bonus",
         "jp": "共鳴効率",
-        "zh": "共鳴効率"
+        "zh": "共鸣效率"
       },
       {
         "kr": "HP%",
@@ -215,7 +215,7 @@ export const CHARACTERS: CharacterInfo[] = [
         "kr": "치료 효과 보너스",
         "en": "Heal Bonus",
         "jp": "HP回復効果アップ",
-        "zh": "治療效果加成"
+        "zh": "治疗效果加成"
       },
       {
         "kr": "HP%",
@@ -229,7 +229,7 @@ export const CHARACTERS: CharacterInfo[] = [
         "kr": "공명 효율",
         "en": "Resonance Bonus",
         "jp": "共鳴効率",
-        "zh": "共鳴効率"
+        "zh": "共鸣效率"
       },
       {
         "kr": "HP%",
@@ -563,7 +563,7 @@ export const CHARACTERS: CharacterInfo[] = [
         "kr": "기류 피해보너스",
         "en": "Aero DMG Bonus",
         "jp": "気動ダメージアップ",
-        "zh": "氣動傷害加成"
+        "zh": "气动伤害加成"
       },
       {
         "kr": "공격력%",
@@ -669,7 +669,7 @@ export const CHARACTERS: CharacterInfo[] = [
         "kr": "공명 효율",
         "en": "Resonance Bonus",
         "jp": "共鳴効率",
-        "zh": "共鳴効率"
+        "zh": "共鸣效率"
       }
     ],
     "energyRegenTarget": 125,
@@ -711,9 +711,9 @@ export const CHARACTERS: CharacterInfo[] = [
     "id": "suisui",
     "name": {
       "kr": "수수",
-      "en": "수수",
-      "jp": "수수",
-      "zh": "수수"
+      "en": "Suisui",
+      "jp": "穂穂",
+      "zh": "穗穗"
     },
     "element": "glacio",
     "weaponType": "rectifier",
@@ -731,7 +731,7 @@ export const CHARACTERS: CharacterInfo[] = [
         "kr": "치료 효과 보너스",
         "en": "Heal Bonus",
         "jp": "HP回復効果アップ",
-        "zh": "治療效果加成"
+        "zh": "治疗效果加成"
       },
       {
         "kr": "HP%",
@@ -751,7 +751,7 @@ export const CHARACTERS: CharacterInfo[] = [
         "kr": "공명 효율",
         "en": "Resonance Bonus",
         "jp": "共鳴効率",
-        "zh": "共鳴効率"
+        "zh": "共鸣效率"
       },
       {
         "kr": "HP%",
@@ -827,7 +827,7 @@ export const CHARACTERS: CharacterInfo[] = [
         "kr": "인멸 피해보너스",
         "en": "Havoc DMG Bonus",
         "jp": "消滅ダメージアップ",
-        "zh": "湮滅傷害加成"
+        "zh": "湮灭伤害加成"
       },
       {
         "kr": "공격력%",
@@ -1027,7 +1027,7 @@ export const CHARACTERS: CharacterInfo[] = [
         "kr": "회절 피해보너스",
         "en": "Spectro DMG Bonus",
         "jp": "回折ダメージアップ",
-        "zh": "衍射傷害加成"
+        "zh": "衍射伤害加成"
       },
       {
         "kr": "공격력%",
@@ -1176,7 +1176,7 @@ export const CHARACTERS: CharacterInfo[] = [
     "name": {
       "kr": "데니아",
       "en": "Denia",
-      "jp": "stay tune",
+      "jp": "ダーニャ",
       "zh": "达妮娅"
     },
     "element": "fusion",
@@ -1352,8 +1352,8 @@ export const CHARACTERS: CharacterInfo[] = [
     "name": {
       "kr": "시그리카",
       "en": "Sigrika",
-      "jp": "Sigrika",
-      "zh": "Sigrika"
+      "jp": "シグリカ",
+      "zh": "西格莉卡"
     },
     "element": "aero",
     "weaponType": "gauntlet",
@@ -1385,7 +1385,7 @@ export const CHARACTERS: CharacterInfo[] = [
         "kr": "기류 피해보너스",
         "en": "Aero DMG Bonus",
         "jp": "気動ダメージアップ",
-        "zh": "氣動傷害加成"
+        "zh": "气动伤害加成"
       },
       {
         "kr": "공격력%",
@@ -1397,7 +1397,7 @@ export const CHARACTERS: CharacterInfo[] = [
         "kr": "공명 효율",
         "en": "Resonance Bonus",
         "jp": "共鳴効率",
-        "zh": "共鳴効率"
+        "zh": "共鸣效率"
       }
     ],
     "energyRegenTarget": 150,
@@ -1425,7 +1425,7 @@ export const CHARACTERS: CharacterInfo[] = [
       "kr": "이름없는 탐색자",
       "en": "Nameless Explorer",
       "jp": "名もない探索者",
-      "zh": "無銘探索者"
+      "zh": "无铭探索者"
     },
     "skillOrder": [
       "forte",
@@ -1522,8 +1522,8 @@ export const CHARACTERS: CharacterInfo[] = [
     "name": {
       "kr": "루크 헤르센",
       "en": "Luuk Herssen",
-      "jp": "エイメス",
-      "zh": "爱弥斯"
+      "jp": "リューク・ヘルセン",
+      "zh": "陆·赫斯"
     },
     "element": "spectro",
     "weaponType": "gauntlet",
@@ -1555,7 +1555,7 @@ export const CHARACTERS: CharacterInfo[] = [
         "kr": "회절 피해보너스",
         "en": "Spectro DMG Bonus",
         "jp": "回折ダメージアップ",
-        "zh": "衍射傷害加成"
+        "zh": "衍射伤害加成"
       },
       {
         "kr": "공격력%",
@@ -1597,7 +1597,7 @@ export const CHARACTERS: CharacterInfo[] = [
     "id": "lynae",
     "name": {
       "kr": "린네",
-      "en": "lynae",
+      "en": "Lynae",
       "jp": "リンネー",
       "zh": "琳奈"
     },
@@ -1637,7 +1637,7 @@ export const CHARACTERS: CharacterInfo[] = [
         "kr": "회절 피해보너스",
         "en": "Spectro DMG Bonus",
         "jp": "回折ダメージアップ",
-        "zh": "衍射傷害加成"
+        "zh": "衍射伤害加成"
       },
       {
         "kr": "공격력%",
@@ -1685,7 +1685,7 @@ export const CHARACTERS: CharacterInfo[] = [
     "id": "mornye",
     "name": {
       "kr": "모니에",
-      "en": "mornye",
+      "en": "Mornye",
       "jp": "モーニエ",
       "zh": "莫宁"
     },
@@ -1711,7 +1711,7 @@ export const CHARACTERS: CharacterInfo[] = [
         "kr": "치료 효과 보너스",
         "en": "Heal Bonus",
         "jp": "HP回復効果アップ",
-        "zh": "治療效果加成"
+        "zh": "治疗效果加成"
       },
       {
         "kr": "크리티컬 피해",
@@ -1725,7 +1725,7 @@ export const CHARACTERS: CharacterInfo[] = [
         "kr": "공명 효율",
         "en": "Resonance Bonus",
         "jp": "共鳴効率",
-        "zh": "共鳴効率"
+        "zh": "共鸣效率"
       },
       {
         "kr": "방어력%",
@@ -1753,7 +1753,7 @@ export const CHARACTERS: CharacterInfo[] = [
       "kr": "리액터 허스크",
       "en": "Reactor Husk",
       "jp": "ドライブの機骸",
-      "zh": "爐芯機骸"
+      "zh": "炉芯机骸"
     },
     "skillOrder": [
       "liberation",
@@ -1767,7 +1767,7 @@ export const CHARACTERS: CharacterInfo[] = [
     "id": "buling",
     "name": {
       "kr": "복링",
-      "en": "buling",
+      "en": "Buling",
       "jp": "卜霊",
       "zh": "卜灵"
     },
@@ -1793,7 +1793,7 @@ export const CHARACTERS: CharacterInfo[] = [
         "kr": "치료 효과 보너스",
         "en": "Heal Bonus",
         "jp": "HP回復効果アップ",
-        "zh": "治療效果加成"
+        "zh": "治疗效果加成"
       }
     ],
     "cost3MainStats": [
@@ -1801,7 +1801,7 @@ export const CHARACTERS: CharacterInfo[] = [
         "kr": "공명 효율",
         "en": "Resonance Bonus",
         "jp": "共鳴効率",
-        "zh": "共鳴効率"
+        "zh": "共鸣效率"
       },
       {
         "kr": "공격력%",
@@ -1843,7 +1843,7 @@ export const CHARACTERS: CharacterInfo[] = [
     "id": "chisa",
     "name": {
       "kr": "치사",
-      "en": "chisa",
+      "en": "Chisa",
       "jp": "千咲",
       "zh": "千咲"
     },
@@ -1889,7 +1889,7 @@ export const CHARACTERS: CharacterInfo[] = [
         "kr": "인멸 피해보너스",
         "en": "Havoc DMG Bonus",
         "jp": "消滅ダメージアップ",
-        "zh": "湮滅傷害加成"
+        "zh": "湮灭伤害加成"
       },
       {
         "kr": "공격력%",
@@ -1931,7 +1931,7 @@ export const CHARACTERS: CharacterInfo[] = [
     "id": "galbrena",
     "name": {
       "kr": "갈브레나",
-      "en": "galbrena",
+      "en": "Galbrena",
       "jp": "ガルブレーナ",
       "zh": "嘉贝莉娜"
     },
@@ -2017,7 +2017,7 @@ export const CHARACTERS: CharacterInfo[] = [
       "kr": "코로사우루스",
       "en": "Corrosaurus",
       "jp": "コロサウルス",
-      "zh": "蝕脊龍"
+      "zh": "蚀脊龙"
     },
     "skillOrder": [
       "forte",
@@ -2031,7 +2031,7 @@ export const CHARACTERS: CharacterInfo[] = [
     "id": "qiuyuan",
     "name": {
       "kr": "구원",
-      "en": "qiuyuan",
+      "en": "Qiuyuan",
       "jp": "仇遠",
       "zh": "仇远"
     },
@@ -2089,7 +2089,7 @@ export const CHARACTERS: CharacterInfo[] = [
         "kr": "기류 피해보너스",
         "en": "Aero DMG Bonus",
         "jp": "気動ダメージアップ",
-        "zh": "氣動傷害加成"
+        "zh": "气动伤害加成"
       },
       {
         "kr": "공격력%",
@@ -2131,7 +2131,7 @@ export const CHARACTERS: CharacterInfo[] = [
     "id": "augusta",
     "name": {
       "kr": "아우구스타",
-      "en": "augusta",
+      "en": "Augusta",
       "jp": "オーガスタ",
       "zh": "奥古斯塔"
     },
@@ -2213,7 +2213,7 @@ export const CHARACTERS: CharacterInfo[] = [
     "id": "iuno",
     "name": {
       "kr": "유노",
-      "en": "iuno",
+      "en": "Iuno",
       "jp": "ユーノ",
       "zh": "尤诺"
     },
@@ -2271,7 +2271,7 @@ export const CHARACTERS: CharacterInfo[] = [
         "kr": "기류 피해보너스",
         "en": "Aero DMG Bonus",
         "jp": "気動ダメージアップ",
-        "zh": "氣動傷害加成"
+        "zh": "气动伤害加成"
       },
       {
         "kr": "공격력%",
@@ -2319,7 +2319,7 @@ export const CHARACTERS: CharacterInfo[] = [
     "id": "phrolova",
     "name": {
       "kr": "플로로",
-      "en": "phrolova",
+      "en": "Phrolova",
       "jp": "フローヴァ",
       "zh": "弗洛洛"
     },
@@ -2365,7 +2365,7 @@ export const CHARACTERS: CharacterInfo[] = [
         "kr": "인멸 피해보너스",
         "en": "Havoc DMG Bonus",
         "jp": "消滅ダメージアップ",
-        "zh": "湮滅傷害加成"
+        "zh": "湮灭伤害加成"
       },
       {
         "kr": "공격력%",
@@ -2407,7 +2407,7 @@ export const CHARACTERS: CharacterInfo[] = [
     "id": "cartethyia",
     "name": {
       "kr": "카르티시아",
-      "en": "cartethyia",
+      "en": "Cartethyia",
       "jp": "カルテジア",
       "zh": "卡提希娅"
     },
@@ -2464,7 +2464,7 @@ export const CHARACTERS: CharacterInfo[] = [
     "id": "lupa",
     "name": {
       "kr": "루파",
-      "en": "lupa",
+      "en": "Lupa",
       "jp": "ルパ",
       "zh": "露帕"
     },
@@ -2546,7 +2546,7 @@ export const CHARACTERS: CharacterInfo[] = [
     "id": "chiaccona",
     "name": {
       "kr": "샤콘",
-      "en": "chiaccona",
+      "en": "Ciaccona",
       "jp": "シャコンヌ",
       "zh": "夏空"
     },
@@ -2580,7 +2580,7 @@ export const CHARACTERS: CharacterInfo[] = [
         "kr": "기류 피해보너스",
         "en": "Aero DMG Bonus",
         "jp": "気動ダメージアップ",
-        "zh": "氣動傷害加成"
+        "zh": "气动伤害加成"
       },
       {
         "kr": "공격력%",
@@ -2628,7 +2628,7 @@ export const CHARACTERS: CharacterInfo[] = [
     "id": "zani",
     "name": {
       "kr": "젠니",
-      "en": "zani",
+      "en": "Zani",
       "jp": "ザンニー",
       "zh": "赞妮"
     },
@@ -2662,7 +2662,7 @@ export const CHARACTERS: CharacterInfo[] = [
         "kr": "회절 피해보너스",
         "en": "Spectro DMG Bonus",
         "jp": "回折ダメージアップ",
-        "zh": "衍射傷害加成"
+        "zh": "衍射伤害加成"
       },
       {
         "kr": "공격력%",
@@ -2710,7 +2710,7 @@ export const CHARACTERS: CharacterInfo[] = [
     "id": "cantarella",
     "name": {
       "kr": "칸타렐라",
-      "en": "cantarella",
+      "en": "Cantarella",
       "jp": "カンタレラ",
       "zh": "坎特蕾拉"
     },
@@ -2744,7 +2744,7 @@ export const CHARACTERS: CharacterInfo[] = [
         "kr": "인멸 피해보너스",
         "en": "Havoc DMG Bonus",
         "jp": "消滅ダメージアップ",
-        "zh": "湮滅傷害加成"
+        "zh": "湮灭伤害加成"
       },
       {
         "kr": "공격력%",
@@ -2792,9 +2792,9 @@ export const CHARACTERS: CharacterInfo[] = [
     "id": "rover_aero",
     "name": {
       "kr": "방랑자 (기류)",
-      "en": "rover : Aero",
-      "jp": "漂泊者",
-      "zh": "漂泊者"
+      "en": "Rover: Aero",
+      "jp": "漂泊者（気動）",
+      "zh": "漂泊者（气动）"
     },
     "element": "aero",
     "weaponType": "sword",
@@ -2826,7 +2826,7 @@ export const CHARACTERS: CharacterInfo[] = [
         "kr": "기류 피해보너스",
         "en": "Aero DMG Bonus",
         "jp": "気動ダメージアップ",
-        "zh": "氣動傷害加成"
+        "zh": "气动伤害加成"
       },
       {
         "kr": "공격력%",
@@ -2838,7 +2838,7 @@ export const CHARACTERS: CharacterInfo[] = [
         "kr": "공명 효율",
         "en": "Resonance Bonus",
         "jp": "共鳴効率",
-        "zh": "共鳴効率"
+        "zh": "共鸣效率"
       }
     ],
     "energyRegenTarget": 130,
@@ -2868,7 +2868,7 @@ export const CHARACTERS: CharacterInfo[] = [
     "id": "brant",
     "name": {
       "kr": "브랜트",
-      "en": "brant",
+      "en": "Brant",
       "jp": "ブラント",
       "zh": "布兰特"
     },
@@ -2902,22 +2902,16 @@ export const CHARACTERS: CharacterInfo[] = [
         "kr": "공명 효율",
         "en": "Resonance Bonus",
         "jp": "共鳴効率",
-        "zh": "共鳴効率"
+        "zh": "共鸣效率"
       },
       {
         "kr": "융용 피해보너스",
         "en": "Fusion DMG Bonus",
         "jp": "焦熱ダメージアップ",
         "zh": "热熔伤害加成"
-      },
-      {
-        "kr": "공격력%",
-        "en": "Atk%",
-        "jp": "攻撃力%",
-        "zh": "攻击%"
       }
     ],
-    "energyRegenTarget": 260,
+    "energyRegenTarget": 270,
     "weapons": [
       {
         "kr": "흔들리지 않는 용기",
@@ -2950,7 +2944,7 @@ export const CHARACTERS: CharacterInfo[] = [
     "id": "phoebe",
     "name": {
       "kr": "페비",
-      "en": "phoebe",
+      "en": "Phoebe",
       "jp": "フィービー",
       "zh": "菲比"
     },
@@ -2984,7 +2978,7 @@ export const CHARACTERS: CharacterInfo[] = [
         "kr": "회절 피해보너스",
         "en": "Spectro DMG Bonus",
         "jp": "回折ダメージアップ",
-        "zh": "衍射傷害加成"
+        "zh": "衍射伤害加成"
       },
       {
         "kr": "공격력%",
@@ -3032,7 +3026,7 @@ export const CHARACTERS: CharacterInfo[] = [
     "id": "carlotta",
     "name": {
       "kr": "카를로타",
-      "en": "carlotta",
+      "en": "Carlotta",
       "jp": "カルロッタ",
       "zh": "珂莱塔"
     },
@@ -3114,7 +3108,7 @@ export const CHARACTERS: CharacterInfo[] = [
     "id": "roccia",
     "name": {
       "kr": "로코코",
-      "en": "roccia",
+      "en": "Roccia",
       "jp": "ロココ",
       "zh": "洛可可"
     },
@@ -3148,7 +3142,7 @@ export const CHARACTERS: CharacterInfo[] = [
         "kr": "인멸 피해보너스",
         "en": "Havoc DMG Bonus",
         "jp": "消滅ダメージアップ",
-        "zh": "湮滅傷害加成"
+        "zh": "湮灭伤害加成"
       },
       {
         "kr": "공격력%",
@@ -3182,7 +3176,7 @@ export const CHARACTERS: CharacterInfo[] = [
       "kr": "악몽 · 음험한 백로",
       "en": "Nightmare: Impermanence Heron",
       "jp": "ナイトメア・無情のサギ",
-      "zh": "无常凶鹭"
+      "zh": "梦魇·无常凶鹭"
     },
     "skillOrder": [
       "forte",
@@ -3196,7 +3190,7 @@ export const CHARACTERS: CharacterInfo[] = [
     "id": "camellya",
     "name": {
       "kr": "카멜리아",
-      "en": "camellya",
+      "en": "Camellya",
       "jp": "ツバキ",
       "zh": "椿"
     },
@@ -3230,7 +3224,7 @@ export const CHARACTERS: CharacterInfo[] = [
         "kr": "인멸 피해보너스",
         "en": "Havoc DMG Bonus",
         "jp": "消滅ダメージアップ",
-        "zh": "湮滅傷害加成"
+        "zh": "湮灭伤害加成"
       },
       {
         "kr": "공격력%",
@@ -3272,7 +3266,7 @@ export const CHARACTERS: CharacterInfo[] = [
     "id": "lumi",
     "name": {
       "kr": "루미",
-      "en": "lumi",
+      "en": "Lumi",
       "jp": "灯灯",
       "zh": "灯灯"
     },
@@ -3342,7 +3336,7 @@ export const CHARACTERS: CharacterInfo[] = [
     "id": "shorekeeper",
     "name": {
       "kr": "파수인",
-      "en": "shorekeeper",
+      "en": "The Shorekeeper",
       "jp": "ショアキーパー",
       "zh": "守岸人"
     },
@@ -3376,7 +3370,7 @@ export const CHARACTERS: CharacterInfo[] = [
         "kr": "공명 효율",
         "en": "Resonance Bonus",
         "jp": "共鳴効率",
-        "zh": "共鳴効率"
+        "zh": "共鸣效率"
       }
     ],
     "energyRegenTarget": 260,
@@ -3412,7 +3406,7 @@ export const CHARACTERS: CharacterInfo[] = [
     "id": "youhu",
     "name": {
       "kr": "유호",
-      "en": "youhu",
+      "en": "Youhu",
       "jp": "釉瑚",
       "zh": "釉瑚"
     },
@@ -3446,7 +3440,7 @@ export const CHARACTERS: CharacterInfo[] = [
         "kr": "공명 효율",
         "en": "Resonance Bonus",
         "jp": "共鳴効率",
-        "zh": "共鳴効率"
+        "zh": "共鸣效率"
       },
       {
         "kr": "공격력%",
@@ -3482,7 +3476,7 @@ export const CHARACTERS: CharacterInfo[] = [
     "id": "xiangliyao",
     "name": {
       "kr": "상리요",
-      "en": "xiangliyao",
+      "en": "Xiangli Yao",
       "jp": "相里要",
       "zh": "相里要"
     },
@@ -3558,7 +3552,7 @@ export const CHARACTERS: CharacterInfo[] = [
     "id": "zhezhi",
     "name": {
       "kr": "절지",
-      "en": "zhezhi",
+      "en": "Zhezhi",
       "jp": "折枝",
       "zh": "折枝"
     },
@@ -3646,7 +3640,7 @@ export const CHARACTERS: CharacterInfo[] = [
     "id": "changli",
     "name": {
       "kr": "장리",
-      "en": "changli",
+      "en": "Changli",
       "jp": "長離",
       "zh": "长离"
     },
@@ -3722,7 +3716,7 @@ export const CHARACTERS: CharacterInfo[] = [
     "id": "jinhsi",
     "name": {
       "kr": "금희",
-      "en": "jinhsi",
+      "en": "Jinhsi",
       "jp": "今汐",
       "zh": "今汐"
     },
@@ -3756,7 +3750,7 @@ export const CHARACTERS: CharacterInfo[] = [
         "kr": "회절 피해보너스",
         "en": "Spectro DMG Bonus",
         "jp": "回折ダメージアップ",
-        "zh": "衍射傷害加成"
+        "zh": "衍射伤害加成"
       },
       {
         "kr": "공격력%",
@@ -3804,9 +3798,9 @@ export const CHARACTERS: CharacterInfo[] = [
     "id": "aalto",
     "name": {
       "kr": "알토",
-      "en": "aalto",
-      "jp": "aalto",
-      "zh": "aalto"
+      "en": "Aalto",
+      "jp": "アールト",
+      "zh": "秋水"
     },
     "element": "aero",
     "weaponType": "pistol",
@@ -3844,7 +3838,7 @@ export const CHARACTERS: CharacterInfo[] = [
         "kr": "기류 피해보너스",
         "en": "Aero DMG Bonus",
         "jp": "気動ダメージアップ",
-        "zh": "氣動傷害加成"
+        "zh": "气动伤害加成"
       },
       {
         "kr": "공격력%",
@@ -3865,7 +3859,7 @@ export const CHARACTERS: CharacterInfo[] = [
     "mainEcho": {
       "kr": "음험한 백로",
       "en": "Impermanence Heron",
-      "jp": "ナイトメア・無情のサギ",
+      "jp": "無情のサギ",
       "zh": "无常凶鹭"
     },
     "skillOrder": [
@@ -3880,9 +3874,9 @@ export const CHARACTERS: CharacterInfo[] = [
     "id": "baizhi",
     "name": {
       "kr": "설지",
-      "en": "baizhi",
-      "jp": "baizhi",
-      "zh": "baizhi"
+      "en": "Baizhi",
+      "jp": "白芷",
+      "zh": "白芷"
     },
     "element": "glacio",
     "weaponType": "rectifier",
@@ -3914,7 +3908,7 @@ export const CHARACTERS: CharacterInfo[] = [
         "kr": "공명 효율",
         "en": "Resonance Bonus",
         "jp": "共鳴効率",
-        "zh": "共鳴効率"
+        "zh": "共鸣效率"
       }
     ],
     "energyRegenTarget": 200,
@@ -3944,7 +3938,7 @@ export const CHARACTERS: CharacterInfo[] = [
     "id": "calcharo",
     "name": {
       "kr": "카카루",
-      "en": "calcharo",
+      "en": "Calcharo",
       "jp": "カカロ",
       "zh": "卡卡罗"
     },
@@ -4020,9 +4014,9 @@ export const CHARACTERS: CharacterInfo[] = [
     "id": "chixia",
     "name": {
       "kr": "치샤",
-      "en": "chixia",
-      "jp": "chixia",
-      "zh": "chixia"
+      "en": "Chixia",
+      "jp": "熾霞",
+      "zh": "炽霞"
     },
     "element": "fusion",
     "weaponType": "pistol",
@@ -4090,9 +4084,9 @@ export const CHARACTERS: CharacterInfo[] = [
     "id": "danjin",
     "name": {
       "kr": "단근",
-      "en": "danjin",
-      "jp": "danjin",
-      "zh": "danjin"
+      "en": "Danjin",
+      "jp": "丹瑾",
+      "zh": "丹瑾"
     },
     "element": "havoc",
     "weaponType": "sword",
@@ -4130,7 +4124,7 @@ export const CHARACTERS: CharacterInfo[] = [
         "kr": "인멸 피해보너스",
         "en": "Havoc DMG Bonus",
         "jp": "消滅ダメージアップ",
-        "zh": "湮滅傷害加成"
+        "zh": "湮灭伤害加成"
       },
       {
         "kr": "공격력%",
@@ -4166,7 +4160,7 @@ export const CHARACTERS: CharacterInfo[] = [
     "id": "encore",
     "name": {
       "kr": "앙코",
-      "en": "encore",
+      "en": "Encore",
       "jp": "アンコ",
       "zh": "安可"
     },
@@ -4248,7 +4242,7 @@ export const CHARACTERS: CharacterInfo[] = [
     "id": "jianxin",
     "name": {
       "kr": "감심",
-      "en": "jianxin",
+      "en": "Jianxin",
       "jp": "鑑心",
       "zh": "鉴心"
     },
@@ -4288,7 +4282,7 @@ export const CHARACTERS: CharacterInfo[] = [
         "kr": "기류 피해보너스",
         "en": "Aero DMG Bonus",
         "jp": "気動ダメージアップ",
-        "zh": "氣動傷害加成"
+        "zh": "气动伤害加成"
       },
       {
         "kr": "공격력%",
@@ -4309,7 +4303,7 @@ export const CHARACTERS: CharacterInfo[] = [
     "mainEcho": {
       "kr": "음험한 백로",
       "en": "Impermanence Heron",
-      "jp": "ナイトメア・無情のサギ",
+      "jp": "無情のサギ",
       "zh": "无常凶鹭"
     },
     "skillOrder": [
@@ -4324,7 +4318,7 @@ export const CHARACTERS: CharacterInfo[] = [
     "id": "jiyan",
     "name": {
       "kr": "기염",
-      "en": "jiyan",
+      "en": "Jiyan",
       "jp": "忌炎",
       "zh": "忌炎"
     },
@@ -4358,7 +4352,7 @@ export const CHARACTERS: CharacterInfo[] = [
         "kr": "기류 피해보너스",
         "en": "Aero DMG Bonus",
         "jp": "気動ダメージアップ",
-        "zh": "氣動傷害加成"
+        "zh": "气动伤害加成"
       },
       {
         "kr": "공격력%",
@@ -4406,7 +4400,7 @@ export const CHARACTERS: CharacterInfo[] = [
     "id": "lingyang",
     "name": {
       "kr": "능양",
-      "en": "lingyang",
+      "en": "Lingyang",
       "jp": "凌陽",
       "zh": "凌阳"
     },
@@ -4476,9 +4470,9 @@ export const CHARACTERS: CharacterInfo[] = [
     "id": "mortefi",
     "name": {
       "kr": "모르테피",
-      "en": "mortefi",
-      "jp": "mortefi",
-      "zh": "mortefi"
+      "en": "Mortefi",
+      "jp": "モルトフィー",
+      "zh": "莫特斐"
     },
     "element": "fusion",
     "weaponType": "pistol",
@@ -4537,7 +4531,7 @@ export const CHARACTERS: CharacterInfo[] = [
     "mainEcho": {
       "kr": "음험한 백로",
       "en": "Impermanence Heron",
-      "jp": "ナイトメア・無情のサギ",
+      "jp": "無情のサギ",
       "zh": "无常凶鹭"
     },
     "skillOrder": [
@@ -4552,9 +4546,9 @@ export const CHARACTERS: CharacterInfo[] = [
     "id": "rover_havoc",
     "name": {
       "kr": "방랑자 (인멸)",
-      "en": "rover : Havoc",
-      "jp": "漂泊者",
-      "zh": "漂泊者"
+      "en": "Rover: Havoc",
+      "jp": "漂泊者（消滅）",
+      "zh": "漂泊者（湮灭）"
     },
     "element": "havoc",
     "weaponType": "sword",
@@ -4586,7 +4580,7 @@ export const CHARACTERS: CharacterInfo[] = [
         "kr": "인멸 피해보너스",
         "en": "Havoc DMG Bonus",
         "jp": "消滅ダメージアップ",
-        "zh": "湮滅傷害加成"
+        "zh": "湮灭伤害加成"
       },
       {
         "kr": "공격력%",
@@ -4622,9 +4616,9 @@ export const CHARACTERS: CharacterInfo[] = [
     "id": "rover_spectro",
     "name": {
       "kr": "방랑자 (회절)",
-      "en": "rover : Spectro",
-      "jp": "漂泊者",
-      "zh": "漂泊者"
+      "en": "Rover: Spectro",
+      "jp": "漂泊者（回折）",
+      "zh": "漂泊者（衍射）"
     },
     "element": "spectro",
     "weaponType": "sword",
@@ -4656,7 +4650,7 @@ export const CHARACTERS: CharacterInfo[] = [
         "kr": "회절 피해보너스",
         "en": "Spectro DMG Bonus",
         "jp": "回折ダメージアップ",
-        "zh": "衍射傷害加成"
+        "zh": "衍射伤害加成"
       },
       {
         "kr": "공격력%",
@@ -4692,9 +4686,9 @@ export const CHARACTERS: CharacterInfo[] = [
     "id": "sanhua",
     "name": {
       "kr": "산화",
-      "en": "sanhua",
-      "jp": "sanhua",
-      "zh": "sanhua"
+      "en": "Sanhua",
+      "jp": "散華",
+      "zh": "散华"
     },
     "element": "glacio",
     "weaponType": "sword",
@@ -4747,7 +4741,7 @@ export const CHARACTERS: CharacterInfo[] = [
     "mainEcho": {
       "kr": "음험한 백로",
       "en": "Impermanence Heron",
-      "jp": "ナイトメア・無情のサギ",
+      "jp": "無情のサギ",
       "zh": "无常凶鹭"
     },
     "skillOrder": [
@@ -4762,9 +4756,9 @@ export const CHARACTERS: CharacterInfo[] = [
     "id": "taoqi",
     "name": {
       "kr": "도기",
-      "en": "taoqi",
-      "jp": "taoqi",
-      "zh": "taoqi"
+      "en": "Taoqi",
+      "jp": "桃祈",
+      "zh": "桃祈"
     },
     "element": "havoc",
     "weaponType": "broadblade",
@@ -4802,7 +4796,7 @@ export const CHARACTERS: CharacterInfo[] = [
         "kr": "인멸 피해보너스",
         "en": "Havoc DMG Bonus",
         "jp": "消滅ダメージアップ",
-        "zh": "湮滅傷害加成"
+        "zh": "湮灭伤害加成"
       },
       {
         "kr": "방어력%",
@@ -4823,7 +4817,7 @@ export const CHARACTERS: CharacterInfo[] = [
     "mainEcho": {
       "kr": "음험한 백로",
       "en": "Impermanence Heron",
-      "jp": "ナイトメア・無情のサギ",
+      "jp": "無情のサギ",
       "zh": "无常凶鹭"
     },
     "skillOrder": [
@@ -4838,7 +4832,7 @@ export const CHARACTERS: CharacterInfo[] = [
     "id": "verina",
     "name": {
       "kr": "벨리나",
-      "en": "verina",
+      "en": "Verina",
       "jp": "ヴェリーナ",
       "zh": "维里奈"
     },
@@ -4855,16 +4849,10 @@ export const CHARACTERS: CharacterInfo[] = [
     ],
     "cost4MainStats": [
       {
-        "kr": "크리티컬",
-        "en": "Critical Rate",
-        "jp": "クリティカル",
-        "zh": "暴击"
-      },
-      {
-        "kr": "크리티컬 피해",
-        "en": "Critical Damage",
-        "jp": "クリティカルダメージ",
-        "zh": "暴击伤害"
+        "kr": "치료 효과 보너스",
+        "en": "Heal Bonus",
+        "jp": "HP回復効果アップ",
+        "zh": "治疗效果加成"
       }
     ],
     "cost3MainStats": [
@@ -4872,10 +4860,10 @@ export const CHARACTERS: CharacterInfo[] = [
         "kr": "공명 효율",
         "en": "Resonance Bonus",
         "jp": "共鳴効率",
-        "zh": "共鳴効率"
+        "zh": "共鸣效率"
       }
     ],
-    "energyRegenTarget": 200,
+    "energyRegenTarget": 220,
     "weapons": [
       {
         "kr": "판타지 변주",
@@ -4902,9 +4890,9 @@ export const CHARACTERS: CharacterInfo[] = [
     "id": "yangyang",
     "name": {
       "kr": "양양",
-      "en": "yangyang",
-      "jp": "yangyang",
-      "zh": "yangyang"
+      "en": "Yangyang",
+      "jp": "秧秧",
+      "zh": "秧秧"
     },
     "element": "aero",
     "weaponType": "sword",
@@ -4942,13 +4930,13 @@ export const CHARACTERS: CharacterInfo[] = [
         "kr": "공명 효율",
         "en": "Resonance Bonus",
         "jp": "共鳴効率",
-        "zh": "共鳴効率"
+        "zh": "共鸣效率"
       },
       {
         "kr": "기류 피해보너스",
         "en": "Aero DMG Bonus",
         "jp": "気動ダメージアップ",
-        "zh": "氣動傷害加成"
+        "zh": "气动伤害加成"
       },
       {
         "kr": "공격력%",
@@ -4969,7 +4957,7 @@ export const CHARACTERS: CharacterInfo[] = [
     "mainEcho": {
       "kr": "음험한 백로",
       "en": "Impermanence Heron",
-      "jp": "ナイトメア・無情のサギ",
+      "jp": "無情のサギ",
       "zh": "无常凶鹭"
     },
     "skillOrder": [
@@ -4984,7 +4972,7 @@ export const CHARACTERS: CharacterInfo[] = [
     "id": "yinlin",
     "name": {
       "kr": "음림",
-      "en": "yinlin",
+      "en": "Yinlin",
       "jp": "吟霖",
       "zh": "吟霖"
     },
@@ -5078,9 +5066,9 @@ export const CHARACTERS: CharacterInfo[] = [
     "id": "yuanwu",
     "name": {
       "kr": "연무",
-      "en": "yuanwu",
-      "jp": "yuanwu",
-      "zh": "yuanwu"
+      "en": "Yuanwu",
+      "jp": "淵武",
+      "zh": "渊武"
     },
     "element": "electro",
     "weaponType": "gauntlet",
@@ -5130,7 +5118,7 @@ export const CHARACTERS: CharacterInfo[] = [
         "kr": "공명 효율",
         "en": "Resonance Bonus",
         "jp": "共鳴効率",
-        "zh": "共鳴効率"
+        "zh": "共鸣效率"
       },
       {
         "kr": "방어력%",
@@ -5151,7 +5139,7 @@ export const CHARACTERS: CharacterInfo[] = [
     "mainEcho": {
       "kr": "음험한 백로",
       "en": "Impermanence Heron",
-      "jp": "ナイトメア・無情のサギ",
+      "jp": "無情のサギ",
       "zh": "无常凶鹭"
     },
     "skillOrder": [
